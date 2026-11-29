@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.40.0
+// @version            2.40.1
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -9304,6 +9304,27 @@
 		onHasMore?.(result.length >= maxConversations);
 		return result;
 	}
+	async function fetchHiddenProjectConversations(projects, inMainList, maxConversations, onBatch) {
+		const found = [];
+		for (const project of projects) {
+			let cursor = 0;
+			let firstPage = true;
+			while (found.length < maxConversations) {
+				const page = await fetchProjectConversations(project.id, cursor, 50);
+				const items = page.items ?? [];
+				const missing = items.filter((c) => !inMainList(c.id));
+				if (firstPage && items.length > 0 && missing.length === 0) break;
+				firstPage = false;
+				if (missing.length > 0) {
+					found.push(...missing);
+					onBatch?.(missing);
+				}
+				if (items.length === 0 || page.cursor == null) break;
+				cursor = page.cursor;
+			}
+		}
+		return found;
+	}
 	async function archiveConversation(chatId) {
 		const { success } = await fetchApi(conversationApi(chatId), {
 			method: "PATCH",
@@ -11008,6 +11029,7 @@
 	var UrlMarkerRegex = /\uE200url\uE202([^\uE200\uE201\uE202]*)\uE202([^\uE200\uE201\uE202]+)\uE201/gu;
 	var EntityMarkerRegex = /\uE200entity\uE202([^\uE200\uE201]*)\uE201/gu;
 	var ImageGroupMarkerRegex = /\uE200image_group\uE202[^\uE200\uE201]*\uE201/gu;
+	var WritingDirectiveRegex = /^:::writing\{([^}\n]*)\}[ \t]*\n([\s\S]*?)\n:::[ \t]*$/gm;
 	function normalizeCitationText(input) {
 		return input.replaceAll(/[\u00A0\u202F\u2007\u2060]/gu, " ").replaceAll(/[\u2010-\u2015\u2212]/gu, "-").replaceAll(/[\uE203\uE204]/gu, "");
 	}
@@ -11028,6 +11050,13 @@
 			output = output.replaceAll(matchedText, () => replacement);
 			if (ref.type === "file" && replacement) fileReplacements.add(replacement);
 		}
+		output = output.replaceAll(WritingDirectiveRegex, (_, attributes, content) => {
+			const subject = /(?:^|\s)subject="([^"]*)"/.exec(attributes)?.[1];
+			return formatWritingBlock({
+				content,
+				subject
+			}, outputType);
+		});
 		for (const replacement of fileReplacements) {
 			const escaped = escapeRegExp(replacement);
 			output = output.replaceAll(new RegExp(`${escaped}(?:\\s*${escaped})+`, "g"), () => replacement);
@@ -14059,7 +14088,13 @@
 		const [exportSource, setExportSource] = h("API");
 		const [apiConversations, setApiConversations] = h([]);
 		const [localConversations, setLocalConversations] = h([]);
-		const conversations = exportSource === "API" ? apiConversations : localConversations;
+		const [hiddenConversations, setHiddenConversations] = h([]);
+		const allApiConversations = F$1(() => {
+			if (hiddenConversations.length === 0) return apiConversations;
+			const ids = new Set(apiConversations.map((c) => c.id));
+			return [...apiConversations, ...hiddenConversations.filter((c) => !ids.has(c.id))];
+		}, [apiConversations, hiddenConversations]);
+		const conversations = exportSource === "API" ? allApiConversations : localConversations;
 		const [projects, setProjects] = h([]);
 		const [selectedProjectId, setSelectedProjectId] = h(null);
 		const [projectsLoading, setProjectsLoading] = h(false);
@@ -14245,6 +14280,7 @@
 			const off = archiveQueue.on("done", () => {
 				setProcessing(false);
 				setApiConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
+				setHiddenConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
 				dropFromListCache(selected);
 				setSelected([]);
 				alert(t("Conversation Archived Message"));
@@ -14259,6 +14295,7 @@
 			const off = deleteQueue.on("done", () => {
 				setProcessing(false);
 				setApiConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
+				setHiddenConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
 				dropFromListCache(selected);
 				setSelected([]);
 				alert(t("Conversation Deleted Message"));
@@ -14405,13 +14442,27 @@
 			const gen = ++fetchGenRef.current;
 			const alive = () => gen === fetchGenRef.current;
 			setSelected([]);
+			setHiddenConversations([]);
+			const loadHiddenProjectConversations = async (mainIds) => {
+				const projects = await fetchProjects();
+				if (!alive()) return;
+				await fetchHiddenProjectConversations(projects, (id) => mainIds.has(id), exportAllLimit, (batch) => {
+					if (alive()) setHiddenConversations((prev) => [...prev, ...batch]);
+				});
+			};
 			const cache = selectedProjectId === null && listCache?.limit === exportAllLimit ? listCache : null;
 			if (cache) {
 				setApiConversations(cache.items);
 				setHasMore(cache.hasMore);
 				setTotalAvailable(cache.total);
 				setError("");
-				setLoading(false);
+				setLoading(true);
+				loadHiddenProjectConversations(new Set(cache.items.map((c) => c.id))).catch((err) => {
+					console.error("Error fetching project conversations:", err);
+					if (alive()) setError(describeListLoadError(err));
+				}).finally(() => {
+					if (alive()) setLoading(false);
+				});
 				refreshConversationList(cache.items, (offset, limit) => fetchConversationsPage(null, offset, limit), 100, exportAllLimit).then(({ head, total }) => {
 					if (listCache) listCache = {
 						...listCache,
@@ -14441,13 +14492,14 @@
 			}, (error) => {
 				loadFailed = true;
 				if (alive()) setError(describeListLoadError(error));
-			}).then((items) => {
+			}).then(async (items) => {
 				if (selectedProjectId === null && items.length > 0 && !loadFailed) listCache = {
 					limit: exportAllLimit,
 					items,
 					hasMore: loadedHasMore,
 					total: null
 				};
+				if (selectedProjectId === null && !loadFailed && alive()) await loadHiddenProjectConversations(new Set(items.map((c) => c.id)));
 			}).catch((err) => {
 				if (!alive()) return;
 				console.error("Error fetching conversations:", err);
