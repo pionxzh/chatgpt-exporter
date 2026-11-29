@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { ChangeEvent } from 'preact/compat'
 import i18n, { useTranslation } from '../i18n'
-import { RateLimitError, archiveConversation, deleteConversation, fetchAllConversations, fetchConversation, fetchConversationsPage, fetchProjects, probeApi, withImageAssets } from '../api'
+import { RateLimitError, archiveConversation, deleteConversation, fetchAllConversations, fetchConversation, fetchConversationsPage, fetchHiddenProjectConversations, fetchProjects, probeApi, withImageAssets } from '../api'
 import { EXPORT_OPERATION_BATCH, KEY_EXPORT_TO_FOLDER } from '../constants'
 import { exportAllToHtml } from '../exporter/html'
 import { exportAllToJson, exportAllToOfficialJson, exportAllToTavern } from '../exporter/json'
@@ -398,7 +398,14 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     const [exportSource, setExportSource] = useState<ExportSource>('API')
     const [apiConversations, setApiConversations] = useState<ApiConversationItem[]>([])
     const [localConversations, setLocalConversations] = useState<ApiConversationWithId[]>([])
-    const conversations = exportSource === 'API' ? apiConversations : localConversations
+    // Project chats the main list leaves out, such as those of pinned projects
+    const [hiddenConversations, setHiddenConversations] = useState<ApiConversationItem[]>([])
+    const allApiConversations = useMemo(() => {
+        if (hiddenConversations.length === 0) return apiConversations
+        const ids = new Set(apiConversations.map(c => c.id))
+        return [...apiConversations, ...hiddenConversations.filter(c => !ids.has(c.id))]
+    }, [apiConversations, hiddenConversations])
+    const conversations = exportSource === 'API' ? allApiConversations : localConversations
 
     const [projects, setProjects] = useState<ApiProjectInfo[]>([])
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
@@ -590,6 +597,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         const off = archiveQueue.on('done', () => {
             setProcessing(false)
             setApiConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
+            setHiddenConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
             dropFromListCache(selected)
             setSelected([])
             alert(t('Conversation Archived Message'))
@@ -601,6 +609,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         const off = deleteQueue.on('done', () => {
             setProcessing(false)
             setApiConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
+            setHiddenConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
             dropFromListCache(selected)
             setSelected([])
             alert(t('Conversation Deleted Message'))
@@ -720,6 +729,16 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         const gen = ++fetchGenRef.current
         const alive = () => gen === fetchGenRef.current
         setSelected([])
+        setHiddenConversations([])
+
+        // Runs once the main list is in, to know which chats it left out
+        const loadHiddenProjectConversations = async (mainIds: Set<string>) => {
+            const projects = await fetchProjects()
+            if (!alive()) return
+            await fetchHiddenProjectConversations(projects, id => mainIds.has(id), exportAllLimit, (batch) => {
+                if (alive()) setHiddenConversations(prev => [...prev, ...batch])
+            })
+        }
 
         const cache = selectedProjectId === null && listCache?.limit === exportAllLimit ? listCache : null
         if (cache) {
@@ -727,7 +746,13 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             setHasMore(cache.hasMore)
             setTotalAvailable(cache.total)
             setError('')
-            setLoading(false)
+            setLoading(true)
+            loadHiddenProjectConversations(new Set(cache.items.map(c => c.id)))
+                .catch((err) => {
+                    console.error('Error fetching project conversations:', err)
+                    if (alive()) setError(describeListLoadError(err))
+                })
+                .finally(() => { if (alive()) setLoading(false) })
             refreshConversationList(
                 cache.items,
                 (offset, limit) => fetchConversationsPage(null, offset, limit),
@@ -775,10 +800,13 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 if (alive()) setError(describeListLoadError(error))
             },
         )
-            .then((items) => {
+            .then(async (items) => {
                 // A list cut short by an error would hide its tail until reload
                 if (selectedProjectId === null && items.length > 0 && !loadFailed) {
                     listCache = { limit: exportAllLimit, items, hasMore: loadedHasMore, total: null }
+                }
+                if (selectedProjectId === null && !loadFailed && alive()) {
+                    await loadHiddenProjectConversations(new Set(items.map(c => c.id)))
                 }
             })
             .catch((err: Error) => {

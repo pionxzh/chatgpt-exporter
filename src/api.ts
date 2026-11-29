@@ -750,23 +750,41 @@ export async function fetchAllConversations(project: string | null = null, maxCo
  * plus each project's own list.  Deduplicates by ID so a conversation that
  * appears in both won't be exported twice.
  */
-export async function fetchAllConversationsAll(
+/**
+ * The main list leaves out the chats of pinned projects, on personal and Team
+ * plans alike, and the API does not say which projects are pinned. A
+ * project's first page tells: when none of its newest chats are in the main
+ * list, the project is hidden from it, and the rest of its pages are fetched.
+ *
+ * A project whose chats are all older than the loaded part of the main list
+ * looks hidden too. It costs a few more requests, the result is the same.
+ */
+export async function fetchHiddenProjectConversations(
     projects: ApiProjectInfo[],
-    maxConversations = 1000,
+    inMainList: (id: string) => boolean,
+    maxConversations: number,
     onBatch?: (batch: ApiConversationItem[]) => void,
-): Promise<void> {
-    const seen = new Set<string>()
-    const notify = (items: ApiConversationItem[]) => {
-        const novel = items.filter(c => !seen.has(c.id))
-        for (const c of novel) seen.add(c.id)
-        if (novel.length > 0) onBatch?.(novel)
-    }
-    // Main conversation list first (no-project or all, depending on the API)
-    await fetchAllConversations(null, maxConversations, notify)
-    // Then each project's conversations
+): Promise<ApiConversationItem[]> {
+    const found: ApiConversationItem[] = []
     for (const project of projects) {
-        await fetchAllConversations(project.id, maxConversations, notify)
+        let cursor: string | number = 0
+        let firstPage = true
+        while (found.length < maxConversations) {
+            const page = await fetchProjectConversations(project.id, cursor, 50)
+            const items = page.items ?? []
+            const missing = items.filter(c => !inMainList(c.id))
+            // Shown in the main list already
+            if (firstPage && items.length > 0 && missing.length === 0) break
+            firstPage = false
+            if (missing.length > 0) {
+                found.push(...missing)
+                onBatch?.(missing)
+            }
+            if (items.length === 0 || page.cursor == null) break
+            cursor = page.cursor
+        }
     }
+    return found
 }
 
 export async function archiveConversation(chatId: string): Promise<boolean> {
