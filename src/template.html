@@ -64,6 +64,7 @@
             --tw-prose-links: var(--page-text);
             --tw-prose-quotes: var(--page-text);
             --meta-title: #616c77;
+            --toggle-border: #e2e8f0;
         }
 
         [data-theme="dark"] {
@@ -76,6 +77,7 @@
             --tw-prose-links: var(--page-text);
             --tw-prose-quotes: var(--page-text);
             --meta-title: #959faa;
+            --toggle-border: #424242;
         }
 
         * {
@@ -156,8 +158,10 @@
             width: 32px;
             height: 32px;
             border-radius: 4px;
-            background-color: #fff;
-            border: 1px solid #e2e8f0;
+            color: var(--page-text);
+            background-color: var(--page-bg);
+            border: 1px solid var(--toggle-border);
+            cursor: pointer;
         }
 
         [data-width="narrow"] .width-toggle .expand {
@@ -169,16 +173,7 @@
         }
 
         .width-toggle {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 4px;
-            background-color: #fff;
-            border: 1px solid #e2e8f0;
             margin-left: 8px;
-            cursor: pointer;
         }
 
         .width-toggle svg {
@@ -418,24 +413,10 @@
             max-width: 64rem;
         }
 
-        [data-width="narrow"] .conversation {
-            max-width: 64rem;
-        }
-
+        /* Narrow is the default width, so only wide overrides it */
         [data-width="wide"] .conversation {
-            max-width: 90%;
-        }
-
-        @media (min-width: 1280px) {
-            .conversation {
-                max-width: 48rem;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .conversation {
-                max-width: 40rem;
-            }
+            /* Never narrower than the default width on small screens */
+            max-width: max(90%, 48rem);
         }
 
         @media (min-width: 768px) {
