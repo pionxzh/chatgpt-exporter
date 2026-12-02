@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.40.2](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.1...userscript-v2.40.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* keep batch exports going past failed conversations and show a report ([#430](https://github.com/pionxzh/chatgpt-exporter/issues/430)) ([4830858](https://github.com/pionxzh/chatgpt-exporter/commit/48308589c9c90ba69c8abcb9777a8e791aceb54e))
+* restore width and theme the toggles in HTML export ([#428](https://github.com/pionxzh/chatgpt-exporter/issues/428)) ([8104dec](https://github.com/pionxzh/chatgpt-exporter/commit/8104dec48b99b02f0a4ca88916a5eeeabb17b12d))
+
 ## [2.40.1](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.0...userscript-v2.40.1) (2026-11-29)
 
 
