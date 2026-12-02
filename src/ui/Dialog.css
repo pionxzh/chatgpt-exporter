@@ -455,6 +455,85 @@
     background-color: #f59e0b;
 }
 
+.ce-export-report {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--ce-control-border);
+    border-radius: 6px;
+    background-color: var(--ce-list-header-surface);
+    font-size: 0.85rem;
+    color: var(--ce-text-primary);
+}
+
+.ce-export-report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.ce-export-report-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.ce-export-report-warning {
+    margin-bottom: 6px;
+    color: var(--ce-danger);
+    font-size: 0.8rem;
+}
+
+.ce-export-report-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ce-text-secondary);
+}
+
+.ce-export-report-ok {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--ce-accent);
+}
+
+.ce-export-report-failures-title {
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--ce-text-secondary);
+}
+
+.ce-export-report-list {
+    max-height: 140px;
+    overflow-y: auto;
+    padding: 6px 8px;
+    border: 1px solid var(--ce-border);
+    border-radius: 4px;
+    background-color: var(--ce-input-surface);
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+.ce-export-report-item {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--ce-border);
+    word-break: break-word;
+}
+
+.ce-export-report-item:last-child {
+    border-bottom: none;
+}
+
+.ce-export-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
 @media (max-width: 480px) {
     .ce-dialog { max-height: 90vh; }
     .ce-list-header-cell:last-child { display: none; }

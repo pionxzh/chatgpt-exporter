@@ -1,4 +1,3 @@
-import JSZip from 'jszip'
 import { fetchConversation, getCurrentChatId, getFileAttachmentNames, processConversation, shouldSkipMessageInExport, withImageAssets } from '../api'
 import { KEY_SOURCES_ENABLED, KEY_THINKING_ENABLED, KEY_TIMESTAMP_24H, KEY_TIMESTAMP_ENABLED, KEY_TIMESTAMP_HTML, baseUrl } from '../constants'
 import i18n from '../i18n'
@@ -7,7 +6,7 @@ import templateHtml from '../template.html?raw'
 import { checkIfTemporaryChatIsExportable } from '../temporaryChat'
 import { transformContentReferences } from '../utils/citations'
 import { buildZipFileName, downloadFile, getFileNameWithFormat } from '../utils/download'
-import { saveZip } from '../utils/exportTarget'
+import { runBatchExport } from '../utils/exportTarget'
 import { protectMath, toBracketDelimiters } from '../utils/latex'
 import { toHtml } from '../utils/markdown'
 import { ScriptStorage } from '../utils/storage'
@@ -15,7 +14,7 @@ import { standardizeLineBreaks } from '../utils/text'
 import { dateStr, getColorScheme } from '../utils/utils'
 import { transformAuthor } from '../utils/author'
 import type { ApiConversationWithId, ConversationNodeMessage, ConversationResult, ThinkingContent } from '../api'
-import type { ExportTarget } from '../utils/exportTarget'
+import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta } from '../ui/SettingContext'
 import type { PartInfo } from '../utils/download'
 import { escapeHtml, fillTemplate, metaDetailsHtml } from './htmlTemplate'
@@ -46,38 +45,32 @@ export async function exportToHtml(fileNameFormat: string, metaList: ExportMeta[
     return true
 }
 
-export async function exportAllToHtml(fileNameFormat: string, apiConversations: ApiConversationWithId[], metaList?: ExportMeta[], projectName?: string, partIndex?: number, totalParts?: number, target?: ExportTarget) {
+export async function exportAllToHtml(fileNameFormat: string, apiConversations: ApiConversationWithId[], metaList?: ExportMeta[], projectName?: string, partIndex?: number, totalParts?: number, target?: ExportTarget): Promise<BatchExportResult> {
     const userAvatar = await getUserAvatar()
-
-    const zip = new JSZip()
-    const filenameMap = new Map<string, number>()
     const enableThinking = ScriptStorage.get<boolean>(KEY_THINKING_ENABLED) ?? false
-    const conversations = apiConversations.map(x => processConversation(x, { enableThinking, canvasLabels: i18n.t }))
-    conversations.forEach((conversation) => {
-        let fileName = getFileNameWithFormat(fileNameFormat, 'html', {
-            title: conversation.title,
-            chatId: conversation.id,
-            createTime: conversation.createTime,
-            updateTime: conversation.updateTime,
-        })
-        if (filenameMap.has(fileName)) {
-            const count = filenameMap.get(fileName) ?? 1
-            filenameMap.set(fileName, count + 1)
-            fileName = `${fileName.slice(0, -5)} (${count}).html`
-        }
-        else {
-            filenameMap.set(fileName, 1)
-        }
-        const content = conversationToHtml(conversation, userAvatar, metaList)
-        zip.file(fileName, content)
-    })
-
     const partInfo: PartInfo | undefined = (partIndex != null && totalParts != null)
         ? { part: partIndex, total: totalParts }
         : undefined
-    await saveZip(zip, buildZipFileName('html', projectName, partInfo), target)
 
-    return true
+    return runBatchExport({
+        conversations: apiConversations,
+        extWithDot: '.html',
+        zipName: buildZipFileName('html', projectName, partInfo),
+        target,
+        buildConversation: (rawConversation) => {
+            const conversation = processConversation(rawConversation, { enableThinking, canvasLabels: i18n.t })
+            const fileName = getFileNameWithFormat(fileNameFormat, 'html', {
+                title: conversation.title,
+                chatId: conversation.id,
+                createTime: conversation.createTime,
+                updateTime: conversation.updateTime,
+            })
+            return {
+                fileName,
+                content: conversationToHtml(conversation, userAvatar, metaList),
+            }
+        },
+    })
 }
 
 function conversationToHtml(conversation: ConversationResult, avatar: string, metaList?: ExportMeta[]) {

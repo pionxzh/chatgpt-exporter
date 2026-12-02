@@ -1,4 +1,4 @@
-import sanitize from 'sanitize-filename'
+import { MAX_NAME_BYTES, MAX_NAME_LENGTH, nameSize, sanitizeFileName, sanitizeTitle, truncateName } from './filename'
 import { dateStr, timestamp, unixTimestampToISOString } from './utils'
 
 export function downloadFile(filename: string, type: string, content: string | Blob) {
@@ -66,16 +66,35 @@ export function getFileNameWithFormat(format: string, ext: string, {
     createTime = Math.floor(Date.now() / 1000),
     updateTime = Math.floor(Date.now() / 1000),
 } = {}) {
-    const _title = sanitize(title).replace(/\s+/g, '_')
-    const _createTime = unixTimestampToISOString(createTime)
-    const _updateTime = unixTimestampToISOString(updateTime)
+    // ISO timestamps contain `:`, which Windows and Chromium's folder export reject
+    const _createTime = unixTimestampToISOString(createTime).replace(/:/g, '-')
+    const _updateTime = unixTimestampToISOString(updateTime).replace(/:/g, '-')
+    const _date = dateStr()
+    const _timestamp = timestamp()
+    const fill = (_title: string) => format
+        .replaceAll('{title}', () => _title)
+        .replaceAll('{date}', () => _date)
+        .replaceAll('{timestamp}', () => _timestamp)
+        .replaceAll('{chat_id}', () => chatId)
+        .replaceAll('{create_time}', () => _createTime)
+        .replaceAll('{update_time}', () => _updateTime)
 
-    return format
-        .replace('{title}', _title)
-        .replace('{date}', dateStr())
-        .replace('{timestamp}', timestamp())
-        .replace('{chat_id}', chatId)
-        .replace('{create_time}', _createTime)
-        .replace('{update_time}', _updateTime)
-        .concat(`.${ext}`)
+    // Shorten the title rather than the whole name, so `{chat_id}` and the extension stay
+    const extension = `.${ext}`
+    const titleCount = format.split('{title}').length - 1
+    const rest = nameSize(fill('') + extension)
+    let _title = sanitizeTitle(title)
+    if (titleCount > 0) {
+        const maxLength = Math.floor((MAX_NAME_LENGTH - rest.length) / titleCount)
+        const maxBytes = Math.floor((MAX_NAME_BYTES - rest.bytes) / titleCount)
+        _title = truncateName(_title, Math.max(16, maxLength), Math.max(16, maxBytes))
+    }
+
+    const stem = truncateName(
+        sanitizeFileName(fill(_title)),
+        MAX_NAME_LENGTH - extension.length,
+        MAX_NAME_BYTES - nameSize(extension).bytes,
+    )
+    // Cutting can leave a trailing dot or space, which Windows drops
+    return `${sanitizeFileName(stem) || 'Untitled'}${extension}`
 }

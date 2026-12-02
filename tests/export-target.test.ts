@@ -19,7 +19,7 @@ vi.mock('../src/utils/download', async importOriginal => ({
     downloadFile,
 }))
 
-const { canSaveToFolder, pickExportFolder, saveZip, withChatId } = await import('../src/utils/exportTarget')
+const { canSaveToFolder, downloadZip, pickExportFolder, withChatId, writeFileToFolder } = await import('../src/utils/exportTarget')
 const { exportAllToMarkdown } = await import('../src/exporter/markdown')
 
 /** An in-memory folder with the parts of `FileSystemDirectoryHandle` the export uses */
@@ -69,7 +69,8 @@ describe('saving to a folder', () => {
         const folder = fakeFolder()
         folder.files.set('a.md', 'old')
 
-        await saveZip(zipOf({ 'a.md': 'new', 'assets/img.png': 'png' }), 'unused.zip', { kind: 'folder', directory: folder.root })
+        await writeFileToFolder(folder.root, 'a.md', 'new')
+        await writeFileToFolder(folder.root, 'assets/img.png', 'png')
 
         expect(Object.fromEntries(folder.files)).toEqual({ 'a.md': 'new', 'assets/img.png': 'png' })
         expect(downloadFile).not.toHaveBeenCalled()
@@ -79,14 +80,14 @@ describe('saving to a folder', () => {
         const folder = fakeFolder({ failOn: 'b.md' })
         folder.files.set('b.md', 'old')
 
-        await expect(saveZip(zipOf({ 'b.md': 'new' }), 'unused.zip', { kind: 'folder', directory: folder.root })).rejects.toThrow('disk full')
+        await expect(writeFileToFolder(folder.root, 'b.md', 'new')).rejects.toThrow('disk full')
 
         expect(folder.files.get('b.md')).toBe('old')
         expect(folder.aborted).toEqual(['b.md'])
     })
 
     it('downloads a ZIP otherwise', async () => {
-        await saveZip(zipOf({ 'a.md': 'text' }), 'chatgpt.zip')
+        await downloadZip(zipOf({ 'a.md': 'text' }), 'chatgpt.zip')
 
         const [name, type, blob] = downloadFile.mock.calls[0]
         expect([name, type]).toEqual(['chatgpt.zip', 'application/zip'])

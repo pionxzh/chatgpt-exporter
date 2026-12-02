@@ -6,10 +6,17 @@ type RequestFn<T> = () => Promise<T>
 
 /** Public shape callers pass to `add()` */
 interface RequestObject<T> {
+    id?: string
     name: string
     request: RequestFn<T>
     /** Skip the pause after a success, for requests served from a cache */
     cached?: boolean
+}
+
+export interface SkippedRequest {
+    id?: string
+    name: string
+    reason: string
 }
 
 /** Internal shape with per-item retry counters */
@@ -52,8 +59,8 @@ export class RequestQueue<T> {
 
     private queue: Array<InternalRequestObject<T>> = []
     private results: T[] = []
-    /** Names of requests dropped after exhausting MAX_RETRIES in this run */
-    private skipped: string[] = []
+    /** Requests dropped after exhausting MAX_RETRIES in this run */
+    private skipped: SkippedRequest[] = []
 
     private status: 'IDLE' | 'IN_PROGRESS' | 'STOPPED' | 'COMPLETED' = 'IDLE'
 
@@ -122,8 +129,8 @@ export class RequestQueue<T> {
         this.completed = 0
     }
 
-    /** Names of the requests skipped so far in this run, in order */
-    getSkipped(): readonly string[] {
+    /** Requests skipped so far in this run, in order */
+    getSkipped(): readonly SkippedRequest[] {
         return this.skipped
     }
 
@@ -203,7 +210,11 @@ export class RequestQueue<T> {
                 requestObject.retries++
                 if (requestObject.retries > MAX_RETRIES) {
                     console.warn(`[Exporter] "${name}" skipped after ${MAX_RETRIES} retries`)
-                    this.skipped.push(name)
+                    this.skipped.push({
+                        id: requestObject.id,
+                        name,
+                        reason: error instanceof Error && error.message ? error.message : String(error),
+                    })
                     waitMs = 0 // skip — don't re-queue
                 }
                 else {

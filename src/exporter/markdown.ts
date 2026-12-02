@@ -6,7 +6,7 @@ import { checkIfConversationStarted } from '../page'
 import { checkIfTemporaryChatIsExportable } from '../temporaryChat'
 import { transformContentReferences } from '../utils/citations'
 import { buildZipFileName, downloadFile, getFileNameWithFormat } from '../utils/download'
-import { saveZip } from '../utils/exportTarget'
+import { runBatchExport } from '../utils/exportTarget'
 import { addImageFilesToZip, extractImageFiles, getImageMode } from '../utils/imageFiles'
 import { protectMath } from '../utils/latex'
 import { escapeMarkdownText, fromMarkdown, getPromptTitle, nestHeadings, nestHeadingsInSource, toMarkdown } from '../utils/markdown'
@@ -14,7 +14,7 @@ import { ScriptStorage } from '../utils/storage'
 import { standardizeLineBreaks } from '../utils/text'
 import { transformAuthor } from '../utils/author'
 import type { ApiConversation, ApiConversationWithId, Citation, ConversationNodeMessage, ConversationResult, ThinkingContent } from '../api'
-import type { ExportTarget } from '../utils/exportTarget'
+import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta, ImageMode } from '../ui/SettingContext'
 import type { PartInfo } from '../utils/download'
 import { getMetaVariables, resolveMetaList } from './meta'
@@ -59,43 +59,37 @@ export async function exportToMarkdown(fileNameFormat: string, metaList: ExportM
     return true
 }
 
-export async function exportAllToMarkdown(fileNameFormat: string, apiConversations: ApiConversationWithId[], metaList?: ExportMeta[], projectName?: string, partIndex?: number, totalParts?: number, target?: ExportTarget) {
-    const zip = new JSZip()
-    const filenameMap = new Map<string, number>()
+export async function exportAllToMarkdown(fileNameFormat: string, apiConversations: ApiConversationWithId[], metaList?: ExportMeta[], projectName?: string, partIndex?: number, totalParts?: number, target?: ExportTarget): Promise<BatchExportResult> {
     const enableThinking = ScriptStorage.get<boolean>(KEY_THINKING_ENABLED) ?? false
     const imageMode = getImageMode()
-    // Shared by every conversation in the zip, file names are content hashes so they never collide
-    const assets = new Map<string, string>()
-    const rawConversations = imageMode === 'files'
-        ? await Promise.all(apiConversations.map(x => extractImageFiles(x, assets)))
-        : apiConversations
-    const conversations = rawConversations.map(x => processConversation(x, { enableThinking, canvasLabels: i18n.t }))
-    conversations.forEach((conversation) => {
-        let fileName = getFileNameWithFormat(fileNameFormat, 'md', {
-            title: conversation.title,
-            chatId: conversation.id,
-            createTime: conversation.createTime,
-            updateTime: conversation.updateTime,
-        })
-        if (filenameMap.has(fileName)) {
-            const count = filenameMap.get(fileName) ?? 1
-            filenameMap.set(fileName, count + 1)
-            fileName = `${fileName.slice(0, -3)} (${count}).md`
-        }
-        else {
-            filenameMap.set(fileName, 1)
-        }
-        const content = conversationToMarkdown(conversation, metaList, imageMode)
-        zip.file(fileName, content)
-    })
-    addImageFilesToZip(zip, assets)
-
     const partInfo: PartInfo | undefined = (partIndex != null && totalParts != null)
         ? { part: partIndex, total: totalParts }
         : undefined
-    await saveZip(zip, buildZipFileName('markdown', projectName, partInfo), target)
 
-    return true
+    return runBatchExport({
+        conversations: apiConversations,
+        extWithDot: '.md',
+        zipName: buildZipFileName('markdown', projectName, partInfo),
+        target,
+        buildConversation: async (rawConversation) => {
+            const assets = new Map<string, string>()
+            const prepared = imageMode === 'files'
+                ? await extractImageFiles(rawConversation, assets)
+                : rawConversation
+            const conversation = processConversation(prepared, { enableThinking, canvasLabels: i18n.t })
+            const fileName = getFileNameWithFormat(fileNameFormat, 'md', {
+                title: conversation.title,
+                chatId: conversation.id,
+                createTime: conversation.createTime,
+                updateTime: conversation.updateTime,
+            })
+            return {
+                fileName,
+                content: conversationToMarkdown(conversation, metaList, imageMode),
+                assets,
+            }
+        },
+    })
 }
 
 function generateZip(zip: JSZip) {

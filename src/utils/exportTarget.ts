@@ -1,6 +1,38 @@
+import JSZip from 'jszip'
 import { unsafeWindow } from 'vite-plugin-monkey/dist/client'
-import type JSZip from 'jszip'
+import type { ApiConversationWithId } from '../api'
 import { downloadFile } from './download'
+import { ensureUniqueFileName } from './filename'
+import { addImageFilesToZip } from './imageFiles'
+
+export interface ExportFailure {
+    id: string
+    title: string
+    reason: string
+}
+
+export interface BatchExportResult {
+    succeeded: ApiConversationWithId[]
+    failed: ExportFailure[]
+    abortedByFatalError?: string
+}
+
+export interface FolderExportSession {
+    /** Case-insensitive filenames already written in the current export run */
+    usedFileNames: Set<string>
+    /** Conversation IDs already successfully exported in the current export run */
+    writtenConversationIds: Set<string>
+    /** Content-hashed asset names already written in the current export run */
+    writtenAssets: Set<string>
+}
+
+export function createFolderExportSession(): FolderExportSession {
+    return {
+        usedFileNames: new Set(),
+        writtenConversationIds: new Set(),
+        writtenAssets: new Set(),
+    }
+}
 
 /**
  * Where Export All puts its files: one ZIP download, or straight into a
@@ -10,7 +42,9 @@ import { downloadFile } from './download'
  * in chatgpt.com's IndexedDB, where the page's own scripts can read it too,
  * and the userscript storage holds JSON only.
  */
-export type ExportTarget = { kind: 'zip' } | { kind: 'folder', directory: FileSystemDirectoryHandle }
+export type ExportTarget =
+    | { kind: 'zip' }
+    | { kind: 'folder', directory: FileSystemDirectoryHandle, session?: FolderExportSession }
 
 type DirectoryPicker = (options?: { id?: string, mode?: 'read' | 'readwrite' }) => Promise<FileSystemDirectoryHandle>
 
@@ -51,13 +85,75 @@ export function withChatId(fileNameFormat: string): string {
     return fileNameFormat.includes('{chat_id}') ? fileNameFormat : `${fileNameFormat}-{chat_id}`
 }
 
-/** Downloads `zip` as `zipName`, or writes its files into the folder */
-export async function saveZip(zip: JSZip, zipName: string, target: ExportTarget = { kind: 'zip' }): Promise<void> {
-    if (target.kind === 'folder') {
-        await writeZipToFolder(zip, target.directory)
-        return
+const FATAL_ERRORS = new Set(['NotAllowedError', 'SecurityError', 'AbortError', 'QuotaExceededError'])
+
+/**
+ * Lost permission, a full disk and the like fail every file after them too,
+ * so the export stops instead of going on.
+ */
+export function isFatalFileSystemError(error: unknown): boolean {
+    return error instanceof Error && FATAL_ERRORS.has(error.name)
+}
+
+export function formatExportError(error: unknown): string {
+    if (error instanceof Error && error.message) return error.message
+    return String(error)
+}
+
+/**
+ * Chromium throws `TypeError: Name is not allowed.` for names it rejects, and
+ * `NotFoundError` when the whole path is too long for Windows.
+ */
+function isRejectedName(error: unknown): boolean {
+    return error instanceof TypeError || (error instanceof Error && error.name === 'NotFoundError')
+}
+
+function base64ToBlob(base64: string): Blob {
+    return new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))])
+}
+
+/**
+ * Writes `data` to `path`, a name from `getFileNameWithFormat` or
+ * `assets/<name>`, replacing an older copy. If the browser rejects the name,
+ * writes to `fallbackName` instead.
+ */
+export async function writeFileToFolder(
+    root: FileSystemDirectoryHandle,
+    path: string,
+    data: Blob | string,
+    fallbackName?: string,
+): Promise<void> {
+    const dirs = path.split('/')
+    let name = dirs.pop()!
+    let directory = root
+    for (const dir of dirs) {
+        directory = await directory.getDirectoryHandle(dir, { create: true })
     }
 
+    let handle: FileSystemFileHandle
+    try {
+        handle = await directory.getFileHandle(name, { create: true })
+    }
+    catch (error) {
+        if (!fallbackName || fallbackName === name || !isRejectedName(error)) throw error
+        console.warn(`[Exporter] "${name}" was rejected, saving as "${fallbackName}"`, error)
+        name = fallbackName
+        handle = await directory.getFileHandle(name, { create: true })
+    }
+
+    const writable = await handle.createWritable()
+    try {
+        await writable.write(data instanceof Blob ? data : new Blob([data]))
+        await writable.close()
+    }
+    catch (error) {
+        // Closing would replace the older copy with a partial file
+        await writable.abort().catch(() => {})
+        throw error
+    }
+}
+
+export async function downloadZip(zip: JSZip, zipName: string): Promise<void> {
     const blob = await zip.generateAsync({
         type: 'blob',
         // A DOS-made zip makes macOS `unzip` garble non-ASCII file names
@@ -70,29 +166,99 @@ export async function saveZip(zip: JSZip, zipName: string, target: ExportTarget 
     downloadFile(zipName, 'application/zip', blob)
 }
 
-async function writeZipToFolder(zip: JSZip, root: FileSystemDirectoryHandle): Promise<void> {
-    const files: JSZip.JSZipObject[] = []
-    zip.forEach((_, file) => {
-        if (!file.dir) files.push(file)
-    })
+export interface BuiltConversationFile {
+    fileName: string
+    content: string
+    assets?: Map<string, string>
+}
 
-    for (const file of files) {
-        const parts = file.name.split('/')
-        const name = parts.pop()!
-        let directory = root
-        for (const part of parts) {
-            directory = await directory.getDirectoryHandle(part, { create: true })
+export interface RunBatchExportOptions {
+    conversations: ApiConversationWithId[]
+    extWithDot: string
+    zipName: string
+    target?: ExportTarget
+    buildConversation: (conversation: ApiConversationWithId) => Promise<BuiltConversationFile> | BuiltConversationFile
+}
+
+/**
+ * Exports a batch of conversations with per-conversation isolation so a single
+ * malformed record or file error does not abort the entire batch.
+ * Global filesystem errors (e.g. revoked permission, quota exceeded) stop the
+ * batch cleanly without retrying infinitely while preserving prior successes.
+ */
+export async function runBatchExport({
+    conversations,
+    extWithDot,
+    zipName,
+    target = { kind: 'zip' },
+    buildConversation,
+}: RunBatchExportOptions): Promise<BatchExportResult> {
+    const succeeded: ApiConversationWithId[] = []
+    const failed: ExportFailure[] = []
+    let abortedByFatalError: string | undefined
+
+    const isFolder = target.kind === 'folder'
+    const session = isFolder ? (target.session ?? createFolderExportSession()) : null
+    const usedNames = session ? session.usedFileNames : new Set<string>()
+    const writtenIds = session ? session.writtenConversationIds : new Set<string>()
+    const writtenAssets = session ? session.writtenAssets : new Set<string>()
+
+    const zip = isFolder ? null : new JSZip()
+    const zipAssets = new Map<string, string>()
+
+    for (const conversation of conversations) {
+        // Avoid rewriting a conversation already successfully written in this export run
+        if (conversation.id && writtenIds.has(conversation.id)) {
+            continue
         }
-        const handle = await directory.getFileHandle(name, { create: true })
-        const writable = await handle.createWritable()
+
         try {
-            await writable.write(await file.async('blob'))
-            await writable.close()
+            const { fileName, content, assets } = await buildConversation(conversation)
+            const uniqueFileName = ensureUniqueFileName(fileName, usedNames, extWithDot)
+
+            if (isFolder) {
+                if (assets && assets.size > 0) {
+                    for (const [assetName, base64] of assets.entries()) {
+                        if (writtenAssets.has(assetName)) continue
+                        await writeFileToFolder(target.directory, `assets/${assetName}`, base64ToBlob(base64))
+                        writtenAssets.add(assetName)
+                    }
+                }
+                const fallbackName = conversation.id ? `${conversation.id}${extWithDot}` : undefined
+                await writeFileToFolder(target.directory, uniqueFileName, content, fallbackName)
+            }
+            else {
+                zip!.file(uniqueFileName, content)
+                if (assets && assets.size > 0) {
+                    assets.forEach((base64, assetName) => {
+                        zipAssets.set(assetName, base64)
+                    })
+                }
+            }
+
+            if (conversation.id) writtenIds.add(conversation.id)
+            succeeded.push(conversation)
         }
         catch (error) {
-            // Closing would replace the older copy with a partial file
-            await writable.abort().catch(() => {})
-            throw error
+            const reason = formatExportError(error)
+            console.error(`[Exporter] Failed to export conversation "${conversation.title || 'Untitled'}" (${conversation.id}):`, error)
+            failed.push({
+                id: conversation.id || '',
+                title: conversation.title || 'Untitled',
+                reason,
+            })
+
+            if (isFolder && isFatalFileSystemError(error)) {
+                abortedByFatalError = reason
+                break
+            }
         }
     }
+
+    if (!isFolder && succeeded.length > 0) {
+        addImageFilesToZip(zip!, zipAssets)
+        await downloadZip(zip!, zipName)
+    }
+
+    return { succeeded, failed, abortedByFatalError }
 }

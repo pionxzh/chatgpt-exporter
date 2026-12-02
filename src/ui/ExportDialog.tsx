@@ -8,14 +8,15 @@ import { exportAllToJson, exportAllToOfficialJson, exportAllToTavern } from '../
 import { exportAllToMarkdown } from '../exporter/markdown'
 import { applyHead, refreshConversationList } from '../utils/conversationList'
 import { useGMStorage } from '../hooks/useGMStorage'
+import { downloadFile } from '../utils/download'
 import { filterByExportStatus, markExported, toMs } from '../utils/exportHistory'
-import { canSaveToFolder, pickExportFolder, withChatId } from '../utils/exportTarget'
+import { canSaveToFolder, createFolderExportSession, formatExportError, pickExportFolder, withChatId } from '../utils/exportTarget'
 import { collectConversations } from '../utils/importFiles'
 import { RequestQueue } from '../utils/queue'
-import { sleep } from '../utils/utils'
+import { sleep, timestamp } from '../utils/utils'
 import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo } from '../api'
 import type { ExportStatus } from '../utils/exportHistory'
-import type { ExportTarget } from '../utils/exportTarget'
+import type { BatchExportResult, ExportFailure, ExportTarget } from '../utils/exportTarget'
 import type { FC } from '../type'
 import { CheckBox } from './CheckBox'
 import { Dialog } from './Dialog'
@@ -48,8 +49,62 @@ function dropFromListCache(removed: ApiConversationItem[]) {
     listCache = { ...listCache, items: listCache.items.filter(c => !ids.has(c.id)) }
 }
 
-/** Cap on how many skipped titles the end-of-export alert lists */
-const MAX_SKIPPED_SHOWN = 20
+interface ExportReport {
+    total: number
+    succeeded: number
+    failed: ExportFailure[]
+    abortedReason?: string
+    cancelled?: boolean
+    format: string
+    completedAt: string
+}
+
+function reportTitle(report: ExportReport): string {
+    if (report.abortedReason) return i18n.t('Export Stopped')
+    if (report.cancelled) return i18n.t('Export Cancelled')
+    return i18n.t('Export Complete')
+}
+
+function buildFailureReportTxt(report: ExportReport): string {
+    const lines = [
+        reportTitle(report),
+        ...(report.abortedReason ? [i18n.t('Export Stopped Reason', { error: report.abortedReason })] : []),
+        '',
+        i18n.t('Export Report Total', { n: report.total }),
+        i18n.t('Export Report Succeeded', { n: report.succeeded }),
+        i18n.t('Export Report Failed', { n: report.failed.length }),
+    ]
+    if (report.failed.length > 0) {
+        lines.push('', i18n.t('Export Report Failed Records'))
+        for (const item of report.failed) {
+            lines.push(
+                `- ${i18n.t('Export Report Title Label')}: ${item.title}`,
+                `  ${i18n.t('Export Report Id Label')}: ${item.id || '—'}`,
+                `  ${i18n.t('Export Report Reason Label')}: ${item.reason}`,
+            )
+        }
+    }
+    return lines.join('\n')
+}
+
+function downloadFailureReport(report: ExportReport, format: 'json' | 'txt') {
+    const stamp = timestamp()
+    if (format === 'json') {
+        const payload = {
+            format: report.format,
+            completedAt: report.completedAt,
+            total: report.total,
+            succeeded: report.succeeded,
+            failedCount: report.failed.length,
+            ...(report.abortedReason ? { abortedReason: report.abortedReason } : {}),
+            ...(report.cancelled ? { cancelled: true } : {}),
+            failures: report.failed,
+        }
+        downloadFile(`chatgpt-export-failures-${stamp}.json`, 'application/json', JSON.stringify(payload, null, 2))
+        return
+    }
+    downloadFile(`chatgpt-export-failures-${stamp}.txt`, 'text/plain;charset=utf-8', buildFailureReportTxt(report))
+}
 
 // ---------------------------------------------------------------------------
 // Utilities
@@ -451,8 +506,13 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     const totalBatchesRef = useRef(0)
     /** Set to true when the user clicks Cancel — prevents the 'done' handler from starting the next batch */
     const cancelledRef = useRef(false)
-    /** Conversations the queue gave up on, accumulated across every batch of the current export */
-    const skippedRef = useRef<string[]>([])
+    /** Export counters and failure details accumulated across every batch of the current export */
+    const exportStatsRef = useRef<{ total: number, succeeded: number, failed: ExportFailure[], abortedReason?: string }>({
+        total: 0,
+        succeeded: 0,
+        failed: [],
+    })
+    const [exportReport, setExportReport] = useState<ExportReport | null>(null)
     /** Incremented on each new fetch; callbacks check this to discard stale results after remount */
     const fetchGenRef = useRef(0)
 
@@ -487,6 +547,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             const entry = conversationCache.get(id)
             const cached = entry && entry.updateTime === update_time ? entry.conversation : undefined
             requestQueue.add({
+                id,
                 name: title,
                 cached: !!cached,
                 request: async () => {
@@ -537,61 +598,106 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         return () => off()
     }, [deleteQueue])
 
-    /** Exports one batch. Returns false when it failed, which ends the export. */
-    const exportBatch = useCallback(async (conversations: ApiConversationWithId[], partIndex: number, totalParts: number) => {
+    /** Exports one batch with per-conversation isolation. Only global/fatal errors stop remaining batches. */
+    const exportBatch = useCallback(async (conversations: ApiConversationWithId[], partIndex: number, totalParts: number): Promise<BatchExportResult> => {
         const callback = exportAllOptions.find(o => o.label === exportType)?.callback
-        if (!callback || conversations.length === 0) return true
+        if (!callback || conversations.length === 0) return { succeeded: [], failed: [] }
         const target = targetRef.current
         const fileNameFormat = target.kind === 'folder' ? withChatId(format) : format
+        let result: BatchExportResult
         try {
-            await callback(fileNameFormat, conversations, metaList, selectedProject?.display.name, partIndex, totalParts, target)
+            result = await callback(fileNameFormat, conversations, metaList, selectedProject?.display.name, partIndex, totalParts, target)
         }
         catch (err) {
-            console.error('Export failed:', err)
-            alert(t('Export Failed', { error: err instanceof Error ? err.message : String(err) }))
-            return false
+            const reason = formatExportError(err)
+            console.error('Export batch failed:', err)
+            return {
+                succeeded: [],
+                failed: conversations.map(c => ({
+                    id: c.id || '',
+                    title: c.title || 'Untitled',
+                    reason,
+                })),
+                abortedByFatalError: reason,
+            }
         }
         // Only conversations that were actually exported successfully get recorded
-        markExported(exportType, conversations)
-        return true
-    }, [exportAllOptions, exportType, format, metaList, selectedProject, t])
+        if (result.succeeded.length > 0) {
+            markExported(exportType, result.succeeded)
+        }
+        return result
+    }, [exportAllOptions, exportType, format, metaList, selectedProject])
+
+    /** Ends the export, whether it finished, stopped on an error or was cancelled, and shows the report */
+    const finishExport = useCallback((cancelled = false) => {
+        cancelledRef.current = false
+        setProcessing(false)
+        exportingRef.current = false
+        const stats = exportStatsRef.current
+        const report: ExportReport = {
+            total: stats.total,
+            succeeded: stats.succeeded,
+            failed: [...stats.failed],
+            abortedReason: stats.abortedReason,
+            cancelled,
+            format: exportType,
+            completedAt: new Date().toISOString(),
+        }
+        setExportReport(report)
+        if (report.failed.length > 0 || report.abortedReason) {
+            console.warn('[Exporter] Export finished with issues:', report)
+        }
+    }, [exportType])
 
     useEffect(() => {
         const off = requestQueue.on('done', async (results) => {
             // If the user cancelled, just stop — don't download or start the next batch
             if (cancelledRef.current) {
-                cancelledRef.current = false
-                setProcessing(false)
-                exportingRef.current = false
+                finishExport(true)
                 return
             }
             const batchIdx = batchIndexRef.current
             const totalBatches = totalBatchesRef.current
             const partIndex = batchIdx + 1
-            if (!await exportBatch(results, partIndex, totalBatches)) {
-                setProcessing(false)
-                exportingRef.current = false
+
+            const fetchFailures: ExportFailure[] = requestQueue.getSkipped().map(item => ({
+                id: item.id ?? '',
+                title: item.name || 'Untitled',
+                reason: item.reason,
+            }))
+            exportStatsRef.current.failed.push(...fetchFailures)
+
+            const batchResult = await exportBatch(results, partIndex, totalBatches)
+            exportStatsRef.current.succeeded += batchResult.succeeded.length
+            exportStatsRef.current.failed.push(...batchResult.failed)
+
+            if (batchResult.abortedByFatalError) {
+                exportStatsRef.current.abortedReason = batchResult.abortedByFatalError
+                finishExport()
                 return
             }
-            skippedRef.current.push(...requestQueue.getSkipped())
+
+            if (cancelledRef.current) {
+                finishExport(true)
+                return
+            }
+
             if (partIndex < totalBatches) {
                 await sleep(400)
+                if (cancelledRef.current) {
+                    finishExport(true)
+                    return
+                }
                 batchIndexRef.current++
                 const nextChunk = pendingBatchesRef.current[batchIndexRef.current]
                 if (nextChunk) startApiBatch(nextChunk)
             }
             else {
-                setProcessing(false)
-                const skipped = skippedRef.current
-                if (skipped.length > 0) {
-                    const shown = skipped.slice(0, MAX_SKIPPED_SHOWN).map(name => `- ${name}`)
-                    if (skipped.length > MAX_SKIPPED_SHOWN) shown.push('- …')
-                    alert(`${t('Export Skipped Message', { n: skipped.length })}\n\n${shown.join('\n')}`)
-                }
+                finishExport()
             }
         })
         return () => off()
-    }, [requestQueue, exportBatch, startApiBatch, t])
+    }, [requestQueue, exportBatch, startApiBatch, finishExport])
 
     useEffect(() => {
         const off = archiveQueue.on('done', () => {
@@ -627,7 +733,12 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     const exportAllFromApi = useCallback(() => {
         if (disabled) return
         cancelledRef.current = false
-        skippedRef.current = []
+        setExportReport(null)
+        exportStatsRef.current = {
+            total: selected.length,
+            succeeded: 0,
+            failed: [],
+        }
         const chunks = chunkArray(selected, EXPORT_OPERATION_BATCH)
         pendingBatchesRef.current = chunks
         batchIndexRef.current = 0
@@ -647,15 +758,52 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
     const exportAllFromLocal = useCallback(async () => {
         if (disabled) return
+        cancelledRef.current = false
+        setExportReport(null)
         const results = localConversations.filter(c => selected.some(s => s.id === c.id))
+        exportStatsRef.current = {
+            total: results.length,
+            succeeded: 0,
+            failed: [],
+        }
         const chunks = chunkArray(results, EXPORT_OPERATION_BATCH)
         setProcessing(true)
+        let processedCount = 0
         for (let i = 0; i < chunks.length; i++) {
-            if (!await exportBatch(chunks[i], i + 1, chunks.length)) break
+            if (cancelledRef.current) {
+                finishExport(true)
+                return
+            }
+            setProgress({
+                total: results.length,
+                completed: processedCount,
+                currentName: chunks[i][0]?.title || '',
+                currentStatus: 'processing',
+                rateLimitWaitSecs: undefined,
+                batchIndex: i,
+                totalBatches: chunks.length,
+            })
+            const batchResult = await exportBatch(chunks[i], i + 1, chunks.length)
+            exportStatsRef.current.succeeded += batchResult.succeeded.length
+            exportStatsRef.current.failed.push(...batchResult.failed)
+            processedCount += chunks[i].length
+            setProgress({
+                total: results.length,
+                completed: processedCount,
+                currentName: chunks[i][chunks[i].length - 1]?.title || '',
+                currentStatus: 'processing',
+                rateLimitWaitSecs: undefined,
+                batchIndex: i,
+                totalBatches: chunks.length,
+            })
+            if (batchResult.abortedByFatalError) {
+                exportStatsRef.current.abortedReason = batchResult.abortedByFatalError
+                break
+            }
             if (i < chunks.length - 1) await sleep(400)
         }
-        setProcessing(false)
-    }, [disabled, selected, localConversations, exportBatch])
+        finishExport()
+    }, [disabled, selected, localConversations, exportBatch, finishExport])
 
     const exportAll = useCallback(async () => {
         if (disabled) return
@@ -672,7 +820,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 return
             }
             if (!directory) return
-            targetRef.current = { kind: 'folder', directory }
+            targetRef.current = { kind: 'folder', directory, session: createFolderExportSession() }
         }
         if (exportSource === 'API') exportAllFromApi()
         else await exportAllFromLocal()
@@ -1023,6 +1171,65 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         />
                     </div>
                 </>
+            )}
+            {!processing && exportReport && (
+                <div className="ce-export-report" role="status">
+                    <div className="ce-export-report-header">
+                        <span className="ce-export-report-title">{reportTitle(exportReport)}</span>
+                        <button
+                            className="ce-icon-button"
+                            aria-label="Close"
+                            onClick={() => setExportReport(null)}
+                        >
+                            <IconCross />
+                        </button>
+                    </div>
+                    {exportReport.abortedReason && (
+                        <div className="ce-export-report-warning">
+                            {t('Export Stopped Reason', { error: exportReport.abortedReason })}
+                        </div>
+                    )}
+                    <div className="ce-export-report-stats">
+                        <span>{t('Export Report Total', { n: exportReport.total })}</span>
+                        <span>{t('Export Report Succeeded', { n: exportReport.succeeded })}</span>
+                        <span>{t('Export Report Failed', { n: exportReport.failed.length })}</span>
+                    </div>
+                    {exportReport.failed.length === 0 && !exportReport.abortedReason && !exportReport.cancelled && (
+                        <div className="ce-export-report-ok">
+                            {t('Export Report All Succeeded', { n: exportReport.succeeded })}
+                        </div>
+                    )}
+                    {exportReport.failed.length > 0 && (
+                        <>
+                            <div className="ce-export-report-failures-title">
+                                {t('Export Report Failed Records')}
+                            </div>
+                            <ul className="ce-export-report-list">
+                                {exportReport.failed.map(item => (
+                                    <li className="ce-export-report-item" key={`${item.id}|${item.title}|${item.reason}`}>
+                                        <div>{t('Export Report Title Label')}: {item.title}</div>
+                                        <div>{t('Export Report Id Label')}: {item.id || '—'}</div>
+                                        <div>{t('Export Report Reason Label')}: {item.reason}</div>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="ce-export-report-actions">
+                                <button
+                                    className="ce-button ce-button-neutral"
+                                    onClick={() => downloadFailureReport(exportReport, 'json')}
+                                >
+                                    {t('Download Failures JSON')}
+                                </button>
+                                <button
+                                    className="ce-button ce-button-neutral"
+                                    onClick={() => downloadFailureReport(exportReport, 'txt')}
+                                >
+                                    {t('Download Failures TXT')}
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
             )}
             {processing
                 ? (
