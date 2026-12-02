@@ -19,14 +19,15 @@ function run<T>(queue: InstanceType<typeof RequestQueue<T>>) {
 describe('requestQueue skipped requests', () => {
     it('reports requests dropped after exhausting retries', async () => {
         const queue = new RequestQueue<string>(0, 0)
-        queue.add({ name: 'ok-1', request: async () => 'a' })
-        queue.add({ name: 'broken', request: failing })
-        queue.add({ name: 'ok-2', request: async () => 'b' })
+        queue.add({ id: 'c1', name: 'ok-1', request: async () => 'a' })
+        queue.add({ id: 'c2', name: 'broken', request: failing })
+        queue.add({ id: 'c3', name: 'ok-2', request: async () => 'b' })
 
         const results = await run(queue)
 
         expect(results).toEqual(['a', 'b'])
         expect(queue.getSkipped()).toEqual(['broken'])
+        expect(queue.getSkippedDetails()).toEqual([{ id: 'c2', name: 'broken', reason: '500' }])
     })
 
     it('does not skip a request that succeeds on retry', async () => {
@@ -52,6 +53,7 @@ describe('requestQueue skipped requests', () => {
 
         queue.clear()
         expect(queue.getSkipped()).toEqual([])
+        expect(queue.getSkippedDetails()).toEqual([])
     })
 })
 

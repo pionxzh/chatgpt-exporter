@@ -6,10 +6,17 @@ type RequestFn<T> = () => Promise<T>
 
 /** Public shape callers pass to `add()` */
 interface RequestObject<T> {
+    id?: string
     name: string
     request: RequestFn<T>
     /** Skip the pause after a success, for requests served from a cache */
     cached?: boolean
+}
+
+export interface SkippedRequest {
+    id?: string
+    name: string
+    reason: string
 }
 
 /** Internal shape with per-item retry counters */
@@ -54,6 +61,7 @@ export class RequestQueue<T> {
     private results: T[] = []
     /** Names of requests dropped after exhausting MAX_RETRIES in this run */
     private skipped: string[] = []
+    private skippedDetails: SkippedRequest[] = []
 
     private status: 'IDLE' | 'IN_PROGRESS' | 'STOPPED' | 'COMPLETED' = 'IDLE'
 
@@ -114,6 +122,7 @@ export class RequestQueue<T> {
         this.queue = []
         this.results = []
         this.skipped = []
+        this.skippedDetails = []
         this.status = 'IDLE'
         this.backoff = this.minBackoff
         this.pauseUntil = 0
@@ -125,6 +134,11 @@ export class RequestQueue<T> {
     /** Names of the requests skipped so far in this run, in order */
     getSkipped(): readonly string[] {
         return this.skipped
+    }
+
+    /** Detailed records (id, name, reason) of skipped requests in this run */
+    getSkippedDetails(): readonly SkippedRequest[] {
+        return this.skippedDetails
     }
 
     on(event: 'progress', fn: (progress: ProgressEvent) => void): () => void
@@ -204,6 +218,11 @@ export class RequestQueue<T> {
                 if (requestObject.retries > MAX_RETRIES) {
                     console.warn(`[Exporter] "${name}" skipped after ${MAX_RETRIES} retries`)
                     this.skipped.push(name)
+                    this.skippedDetails.push({
+                        id: requestObject.id,
+                        name,
+                        reason: error instanceof Error && error.message ? error.message : String(error),
+                    })
                     waitMs = 0 // skip — don't re-queue
                 }
                 else {
