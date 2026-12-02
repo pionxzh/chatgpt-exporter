@@ -54,15 +54,21 @@ interface ExportReport {
     succeeded: number
     failed: ExportFailure[]
     abortedReason?: string
+    cancelled?: boolean
     format: string
     completedAt: string
 }
 
+function reportTitle(report: ExportReport): string {
+    if (report.abortedReason) return i18n.t('Export Stopped')
+    if (report.cancelled) return i18n.t('Export Cancelled')
+    return i18n.t('Export Complete')
+}
+
 function buildFailureReportTxt(report: ExportReport): string {
     const lines = [
-        report.abortedReason
-            ? i18n.t('Export Stopped', { error: report.abortedReason })
-            : i18n.t('Export Complete'),
+        reportTitle(report),
+        ...(report.abortedReason ? [i18n.t('Export Stopped Reason', { error: report.abortedReason })] : []),
         '',
         i18n.t('Export Report Total', { n: report.total }),
         i18n.t('Export Report Succeeded', { n: report.succeeded }),
@@ -91,6 +97,7 @@ function downloadFailureReport(report: ExportReport, format: 'json' | 'txt') {
             succeeded: report.succeeded,
             failedCount: report.failed.length,
             ...(report.abortedReason ? { abortedReason: report.abortedReason } : {}),
+            ...(report.cancelled ? { cancelled: true } : {}),
             failures: report.failed,
         }
         downloadFile(`chatgpt-export-failures-${stamp}.json`, 'application/json', JSON.stringify(payload, null, 2))
@@ -621,13 +628,18 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         return result
     }, [exportAllOptions, exportType, format, metaList, selectedProject])
 
-    const finishExportReport = useCallback(() => {
+    /** Ends the export, whether it finished, stopped on an error or was cancelled, and shows the report */
+    const finishExport = useCallback((cancelled = false) => {
+        cancelledRef.current = false
+        setProcessing(false)
+        exportingRef.current = false
         const stats = exportStatsRef.current
         const report: ExportReport = {
             total: stats.total,
             succeeded: stats.succeeded,
             failed: [...stats.failed],
             abortedReason: stats.abortedReason,
+            cancelled,
             format: exportType,
             completedAt: new Date().toISOString(),
         }
@@ -641,9 +653,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         const off = requestQueue.on('done', async (results) => {
             // If the user cancelled, just stop — don't download or start the next batch
             if (cancelledRef.current) {
-                cancelledRef.current = false
-                setProcessing(false)
-                exportingRef.current = false
+                finishExport(true)
                 return
             }
             const batchIdx = batchIndexRef.current
@@ -663,25 +673,19 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
             if (batchResult.abortedByFatalError) {
                 exportStatsRef.current.abortedReason = batchResult.abortedByFatalError
-                setProcessing(false)
-                exportingRef.current = false
-                finishExportReport()
+                finishExport()
                 return
             }
 
             if (cancelledRef.current) {
-                cancelledRef.current = false
-                setProcessing(false)
-                exportingRef.current = false
+                finishExport(true)
                 return
             }
 
             if (partIndex < totalBatches) {
                 await sleep(400)
                 if (cancelledRef.current) {
-                    cancelledRef.current = false
-                    setProcessing(false)
-                    exportingRef.current = false
+                    finishExport(true)
                     return
                 }
                 batchIndexRef.current++
@@ -689,13 +693,11 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 if (nextChunk) startApiBatch(nextChunk)
             }
             else {
-                setProcessing(false)
-                exportingRef.current = false
-                finishExportReport()
+                finishExport()
             }
         })
         return () => off()
-    }, [requestQueue, exportBatch, startApiBatch, finishExportReport])
+    }, [requestQueue, exportBatch, startApiBatch, finishExport])
 
     useEffect(() => {
         const off = archiveQueue.on('done', () => {
@@ -769,9 +771,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         let processedCount = 0
         for (let i = 0; i < chunks.length; i++) {
             if (cancelledRef.current) {
-                cancelledRef.current = false
-                setProcessing(false)
-                exportingRef.current = false
+                finishExport(true)
                 return
             }
             setProgress({
@@ -802,10 +802,8 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             }
             if (i < chunks.length - 1) await sleep(400)
         }
-        setProcessing(false)
-        exportingRef.current = false
-        finishExportReport()
-    }, [disabled, selected, localConversations, exportBatch, finishExportReport])
+        finishExport()
+    }, [disabled, selected, localConversations, exportBatch, finishExport])
 
     const exportAll = useCallback(async () => {
         if (disabled) return
@@ -1177,10 +1175,10 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             {!processing && exportReport && (
                 <div className="ce-export-report" role="status">
                     <div className="ce-export-report-header">
-                        <span className="ce-export-report-title">{t('Export Complete')}</span>
+                        <span className="ce-export-report-title">{reportTitle(exportReport)}</span>
                         <button
                             className="ce-icon-button"
-                            aria-label="Dismiss report"
+                            aria-label="Close"
                             onClick={() => setExportReport(null)}
                         >
                             <IconCross />
@@ -1188,7 +1186,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                     </div>
                     {exportReport.abortedReason && (
                         <div className="ce-export-report-warning">
-                            {t('Export Stopped', { error: exportReport.abortedReason })}
+                            {t('Export Stopped Reason', { error: exportReport.abortedReason })}
                         </div>
                     )}
                     <div className="ce-export-report-stats">
@@ -1196,7 +1194,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         <span>{t('Export Report Succeeded', { n: exportReport.succeeded })}</span>
                         <span>{t('Export Report Failed', { n: exportReport.failed.length })}</span>
                     </div>
-                    {exportReport.failed.length === 0 && !exportReport.abortedReason && (
+                    {exportReport.failed.length === 0 && !exportReport.abortedReason && !exportReport.cancelled && (
                         <div className="ce-export-report-ok">
                             {t('Export Report All Succeeded', { n: exportReport.succeeded })}
                         </div>
