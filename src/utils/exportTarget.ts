@@ -153,13 +153,7 @@ export async function writeFileToFolder(
     }
 }
 
-/** Downloads `zip` as `zipName`, or writes its files into the folder */
-export async function saveZip(zip: JSZip, zipName: string, target: ExportTarget = { kind: 'zip' }): Promise<void> {
-    if (target.kind === 'folder') {
-        await writeZipToFolder(zip, target.directory)
-        return
-    }
-
+export async function downloadZip(zip: JSZip, zipName: string): Promise<void> {
     const blob = await zip.generateAsync({
         type: 'blob',
         // A DOS-made zip makes macOS `unzip` garble non-ASCII file names
@@ -170,17 +164,6 @@ export async function saveZip(zip: JSZip, zipName: string, target: ExportTarget 
         },
     })
     downloadFile(zipName, 'application/zip', blob)
-}
-
-async function writeZipToFolder(zip: JSZip, root: FileSystemDirectoryHandle): Promise<void> {
-    const files: JSZip.JSZipObject[] = []
-    zip.forEach((_, file) => {
-        if (!file.dir) files.push(file)
-    })
-
-    for (const file of files) {
-        await writeFileToFolder(root, file.name, await file.async('blob'))
-    }
 }
 
 export interface BuiltConversationFile {
@@ -274,7 +257,7 @@ export async function runBatchExport({
 
     if (!isFolder && succeeded.length > 0) {
         addImageFilesToZip(zip!, zipAssets)
-        await saveZip(zip!, zipName, target)
+        await downloadZip(zip!, zipName)
     }
 
     return { succeeded, failed, abortedByFatalError }
