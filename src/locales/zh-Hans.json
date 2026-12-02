@@ -76,7 +76,6 @@
   "All conversations": "全部对话",
   "Load more conversations": "再加载 {{n}} 条",
   "Load more conversations remaining": "再加载 {{n}} 条 · 剩余 {{remaining}} 条",
-  "Export Skipped Message": "有 {{n}} 个对话多次重试后仍失败，未包含在导出文件中：",
   "Export Complete": "导出完成",
   "Export Cancelled": "已取消导出",
   "Export Stopped": "导出已中止",

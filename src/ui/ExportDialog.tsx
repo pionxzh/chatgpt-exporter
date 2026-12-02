@@ -660,7 +660,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             const totalBatches = totalBatchesRef.current
             const partIndex = batchIdx + 1
 
-            const fetchFailures: ExportFailure[] = requestQueue.getSkippedDetails().map(item => ({
+            const fetchFailures: ExportFailure[] = requestQueue.getSkipped().map(item => ({
                 id: item.id ?? '',
                 title: item.name || 'Untitled',
                 reason: item.reason,

@@ -26,8 +26,7 @@ describe('requestQueue skipped requests', () => {
         const results = await run(queue)
 
         expect(results).toEqual(['a', 'b'])
-        expect(queue.getSkipped()).toEqual(['broken'])
-        expect(queue.getSkippedDetails()).toEqual([{ id: 'c2', name: 'broken', reason: '500' }])
+        expect(queue.getSkipped()).toEqual([{ id: 'c2', name: 'broken', reason: '500' }])
     })
 
     it('does not skip a request that succeeds on retry', async () => {
@@ -49,11 +48,10 @@ describe('requestQueue skipped requests', () => {
         const queue = new RequestQueue<string>(0, 0)
         queue.add({ name: 'broken', request: failing })
         await run(queue)
-        expect(queue.getSkipped()).toEqual(['broken'])
+        expect(queue.getSkipped()).toHaveLength(1)
 
         queue.clear()
         expect(queue.getSkipped()).toEqual([])
-        expect(queue.getSkippedDetails()).toEqual([])
     })
 })
 

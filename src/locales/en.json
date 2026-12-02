@@ -76,7 +76,6 @@
   "All conversations": "All conversations",
   "Load more conversations": "Load {{n}} more",
   "Load more conversations remaining": "Load {{n}} more · {{remaining}} left",
-  "Export Skipped Message": "{{n}} conversations failed after repeated retries and are missing from the export:",
   "Export Complete": "Export complete",
   "Export Cancelled": "Export cancelled",
   "Export Stopped": "Export stopped",

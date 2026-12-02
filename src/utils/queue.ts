@@ -59,9 +59,8 @@ export class RequestQueue<T> {
 
     private queue: Array<InternalRequestObject<T>> = []
     private results: T[] = []
-    /** Names of requests dropped after exhausting MAX_RETRIES in this run */
-    private skipped: string[] = []
-    private skippedDetails: SkippedRequest[] = []
+    /** Requests dropped after exhausting MAX_RETRIES in this run */
+    private skipped: SkippedRequest[] = []
 
     private status: 'IDLE' | 'IN_PROGRESS' | 'STOPPED' | 'COMPLETED' = 'IDLE'
 
@@ -122,7 +121,6 @@ export class RequestQueue<T> {
         this.queue = []
         this.results = []
         this.skipped = []
-        this.skippedDetails = []
         this.status = 'IDLE'
         this.backoff = this.minBackoff
         this.pauseUntil = 0
@@ -131,14 +129,9 @@ export class RequestQueue<T> {
         this.completed = 0
     }
 
-    /** Names of the requests skipped so far in this run, in order */
-    getSkipped(): readonly string[] {
+    /** Requests skipped so far in this run, in order */
+    getSkipped(): readonly SkippedRequest[] {
         return this.skipped
-    }
-
-    /** Detailed records (id, name, reason) of skipped requests in this run */
-    getSkippedDetails(): readonly SkippedRequest[] {
-        return this.skippedDetails
     }
 
     on(event: 'progress', fn: (progress: ProgressEvent) => void): () => void
@@ -217,8 +210,7 @@ export class RequestQueue<T> {
                 requestObject.retries++
                 if (requestObject.retries > MAX_RETRIES) {
                     console.warn(`[Exporter] "${name}" skipped after ${MAX_RETRIES} retries`)
-                    this.skipped.push(name)
-                    this.skippedDetails.push({
+                    this.skipped.push({
                         id: requestObject.id,
                         name,
                         reason: error instanceof Error && error.message ? error.message : String(error),
