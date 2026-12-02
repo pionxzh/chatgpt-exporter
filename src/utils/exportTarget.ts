@@ -2,7 +2,7 @@ import JSZip from 'jszip'
 import { unsafeWindow } from 'vite-plugin-monkey/dist/client'
 import type { ApiConversationWithId } from '../api'
 import { downloadFile } from './download'
-import { MAX_FILENAME_BYTES, buildIdFallbackFileName, ensureUniqueFileName, sanitizeRelativePath, splitFileNameExtension, strictSanitizeFilename } from './filename'
+import { ensureUniqueFileName } from './filename'
 import { addImageFilesToZip } from './imageFiles'
 
 export interface ExportFailure {
@@ -85,30 +85,14 @@ export function withChatId(fileNameFormat: string): string {
     return fileNameFormat.includes('{chat_id}') ? fileNameFormat : `${fileNameFormat}-{chat_id}`
 }
 
+const FATAL_ERRORS = new Set(['NotAllowedError', 'SecurityError', 'AbortError', 'QuotaExceededError'])
+
 /**
- * Returns true for global filesystem failures (lost folder permission, user
- * cancellation, security error, quota exceeded) where continuing the loop
- * would only fail every remaining file.
+ * Lost permission, a full disk and the like fail every file after them too,
+ * so the export stops instead of going on.
  */
 export function isFatalFileSystemError(error: unknown): boolean {
-    if (error instanceof DOMException) {
-        return (
-            error.name === 'NotAllowedError'
-            || error.name === 'SecurityError'
-            || error.name === 'AbortError'
-            || error.name === 'QuotaExceededError'
-        )
-    }
-    if (error && typeof error === 'object' && 'name' in error) {
-        const name = String((error as { name?: unknown }).name)
-        return (
-            name === 'NotAllowedError'
-            || name === 'SecurityError'
-            || name === 'AbortError'
-            || name === 'QuotaExceededError'
-        )
-    }
-    return false
+    return error instanceof Error && FATAL_ERRORS.has(error.name)
 }
 
 export function formatExportError(error: unknown): string {
@@ -117,146 +101,49 @@ export function formatExportError(error: unknown): string {
 }
 
 /**
- * Returns true when Chromium's File System Access API rejects a path component
- * with `TypeError: Failed to execute 'getFileHandle' ...: Name is not allowed.`
- * (and never matches fatal permission/security/quota/abort errors).
+ * Chromium throws `TypeError: Name is not allowed.` for names it rejects, and
+ * `NotFoundError` when the whole path is too long for Windows.
  */
-export function isNameNotAllowedError(error: unknown): boolean {
-    if (!error || isFatalFileSystemError(error)) return false
-    const message = formatExportError(error)
-    return /name is not allowed/i.test(message)
-}
-
-export interface WriteFileToFolderOptions {
-    /** Conversation ID used as the final fallback filename stem if `getFileHandle` still rejects the name. */
-    fallbackId?: string
-    /** Explicit extension with leading dot (e.g. `'.json'`, `'.md'`, `'.tavern.jsonl'`). */
-    extWithDot?: string
-    /** Case-insensitive filenames already used in this export session, preventing fallback collisions. */
-    usedNames?: Set<string>
-}
-
-function claimUniqueCandidate(candidate: string, extWithDot: string, usedNames?: Set<string>): string {
-    if (!usedNames) return candidate
-    return ensureUniqueFileName(candidate, usedNames, extWithDot)
-}
-
-async function getDirectoryHandleWithFallback(
-    directory: FileSystemDirectoryHandle,
-    dirName: string,
-): Promise<{ handle: FileSystemDirectoryHandle, name: string }> {
-    try {
-        const handle = await directory.getDirectoryHandle(dirName, { create: true })
-        return { handle, name: dirName }
-    }
-    catch (firstError) {
-        if (!isNameNotAllowedError(firstError)) throw firstError
-
-        const strictDir = strictSanitizeFilename(dirName, { extension: '', maxBytes: MAX_FILENAME_BYTES })
-        if (strictDir && strictDir.toLowerCase() !== dirName.toLowerCase()) {
-            try {
-                const handle = await directory.getDirectoryHandle(strictDir, { create: true })
-                return { handle, name: strictDir }
-            }
-            catch (strictError) {
-                if (!isNameNotAllowedError(strictError)) throw strictError
-            }
-        }
-
-        const fallbackDir = 'folder'
-        if (fallbackDir !== dirName.toLowerCase() && fallbackDir !== strictDir?.toLowerCase()) {
-            const handle = await directory.getDirectoryHandle(fallbackDir, { create: true })
-            return { handle, name: fallbackDir }
-        }
-
-        throw firstError
-    }
-}
-
-async function getFileHandleWithFallback(
-    directory: FileSystemDirectoryHandle,
-    fileName: string,
-    options: WriteFileToFolderOptions = {},
-): Promise<{ handle: FileSystemFileHandle, name: string }> {
-    try {
-        const handle = await directory.getFileHandle(fileName, { create: true })
-        return { handle, name: fileName }
-    }
-    catch (firstError) {
-        if (!isNameNotAllowedError(firstError)) throw firstError
-
-        console.warn(`[Exporter] File name rejected by browser ("${fileName}"), retrying with strict sanitization:`, firstError)
-
-        const { stem, ext } = splitFileNameExtension(fileName, options.extWithDot)
-        const extWithDot = ext ? `.${ext}` : ''
-
-        // Tier 1 fallback: strict allowlist (Chinese, English, digits, -, _, space)
-        const rawStrict = strictSanitizeFilename(stem, { extension: ext })
-        let attemptedStrict: string | null = null
-        if (rawStrict && rawStrict.toLowerCase() !== fileName.toLowerCase()) {
-            const strictCandidate = claimUniqueCandidate(rawStrict, extWithDot, options.usedNames)
-            attemptedStrict = strictCandidate
-            try {
-                const handle = await directory.getFileHandle(strictCandidate, { create: true })
-                return { handle, name: strictCandidate }
-            }
-            catch (strictError) {
-                if (!isNameNotAllowedError(strictError)) throw strictError
-                console.warn(`[Exporter] Strictly sanitized file name rejected ("${strictCandidate}"), falling back to conversation ID:`, strictError)
-            }
-        }
-
-        // Tier 2 fallback: conversation ID (or default safe stem if unavailable)
-        const rawFallback = buildIdFallbackFileName(options.fallbackId, ext)
-        const rawFallbackLower = rawFallback.toLowerCase()
-        if (
-            rawFallbackLower !== fileName.toLowerCase()
-            && rawFallbackLower !== attemptedStrict?.toLowerCase()
-        ) {
-            const fallbackCandidate = claimUniqueCandidate(rawFallback, extWithDot, options.usedNames)
-            const handle = await directory.getFileHandle(fallbackCandidate, { create: true })
-            return { handle, name: fallbackCandidate }
-        }
-
-        throw firstError
-    }
+function isRejectedName(error: unknown): boolean {
+    return error instanceof TypeError || (error instanceof Error && error.name === 'NotFoundError')
 }
 
 function base64ToBlob(base64: string): Blob {
-    const binary = atob(base64)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i)
-    }
-    return new Blob([bytes])
+    return new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))])
 }
 
 /**
- * Writes a single file into `root`, traversing subdirectories one level at a
- * time via `getDirectoryHandle()` and passing only a sanitized single-level
- * filename to `getFileHandle()`. If `getFileHandle()` still throws
- * `Name is not allowed`, retries with strict sanitization and finally falls
- * back to `options.fallbackId` (conversation ID).
+ * Writes `data` to `path`, a name from `getFileNameWithFormat` or
+ * `assets/<name>`, replacing an older copy. If the browser rejects the name,
+ * writes to `fallbackName` instead.
  */
 export async function writeFileToFolder(
     root: FileSystemDirectoryHandle,
-    rawPath: string,
+    path: string,
     data: Blob | string,
-    options: WriteFileToFolderOptions = {},
-): Promise<string> {
-    const { dirs, fileName } = sanitizeRelativePath(rawPath)
+    fallbackName?: string,
+): Promise<void> {
+    const dirs = path.split('/')
+    let name = dirs.pop()!
     let directory = root
-    const resolvedDirs: string[] = []
     for (const dir of dirs) {
-        const resolved = await getDirectoryHandleWithFallback(directory, dir)
-        directory = resolved.handle
-        resolvedDirs.push(resolved.name)
+        directory = await directory.getDirectoryHandle(dir, { create: true })
     }
-    const { handle, name: resolvedFileName } = await getFileHandleWithFallback(directory, fileName, options)
-    const writable = await handle.createWritable()
-    const payload = data instanceof Blob ? data : new Blob([data])
+
+    let handle: FileSystemFileHandle
     try {
-        await writable.write(payload)
+        handle = await directory.getFileHandle(name, { create: true })
+    }
+    catch (error) {
+        if (!fallbackName || fallbackName === name || !isRejectedName(error)) throw error
+        console.warn(`[Exporter] "${name}" was rejected, saving as "${fallbackName}"`, error)
+        name = fallbackName
+        handle = await directory.getFileHandle(name, { create: true })
+    }
+
+    const writable = await handle.createWritable()
+    try {
+        await writable.write(data instanceof Blob ? data : new Blob([data]))
         await writable.close()
     }
     catch (error) {
@@ -264,7 +151,6 @@ export async function writeFileToFolder(
         await writable.abort().catch(() => {})
         throw error
     }
-    return resolvedDirs.length > 0 ? `${resolvedDirs.join('/')}/${resolvedFileName}` : resolvedFileName
 }
 
 /** Downloads `zip` as `zipName`, or writes its files into the folder */
@@ -355,11 +241,8 @@ export async function runBatchExport({
                         writtenAssets.add(assetName)
                     }
                 }
-                await writeFileToFolder(target.directory, uniqueFileName, content, {
-                    fallbackId: conversation.id,
-                    extWithDot,
-                    usedNames,
-                })
+                const fallbackName = conversation.id ? `${conversation.id}${extWithDot}` : undefined
+                await writeFileToFolder(target.directory, uniqueFileName, content, fallbackName)
             }
             else {
                 zip!.file(uniqueFileName, content)

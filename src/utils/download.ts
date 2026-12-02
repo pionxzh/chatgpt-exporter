@@ -1,7 +1,5 @@
-import { MAX_FILENAME_BYTES, sanitizeFilename, sanitizeTitleSegment, truncateUtf8Bytes, utf8ByteLength } from './filename'
+import { MAX_NAME_BYTES, MAX_NAME_LENGTH, nameSize, sanitizeFileName, sanitizeTitle, truncateName } from './filename'
 import { dateStr, timestamp, unixTimestampToISOString } from './utils'
-
-export { ensureUniqueFileName, sanitizeFilename, sanitizeTitleSegment, strictSanitizeFilename } from './filename'
 
 export function downloadFile(filename: string, type: string, content: string | Blob) {
     const blob = content instanceof Blob ? content : new Blob([content], { type })
@@ -68,38 +66,35 @@ export function getFileNameWithFormat(format: string, ext: string, {
     createTime = Math.floor(Date.now() / 1000),
     updateTime = Math.floor(Date.now() / 1000),
 } = {}) {
-    const _rawTitle = sanitizeTitleSegment(title)
-    // ISO timestamps contain `:` which is rejected by Windows and Chromium's File System Access API
+    // ISO timestamps contain `:`, which Windows and Chromium's folder export reject
     const _createTime = unixTimestampToISOString(createTime).replace(/:/g, '-')
     const _updateTime = unixTimestampToISOString(updateTime).replace(/:/g, '-')
-    const _chatId = chatId ? sanitizeTitleSegment(chatId, '') : ''
     const _date = dateStr()
     const _timestamp = timestamp()
-
-    const applyTemplate = (titleValue: string) => format
-        .replaceAll('{title}', () => titleValue)
+    const fill = (_title: string) => format
+        .replaceAll('{title}', () => _title)
         .replaceAll('{date}', () => _date)
         .replaceAll('{timestamp}', () => _timestamp)
-        .replaceAll('{chat_id}', () => _chatId)
+        .replaceAll('{chat_id}', () => chatId)
         .replaceAll('{create_time}', () => _createTime)
         .replaceAll('{update_time}', () => _updateTime)
 
-    // Reserve UTF-8 byte budget for non-title parts (prefix, {chat_id}, .{ext})
-    // so long titles are trimmed without cutting off {chat_id} or the extension.
-    const extBytes = ext ? utf8ByteLength(`.${ext}`) : 0
-    let _title = _rawTitle
-    const titleOccurrences = format.split('{title}').length - 1
-    if (titleOccurrences > 0) {
-        const skeletonBytes = utf8ByteLength(applyTemplate('')) + extBytes
-        const titleBudget = Math.max(16, Math.floor((MAX_FILENAME_BYTES - skeletonBytes) / titleOccurrences))
-        if (utf8ByteLength(_title) > titleBudget) {
-            _title = truncateUtf8Bytes(_title, titleBudget).replace(/[\s.]+$/, '') || 'Untitled'
-        }
+    // Shorten the title rather than the whole name, so `{chat_id}` and the extension stay
+    const extension = `.${ext}`
+    const titleCount = format.split('{title}').length - 1
+    const rest = nameSize(fill('') + extension)
+    let _title = sanitizeTitle(title)
+    if (titleCount > 0) {
+        const maxLength = Math.floor((MAX_NAME_LENGTH - rest.length) / titleCount)
+        const maxBytes = Math.floor((MAX_NAME_BYTES - rest.bytes) / titleCount)
+        _title = truncateName(_title, Math.max(16, maxLength), Math.max(16, maxBytes))
     }
 
-    return sanitizeFilename(applyTemplate(_title), {
-        extension: ext,
-        preserveSpaces: true,
-        maxBytes: MAX_FILENAME_BYTES,
-    })
+    const stem = truncateName(
+        sanitizeFileName(fill(_title)),
+        MAX_NAME_LENGTH - extension.length,
+        MAX_NAME_BYTES - nameSize(extension).bytes,
+    )
+    // Cutting can leave a trailing dot or space, which Windows drops
+    return `${sanitizeFileName(stem) || 'Untitled'}${extension}`
 }

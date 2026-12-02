@@ -2,7 +2,8 @@ import { baseUrl } from '../constants'
 import { useTitle } from '../hooks/useTitle'
 import { LOCALES, useTranslation } from '../i18n'
 import { getChatIdFromUrl } from '../page'
-import { getFileNameWithFormat, sanitizeTitleSegment } from '../utils/download'
+import { getFileNameWithFormat } from '../utils/download'
+import { sanitizeTitle } from '../utils/filename'
 import { timestamp as _timestamp, dateStr, unixTimestampToISOString } from '../utils/utils'
 import type { FC } from '../type'
 import type { ImageMode } from './SettingContext'
@@ -45,7 +46,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
     const _title = useTitle()
     const date = dateStr()
     const timestamp = _timestamp()
-    const title = sanitizeTitleSegment(_title)
+    const title = sanitizeTitle(_title)
     const chatId = getChatIdFromUrl() || 'this-is-a-mock-chat-id'
     const now = Date.now() / 1000
     const createTime = now

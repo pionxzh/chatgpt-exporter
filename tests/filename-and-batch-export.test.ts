@@ -28,9 +28,9 @@ vi.mock('../src/utils/download', async importOriginal => ({
     downloadFile,
 }))
 
-const { ensureUniqueFileName, sanitizeFilename, sanitizeRelativePath, strictSanitizeFilename, utf8ByteLength } = await import('../src/utils/filename')
+const { MAX_NAME_LENGTH, ensureUniqueFileName, nameSize, sanitizeFileName } = await import('../src/utils/filename')
 const { getFileNameWithFormat } = await import('../src/utils/download')
-const { createFolderExportSession, withChatId, writeFileToFolder } = await import('../src/utils/exportTarget')
+const { createFolderExportSession, withChatId } = await import('../src/utils/exportTarget')
 const { exportAllToJson, exportAllToTavern } = await import('../src/exporter/json')
 const { exportAllToMarkdown } = await import('../src/exporter/markdown')
 const { exportAllToHtml } = await import('../src/exporter/html')
@@ -43,6 +43,8 @@ const TEST_TITLES = [
     '路径\\测试',
     '特殊字符:*?"<>|',
     'emoji 🚀🔥 测试',
+    'family 👨‍👩‍👧',
+    '10~20',
     '中文（测试）【2026】',
     '   ',
     '.',
@@ -55,26 +57,24 @@ const TEST_TITLES = [
     '非常长的对话标题'.repeat(100),
 ]
 
-const WINDOWS_RESERVED_RE = /^(?:con|prn|aux|nul|com[0-9\u00B9\u00B2\u00B3]|lpt[0-9\u00B9\u00B2\u00B3]|conin\$|conout\$|clock\$)(?:\.|$)/i
+const NAME_NOT_ALLOWED = 'Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.'
 
 /**
- * Mirrors Chromium's File System Access API `IsSafePathComponent` validation,
- * throwing the exact `TypeError` message when a name is rejected.
+ * Rejects what Chrome 157 on Windows rejected in `getFileHandle`, with the
+ * same `TypeError`.
  */
-function assertChromiumSafeName(name: string, method: 'getFileHandle' | 'getDirectoryHandle') {
+function assertChromiumSafeName(name: string) {
     const reject = () => {
-        throw new TypeError(`Failed to execute '${method}' on 'FileSystemDirectoryHandle': Name is not allowed.`)
+        throw new TypeError(NAME_NOT_ALLOWED)
     }
     if (!name || name === '.' || name === '..') reject()
-    if (/[\/\\:*?"<>|~]/.test(name)) reject()
-    if (/\p{C}|[\u2028\u2029]/u.test(name)) reject()
-    if (/\p{Default_Ignorable_Code_Point}/u.test(name)) reject()
-    if (/^[ ]|[. ]$/.test(name)) reject()
-    if (WINDOWS_RESERVED_RE.test(name)) reject()
-    if (utf8ByteLength(name) > 255) reject()
+    if (/[/\\:*?"<>|~]/.test(name)) reject()
+    if (/[\p{Cc}\p{Cf}\p{Cs}]/u.test(name)) reject()
+    if (/^ |[. ]$/.test(name)) reject()
+    if (/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(name)) reject()
 }
 
-/** In-memory FileSystemDirectoryHandle enforcing Chromium name rules & case-insensitive keys */
+/** In-memory folder that rejects names as Chromium does and compares them case-insensitively */
 function strictChromiumFolder(options: {
     failOnName?: (path: string) => Error | null
 } = {}) {
@@ -85,17 +85,15 @@ function strictChromiumFolder(options: {
 
     const makeDir = (prefix: string): FileSystemDirectoryHandle => ({
         getDirectoryHandle: async (name: string) => {
-            assertChromiumSafeName(name, 'getDirectoryHandle')
+            assertChromiumSafeName(name)
             const path = `${prefix}${name}`
             dirCalls.push(path)
-            const err = options.failOnName?.(path)
-            if (err) throw err
             return makeDir(`${path}/`)
         },
         getFileHandle: async (name: string) => {
-            assertChromiumSafeName(name, 'getFileHandle')
             const path = `${prefix}${name}`
             fileCalls.push(path)
+            assertChromiumSafeName(name)
             const err = options.failOnName?.(path)
             if (err) throw err
             return {
@@ -122,6 +120,10 @@ function strictChromiumFolder(options: {
     }) as unknown as FileSystemDirectoryHandle
 
     return { root: makeDir(''), files, dirCalls, fileCalls }
+}
+
+function folderTarget(root: FileSystemDirectoryHandle) {
+    return { kind: 'folder' as const, directory: root, session: createFolderExportSession() }
 }
 
 function makeConversation(id: string, title: string, extra: Partial<ApiConversationWithId> = {}): ApiConversationWithId {
@@ -163,63 +165,52 @@ afterEach(() => {
     storageMap.clear()
 })
 
-describe('sanitizeFilename and getFileNameWithFormat regression suite', () => {
-    it('sanitizes all 16 tricky titles into Chromium-safe, readable filenames', () => {
+describe('file names', () => {
+    it('turns tricky titles into names Chromium accepts', () => {
+        const nameOf = (title: string) => getFileNameWithFormat('{title}', 'json', { title })
         for (const title of TEST_TITLES) {
-            const sanitized = sanitizeFilename(title, { extension: 'json' })
-            expect(() => assertChromiumSafeName(sanitized, 'getFileHandle')).not.toThrow()
-            expect(sanitized.endsWith('.json')).toBe(true)
-            expect(utf8ByteLength(sanitized)).toBeLessThanOrEqual(240)
+            const name = nameOf(title)
+            expect(() => assertChromiumSafeName(name)).not.toThrow()
+            expect(name.endsWith('.json')).toBe(true)
+            expect(name.length).toBeLessThanOrEqual(MAX_NAME_LENGTH)
+            expect(nameSize(name).bytes).toBeLessThanOrEqual(255)
         }
 
-        expect(sanitizeFilename('普通中文对话', { extension: 'json' })).toBe('普通中文对话.json')
-        expect(sanitizeFilename('English Conversation', { extension: 'json' })).toBe('English_Conversation.json')
-        expect(sanitizeFilename('服务器/网络配置', { extension: 'json' })).toBe('服务器_网络配置.json')
-        expect(sanitizeFilename('路径\\测试', { extension: 'json' })).toBe('路径_测试.json')
-        expect(sanitizeFilename('特殊字符:*?"<>|', { extension: 'json' })).toBe('特殊字符.json')
-        expect(sanitizeFilename('emoji 🚀🔥 测试', { extension: 'json' })).toBe('emoji_🚀🔥_测试.json')
-        expect(sanitizeFilename('中文（测试）【2026】', { extension: 'json' })).toBe('中文（测试）【2026】.json')
-        expect(sanitizeFilename('   ', { extension: 'json' })).toBe('Untitled.json')
-        expect(sanitizeFilename('.', { extension: 'json' })).toBe('Untitled.json')
-        expect(sanitizeFilename('..', { extension: 'json' })).toBe('Untitled.json')
-        expect(sanitizeFilename('test.', { extension: 'json' })).toBe('test.json')
-        expect(sanitizeFilename('test ', { extension: 'json' })).toBe('test.json')
-        expect(sanitizeFilename('CON', { extension: 'json' })).toBe('_CON.json')
-        expect(sanitizeFilename('NUL', { extension: 'json' })).toBe('_NUL.json')
-        expect(sanitizeFilename('LPT1', { extension: 'json' })).toBe('_LPT1.json')
+        expect(nameOf('普通中文对话')).toBe('普通中文对话.json')
+        expect(nameOf('English Conversation')).toBe('English_Conversation.json')
+        expect(nameOf('服务器/网络配置')).toBe('服务器网络配置.json')
+        expect(nameOf('特殊字符:*?"<>|')).toBe('特殊字符.json')
+        expect(nameOf('emoji 🚀🔥 测试')).toBe('emoji_🚀🔥_测试.json')
+        expect(nameOf('family 👨‍👩‍👧')).toBe('family_👨👩👧.json')
+        expect(nameOf('10~20')).toBe('10-20.json')
+        expect(nameOf('中文（测试）【2026】')).toBe('中文（测试）【2026】.json')
+        expect(nameOf('   ')).toBe('Untitled.json')
+        expect(nameOf('..')).toBe('Untitled.json')
+        expect(nameOf('test.')).toBe('test.json')
+        expect(nameOf('CON')).toBe('Untitled.json')
     })
 
-    it('sanitizes Chromium-blocked hidden chars, DEL, tildes, unpaired surrogates, and ISO colons', () => {
-        const name = getFileNameWithFormat('{title}-{create_time}-{update_time}-{chat_id}', 'json', {
-            title: '10~20\x7F测试\u200B\u202E\uFEFF\uD800 🚀🔥',
+    it('removes invisible characters and turns line breaks into spaces', () => {
+        expect(sanitizeFileName('  Hello\t\n​‮﻿\uD800\u007F 世界.  ')).toBe('Hello 世界')
+    })
+
+    it('keeps {chat_id} and the extension when the title is very long', () => {
+        for (const title of ['非常长的对话标题'.repeat(100), 'long title '.repeat(100)]) {
+            const name = getFileNameWithFormat(withChatId('ChatGPT-{title}'), 'json', { title, chatId: 'chat-aaa-111' })
+            expect(() => assertChromiumSafeName(name)).not.toThrow()
+            expect(name.endsWith('-chat-aaa-111.json')).toBe(true)
+            expect(name.length).toBeLessThanOrEqual(MAX_NAME_LENGTH)
+            expect(nameSize(name).bytes).toBeLessThanOrEqual(240)
+        }
+    })
+
+    it('replaces the colons of timestamps and sanitizes the chat id', () => {
+        const name = getFileNameWithFormat('{title}-{create_time}-{chat_id}', 'json', {
+            title: 'Title',
             chatId: 'chat:123/456',
             createTime: 1_700_000_000,
-            updateTime: 1_700_000_100,
         })
-        expect(() => assertChromiumSafeName(name, 'getFileHandle')).not.toThrow()
-        expect(name).toContain('🚀🔥')
-        expect(name).toContain('10-20')
-        expect(name).toContain('2023-11-14T22-13-20.000Z')
-        expect(name).not.toContain(':')
-        expect(name).not.toContain('/')
-    })
-
-    it('preserves {chat_id} and extension when title is extremely long', () => {
-        const longTitle = '非常长的对话标题'.repeat(100)
-        const name1 = getFileNameWithFormat(withChatId('ChatGPT-{title}'), 'json', {
-            title: longTitle,
-            chatId: 'chat-aaa-111',
-        })
-        const name2 = getFileNameWithFormat(withChatId('ChatGPT-{title}'), 'json', {
-            title: longTitle,
-            chatId: 'chat-bbb-222',
-        })
-        expect(() => assertChromiumSafeName(name1, 'getFileHandle')).not.toThrow()
-        expect(() => assertChromiumSafeName(name2, 'getFileHandle')).not.toThrow()
-        expect(name1).toContain('chat-aaa-111')
-        expect(name2).toContain('chat-bbb-222')
-        expect(name1).not.toBe(name2)
-        expect(name1.endsWith('.json')).toBe(true)
+        expect(name).toBe('Title-2023-11-14T22-13-20.000Z-chat123456.json')
     })
 
     it('never interprets $ replacement tokens in titles', () => {
@@ -230,108 +221,63 @@ describe('sanitizeFilename and getFileNameWithFormat regression suite', () => {
         expect(name).toBe('ChatGPT-Cost_$100_$&_$$-id-1.json')
     })
 
-    it('deduplicates colliding and case-insensitive filenames safely within 255 bytes', () => {
+    it('numbers names that differ only in case', () => {
         const used = new Set<string>()
         const a = ensureUniqueFileName('Test.json', used, '.json')
         const b = ensureUniqueFileName('test.json', used, '.json')
         const c = ensureUniqueFileName('TEST.json', used, '.json')
         expect([a, b, c]).toEqual(['Test.json', 'test (1).json', 'TEST (2).json'])
     })
-
-    it('splits relative paths cleanly without empty or traversal segments', () => {
-        expect(sanitizeRelativePath('/assets//../image-1.png')).toEqual({
-            dirs: ['assets'],
-            fileName: 'image-1.png',
-        })
-        expect(sanitizeRelativePath('a\\b/c:d.json')).toEqual({
-            dirs: ['a', 'b'],
-            fileName: 'c d.json',
-        })
-    })
 })
 
-describe('batch folder export with strict Chromium FileSystemDirectoryHandle', () => {
-    it('exports all 16 tricky conversations as JSON files without errors or overwrites', async () => {
+describe('exporting a batch to a folder', () => {
+    it('writes every tricky conversation to its own file', async () => {
         const folder = strictChromiumFolder()
         const conversations = TEST_TITLES.map((title, i) => makeConversation(`chat-${i}`, title))
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
 
-        const result = await exportAllToJson(withChatId('{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToJson(withChatId('{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.abortedByFatalError).toBeUndefined()
         expect(result.failed).toEqual([])
         expect(result.succeeded).toHaveLength(TEST_TITLES.length)
         expect(folder.files.size).toBe(TEST_TITLES.length)
 
-        // Every file must be readable JSON preserving original title & id untouched
         const byId = new Map<string, ApiConversationWithId>()
-        for (const [name, content] of folder.files.entries()) {
-            expect(name).not.toContain('/')
-            expect(name.endsWith('.json')).toBe(true)
+        for (const content of folder.files.values()) {
             const parsed = JSON.parse(content) as ApiConversationWithId
             byId.set(parsed.id, parsed)
         }
-        expect(byId.size).toBe(TEST_TITLES.length)
         TEST_TITLES.forEach((title, i) => {
             expect(byId.get(`chat-${i}`)?.title).toBe(title)
         })
     })
 
-    it('keeps duplicate titles unique even when chatId is identical or omitted', async () => {
+    it('numbers conversations with the same name', async () => {
         const folder = strictChromiumFolder()
         const conversations = [
             makeConversation('same-1', '重复标题'),
             makeConversation('same-2', '重复标题'),
         ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
 
-        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, folderTarget(folder.root))
         expect(result.failed).toEqual([])
         expect([...folder.files.keys()].sort()).toEqual(['重复标题 (1).json', '重复标题.json'])
     })
 
-    it('does not overwrite colliding max-length filenames when deduplication suffix exceeds 240 bytes', async () => {
-        const folder = strictChromiumFolder()
-        const longTitle = '非常长的对话标题'.repeat(100)
-        const conversations = [
-            makeConversation('long-1', longTitle),
-            makeConversation('long-2', longTitle),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
-
-        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, target)
-        expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(2)
-        expect(folder.files.size).toBe(2)
-        for (const name of folder.files.keys()) {
-            expect(utf8ByteLength(name)).toBeLessThanOrEqual(255)
-        }
-        const ids = [...folder.files.values()].map(raw => (JSON.parse(raw) as ApiConversationWithId).id).sort()
-        expect(ids).toEqual(['long-1', 'long-2'])
-    })
-
-    it('overwrites existing files cleanly on re-export without creating duplicates', async () => {
+    it('replaces the older copy on a later export', async () => {
         const folder = strictChromiumFolder()
         const convV1 = makeConversation('chat-42', '服务器/网络配置')
         const convV2 = makeConversation('chat-42', '服务器/网络配置', { update_time: 1_800_000_000 })
 
-        await exportAllToJson(withChatId('ChatGPT-{title}'), [convV1], [], undefined, 1, 1, {
-            kind: 'folder',
-            directory: folder.root,
-            session: createFolderExportSession(),
-        })
-        await exportAllToJson(withChatId('ChatGPT-{title}'), [convV2], [], undefined, 1, 1, {
-            kind: 'folder',
-            directory: folder.root,
-            session: createFolderExportSession(),
-        })
+        await exportAllToJson(withChatId('ChatGPT-{title}'), [convV1], [], undefined, 1, 1, folderTarget(folder.root))
+        await exportAllToJson(withChatId('ChatGPT-{title}'), [convV2], [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(folder.files.size).toBe(1)
         const onlyContent = [...folder.files.values()][0]
         expect((JSON.parse(onlyContent) as ApiConversationWithId).update_time).toBe(1_800_000_000)
     })
 
-    it('does not rewrite a conversation already written in the same multi-batch session', async () => {
+    it('does not write a conversation twice in one export', async () => {
         const folder = strictChromiumFolder()
         const session = createFolderExportSession()
         const conv = makeConversation('chat-dup', '普通中文对话')
@@ -342,7 +288,7 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
         expect(folder.fileCalls).toHaveLength(1)
     })
 
-    it('isolates single-conversation write errors and continues exporting the rest', async () => {
+    it('goes on with the rest when one conversation fails', async () => {
         const folder = strictChromiumFolder({
             failOnName: path => path.includes('bad-id') ? new Error('Simulated file error') : null,
         })
@@ -351,9 +297,8 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
             makeConversation('bad-id', '异常对话'),
             makeConversation('ok-2', 'English Conversation'),
         ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
 
-        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.abortedByFatalError).toBeUndefined()
         expect(result.succeeded.map(c => c.id)).toEqual(['ok-1', 'ok-2'])
@@ -363,7 +308,7 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
         expect(folder.files.size).toBe(2)
     })
 
-    it('stops immediately on fatal permission errors without retrying remaining records', async () => {
+    it('stops when the folder permission is lost', async () => {
         const folder = strictChromiumFolder({
             failOnName: path => path.includes('c2') ? new DOMException('Permission revoked', 'NotAllowedError') : null,
         })
@@ -372,20 +317,18 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
             makeConversation('c2', 'Second'),
             makeConversation('c3', 'Third'),
         ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
 
-        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.abortedByFatalError).toBe('Permission revoked')
         expect(result.succeeded.map(c => c.id)).toEqual(['c1'])
         expect(result.failed).toEqual([
             { id: 'c2', title: 'Second', reason: 'Permission revoked' },
         ])
-        // Third conversation was not attempted after permission loss
         expect(folder.fileCalls.some(name => name.includes('c3'))).toBe(false)
     })
 
-    it('creates assets subdirectory via getDirectoryHandle for multimodal image files mode', async () => {
+    it('writes images into assets/', async () => {
         storageMap.set(KEY_IMAGE_MODE, 'files')
         const folder = strictChromiumFolder()
         const tinyPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
@@ -409,9 +352,8 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
             },
             current_node: 'm1',
         } as Partial<ApiConversationWithId>)
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
 
-        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), [conv], [], undefined, 1, 1, target)
+        const result = await exportAllToJson(withChatId('ChatGPT-{title}'), [conv], [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.failed).toEqual([])
         expect(result.succeeded).toHaveLength(1)
@@ -421,8 +363,8 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
         expect(assetKeys[0]).toMatch(/^assets\/image-[0-9a-f]+\.png$/)
     })
 
-    it('works across Markdown, HTML, and TavernAI JSONL formats without regressions', async () => {
-        const conversations = TEST_TITLES.slice(0, 6).map((title, i) => makeConversation(`fmt-${i}`, title))
+    it('works for Markdown, HTML and TavernAI JSONL too', async () => {
+        const conversations = TEST_TITLES.slice(0, 8).map((title, i) => makeConversation(`fmt-${i}`, title))
 
         for (const [exporter, ext] of [
             [exportAllToMarkdown, '.md'],
@@ -430,11 +372,7 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
             [exportAllToTavern, '.tavern.jsonl'],
         ] as const) {
             const folder = strictChromiumFolder()
-            const result = await exporter(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, {
-                kind: 'folder',
-                directory: folder.root,
-                session: createFolderExportSession(),
-            })
+            const result = await exporter(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
             expect(result.failed).toEqual([])
             expect(result.succeeded).toHaveLength(conversations.length)
             expect(folder.files.size).toBe(conversations.length)
@@ -443,161 +381,59 @@ describe('batch folder export with strict Chromium FileSystemDirectoryHandle', (
             }
         }
     })
-
-    it('sanitizes nested paths passed directly to writeFileToFolder', async () => {
-        const folder = strictChromiumFolder()
-        const written = await writeFileToFolder(folder.root, '/sub:dir//CON.json', '{"ok":true}')
-        expect(written).toBe('sub dir/_CON.json')
-        expect(folder.dirCalls).toEqual(['sub dir'])
-        expect(folder.files.get('sub dir/_CON.json')).toBe('{"ok":true}')
-    })
 })
 
-describe('unicode \\p{C} stripping, strict sanitization, and getFileHandle fallback', () => {
-    it('strips all Unicode \\p{C} categories (control, format, PUA, unassigned, lone surrogates) and collapses whitespace', () => {
-        // Control (Cc), Format (Cf), Private Use (Co: \uE200, \uF8FF, \u{F0000}), Unassigned (Cn: \u0378, \uFFFF), Surrogate (Cs: \uD800)
-        const tricky = '  ..Hello\t\n  \uE200\uF8FF\u{F0000}\u0378\uFFFF\u200B\u202E\uD800世界...  '
-        const cleaned = sanitizeFilename(tricky, { extension: 'json', preserveSpaces: true })
-        expect(cleaned).toBe('Hello 世界.json')
-        expect(() => assertChromiumSafeName(cleaned, 'getFileHandle')).not.toThrow()
-
-        // Superscript Windows reserved device names
-        expect(sanitizeFilename('COM¹', { extension: 'json' })).toBe('_COM¹.json')
-        expect(sanitizeFilename('LPT²', { extension: 'json' })).toBe('_LPT².json')
-    })
-
-    it('strictSanitizeFilename keeps only Chinese, English, digits, -, _, and space while returning null when empty', () => {
-        expect(strictSanitizeFilename('普通中文（测试）🚀_1-2!@#.json')).toBe('普通中文测试_1-2.json')
-        expect(strictSanitizeFilename('Hello  World! #2026.tavern.jsonl')).toBe('Hello World 2026.tavern.jsonl')
-        expect(strictSanitizeFilename('🚀🔥✨!@#$.json')).toBeNull()
-        expect(strictSanitizeFilename('CON🚀.json')).toBe('_CON.json')
-    })
-
-    it('retries with strict sanitization when getFileHandle throws Name is not allowed', async () => {
+describe('names the browser still rejects', () => {
+    it('saves the conversation under its id instead', async () => {
         const folder = strictChromiumFolder({
-            failOnName: (path) => {
-                // Simulate browser rejecting emoji or fullwidth punctuation
-                if (/[🚀🔥（）【】]/u.test(path)) {
-                    return new TypeError('Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.')
-                }
-                return null
-            },
+            failOnName: path => /[🚀🔥✨]/u.test(path) ? new TypeError(NAME_NOT_ALLOWED) : null,
         })
-        const conversations = [
-            makeConversation('conv-strict-1', '普通中文（测试）🚀'),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
+        const conversations = [makeConversation('conv-emoji-only-123', '🚀🔥✨')]
 
-        const result = await exportAllToJson(withChatId('{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(1)
-        expect([...folder.files.keys()]).toEqual(['普通中文测试-conv-strict-1.json'])
-        expect(folder.fileCalls).toEqual([
-            '普通中文（测试）🚀-conv-strict-1.json',
-            '普通中文测试-conv-strict-1.json',
-        ])
-    })
-
-    it('falls back to conversation ID when strict sanitization produces an empty stem', async () => {
-        const folder = strictChromiumFolder({
-            failOnName: (path) => {
-                if (/[🚀🔥✨]/u.test(path)) {
-                    return new TypeError('Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.')
-                }
-                return null
-            },
-        })
-        const conversations = [
-            makeConversation('conv-emoji-only-123', '🚀🔥✨'),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
-
-        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, target)
-
-        expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(1)
         expect([...folder.files.keys()]).toEqual(['conv-emoji-only-123.json'])
-        expect(folder.fileCalls).toEqual([
-            '🚀🔥✨.json',
-            'conv-emoji-only-123.json',
-        ])
+        expect(folder.fileCalls).toEqual(['🚀🔥✨.json', 'conv-emoji-only-123.json'])
     })
 
-    it('falls back to conversation ID when strict sanitized name is also rejected with Name is not allowed', async () => {
+    it('keeps a compound extension', async () => {
         const folder = strictChromiumFolder({
-            failOnName: (path) => {
-                // Reject any name that is not purely the conversation ID file
-                if (path !== '67a1b2c3-d4e5.tavern.jsonl') {
-                    return new TypeError('Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.')
-                }
-                return null
-            },
+            failOnName: path => path !== '67a1b2c3-d4e5.tavern.jsonl' ? new TypeError(NAME_NOT_ALLOWED) : null,
         })
-        const conversations = [
-            makeConversation('67a1b2c3-d4e5', '特殊标题（测试）🚀'),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
+        const conversations = [makeConversation('67a1b2c3-d4e5', '特殊标题（测试）🚀')]
 
-        const result = await exportAllToTavern(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToTavern(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(1)
-        expect([...folder.files.keys()]).toEqual(['67a1b2c3-d4e5.tavern.jsonl'])
         expect(folder.fileCalls).toEqual([
             'ChatGPT-特殊标题（测试）🚀-67a1b2c3-d4e5.tavern.jsonl',
-            'ChatGPT-特殊标题测试-67a1b2c3-d4e5.tavern.jsonl',
             '67a1b2c3-d4e5.tavern.jsonl',
         ])
     })
 
-    it('avoids overwriting an existing file when strict fallback collides with an earlier conversation', async () => {
+    it('also when the path is too long for Windows', async () => {
         const folder = strictChromiumFolder({
-            failOnName: (path) => {
-                if (path.includes('🚀')) {
-                    return new TypeError('Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.')
-                }
-                return null
-            },
+            failOnName: path => path.length > 40 ? new DOMException('A requested file or directory could not be found', 'NotFoundError') : null,
         })
-        const conversations = [
-            makeConversation('id-1', '测试'),
-            makeConversation('id-2', '测试🚀'),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
+        const conversations = [makeConversation('short-id-99', 'A title long enough to pass the limit')]
 
-        const result = await exportAllToJson('{title}', conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToMarkdown(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
         expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(2)
-        expect([...folder.files.keys()].sort()).toEqual(['测试 (1).json', '测试.json'])
-        const ids = [...folder.files.values()].map(raw => (JSON.parse(raw) as ApiConversationWithId).id).sort()
-        expect(ids).toEqual(['id-1', 'id-2'])
+        expect([...folder.files.keys()]).toEqual(['short-id-99.md'])
     })
 
-    it('falls back to conversation ID directly when already-strict name is rejected', async () => {
+    it('reports the conversation when its id is rejected too', async () => {
         const folder = strictChromiumFolder({
-            failOnName: (path) => {
-                if (path !== 'short-id-99.md') {
-                    return new TypeError('Failed to execute \'getFileHandle\' on \'FileSystemDirectoryHandle\': Name is not allowed.')
-                }
-                return null
-            },
+            failOnName: () => new TypeError(NAME_NOT_ALLOWED),
         })
-        const conversations = [
-            makeConversation('short-id-99', 'Already_Clean_Title'),
-        ]
-        const target = { kind: 'folder' as const, directory: folder.root, session: createFolderExportSession() }
+        const conversations = [makeConversation('id-1', 'Title')]
 
-        const result = await exportAllToMarkdown(withChatId('ChatGPT-{title}'), conversations, [], undefined, 1, 1, target)
+        const result = await exportAllToMarkdown(withChatId('{title}'), conversations, [], undefined, 1, 1, folderTarget(folder.root))
 
-        expect(result.failed).toEqual([])
-        expect(result.succeeded).toHaveLength(1)
-        expect([...folder.files.keys()]).toEqual(['short-id-99.md'])
-        // Strict candidate equals original name, so no redundant retry before ID fallback
-        expect(folder.fileCalls).toEqual([
-            'ChatGPT-Already_Clean_Title-short-id-99.md',
-            'short-id-99.md',
-        ])
+        expect(result.succeeded).toEqual([])
+        expect(result.failed).toEqual([{ id: 'id-1', title: 'Title', reason: NAME_NOT_ALLOWED }])
+        expect(folder.fileCalls).toEqual(['Title-id-1.md', 'id-1.md'])
     })
 })
