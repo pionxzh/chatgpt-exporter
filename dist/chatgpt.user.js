@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.40.1
+// @version            2.40.2
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -10124,7 +10124,20 @@
 		"All conversations": "All conversations",
 		"Load more conversations": "Load {{n}} more",
 		"Load more conversations remaining": "Load {{n}} more · {{remaining}} left",
-		"Export Skipped Message": "{{n}} conversations failed after repeated retries and are missing from the export:",
+		"Export Complete": "Export complete",
+		"Export Cancelled": "Export cancelled",
+		"Export Stopped": "Export stopped",
+		"Export Stopped Reason": "The export stopped after this error: {{error}}",
+		"Export Report Total": "Total conversations: {{n}}",
+		"Export Report Succeeded": "Exported successfully: {{n}}",
+		"Export Report Failed": "Failed: {{n}}",
+		"Export Report All Succeeded": "All {{n}} conversations were exported successfully.",
+		"Export Report Failed Records": "Failed records:",
+		"Export Report Title Label": "Title",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Reason",
+		"Download Failures JSON": "Download Failures (JSON)",
+		"Download Failures TXT": "Download Failures (TXT)",
 		"List Rate Limited Wait": "Rate limited by the API · wait {{n}}s and try again",
 		"List Rate Limited": "Rate limited by the API · try again in a moment",
 		"List Load Failed": "Failed to load conversations"
@@ -10207,7 +10220,20 @@
 		"All conversations": "Todas las conversaciones",
 		"Load more conversations": "Cargar {{n}} más",
 		"Load more conversations remaining": "Cargar {{n}} más · quedan {{remaining}}",
-		"Export Skipped Message": "{{n}} conversaciones fallaron tras varios reintentos y no están en la exportación:",
+		"Export Complete": "Exportación completada",
+		"Export Cancelled": "Exportación cancelada",
+		"Export Stopped": "Exportación detenida",
+		"Export Stopped Reason": "La exportación se detuvo por este error: {{error}}",
+		"Export Report Total": "Conversaciones en total: {{n}}",
+		"Export Report Succeeded": "Exportadas: {{n}}",
+		"Export Report Failed": "Fallidas: {{n}}",
+		"Export Report All Succeeded": "Se exportaron las {{n}} conversaciones.",
+		"Export Report Failed Records": "Conversaciones fallidas:",
+		"Export Report Title Label": "Título",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Motivo",
+		"Download Failures JSON": "Descargar fallos (JSON)",
+		"Download Failures TXT": "Descargar fallos (TXT)",
 		"List Rate Limited Wait": "Límite de solicitudes de la API · espera {{n}} s y vuelve a intentarlo",
 		"List Rate Limited": "Límite de solicitudes de la API · vuelve a intentarlo en un momento",
 		"List Load Failed": "No se pudieron cargar las conversaciones"
@@ -10290,7 +10316,20 @@
 		"All conversations": "Toutes les conversations",
 		"Load more conversations": "Charger {{n}} de plus",
 		"Load more conversations remaining": "Charger {{n}} de plus · {{remaining}} restantes",
-		"Export Skipped Message": "{{n}} conversations ont échoué après plusieurs tentatives et ne figurent pas dans l'export :",
+		"Export Complete": "Export terminé",
+		"Export Cancelled": "Export annulé",
+		"Export Stopped": "Export interrompu",
+		"Export Stopped Reason": "L’export s’est arrêté après cette erreur : {{error}}",
+		"Export Report Total": "Conversations au total : {{n}}",
+		"Export Report Succeeded": "Exportées : {{n}}",
+		"Export Report Failed": "Échecs : {{n}}",
+		"Export Report All Succeeded": "Les {{n}} conversations ont été exportées.",
+		"Export Report Failed Records": "Conversations en échec :",
+		"Export Report Title Label": "Titre",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Raison",
+		"Download Failures JSON": "Télécharger les échecs (JSON)",
+		"Download Failures TXT": "Télécharger les échecs (TXT)",
 		"List Rate Limited Wait": "Limite de requêtes de l'API atteinte · attendez {{n}} s et réessayez",
 		"List Rate Limited": "Limite de requêtes de l'API atteinte · réessayez dans un instant",
 		"List Load Failed": "Impossible de charger les conversations"
@@ -10373,7 +10412,20 @@
 		"All conversations": "Semua percakapan",
 		"Load more conversations": "Muat {{n}} lagi",
 		"Load more conversations remaining": "Muat {{n}} lagi · tersisa {{remaining}}",
-		"Export Skipped Message": "{{n}} percakapan gagal setelah beberapa kali dicoba ulang dan tidak ada dalam ekspor:",
+		"Export Complete": "Ekspor selesai",
+		"Export Cancelled": "Ekspor dibatalkan",
+		"Export Stopped": "Ekspor dihentikan",
+		"Export Stopped Reason": "Ekspor berhenti karena galat ini: {{error}}",
+		"Export Report Total": "Total percakapan: {{n}}",
+		"Export Report Succeeded": "Berhasil diekspor: {{n}}",
+		"Export Report Failed": "Gagal: {{n}}",
+		"Export Report All Succeeded": "Semua {{n}} percakapan berhasil diekspor.",
+		"Export Report Failed Records": "Percakapan yang gagal:",
+		"Export Report Title Label": "Judul",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Alasan",
+		"Download Failures JSON": "Unduh daftar gagal (JSON)",
+		"Download Failures TXT": "Unduh daftar gagal (TXT)",
 		"List Rate Limited Wait": "Dibatasi oleh API · tunggu {{n}} dtk lalu coba lagi",
 		"List Rate Limited": "Dibatasi oleh API · coba lagi sebentar lagi",
 		"List Load Failed": "Gagal memuat percakapan"
@@ -10456,7 +10508,20 @@
 		"All conversations": "すべての会話",
 		"Load more conversations": "さらに {{n}} 件読み込む",
 		"Load more conversations remaining": "さらに {{n}} 件読み込む · 残り {{remaining}} 件",
-		"Export Skipped Message": "{{n}} 件の会話は再試行しても失敗したため、エクスポートに含まれていません：",
+		"Export Complete": "エクスポート完了",
+		"Export Cancelled": "エクスポートをキャンセルしました",
+		"Export Stopped": "エクスポートを中断しました",
+		"Export Stopped Reason": "次のエラーでエクスポートが中断されました: {{error}}",
+		"Export Report Total": "会話の総数: {{n}}",
+		"Export Report Succeeded": "成功: {{n}}",
+		"Export Report Failed": "失敗: {{n}}",
+		"Export Report All Succeeded": "{{n}} 件の会話をすべてエクスポートしました。",
+		"Export Report Failed Records": "失敗した会話:",
+		"Export Report Title Label": "タイトル",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "理由",
+		"Download Failures JSON": "失敗一覧をダウンロード (JSON)",
+		"Download Failures TXT": "失敗一覧をダウンロード (TXT)",
 		"List Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒後に再試行してください",
 		"List Rate Limited": "リクエストが多すぎます · しばらくしてから再試行してください",
 		"List Load Failed": "会話を読み込めませんでした"
@@ -10539,7 +10604,20 @@
 		"All conversations": "Все разговоры",
 		"Load more conversations": "Загрузить ещё {{n}}",
 		"Load more conversations remaining": "Загрузить ещё {{n}} · осталось {{remaining}}",
-		"Export Skipped Message": "{{n}} разговоров не удалось загрузить после нескольких попыток, они отсутствуют в экспорте:",
+		"Export Complete": "Экспорт завершён",
+		"Export Cancelled": "Экспорт отменён",
+		"Export Stopped": "Экспорт остановлен",
+		"Export Stopped Reason": "Экспорт остановлен из-за ошибки: {{error}}",
+		"Export Report Total": "Всего разговоров: {{n}}",
+		"Export Report Succeeded": "Экспортировано: {{n}}",
+		"Export Report Failed": "С ошибкой: {{n}}",
+		"Export Report All Succeeded": "Все разговоры ({{n}}) экспортированы.",
+		"Export Report Failed Records": "Разговоры с ошибкой:",
+		"Export Report Title Label": "Название",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Причина",
+		"Download Failures JSON": "Скачать список ошибок (JSON)",
+		"Download Failures TXT": "Скачать список ошибок (TXT)",
 		"List Rate Limited Wait": "Слишком много запросов к API · подождите {{n}} с и попробуйте снова",
 		"List Rate Limited": "Слишком много запросов к API · попробуйте чуть позже",
 		"List Load Failed": "Не удалось загрузить беседы"
@@ -10622,7 +10700,20 @@
 		"All conversations": "Tüm konuşmalar",
 		"Load more conversations": "{{n}} tane daha yükle",
 		"Load more conversations remaining": "{{n}} tane daha yükle · {{remaining}} kaldı",
-		"Export Skipped Message": "{{n}} konuşma tekrar denemelere rağmen başarısız oldu ve dışa aktarımda yer almıyor:",
+		"Export Complete": "Dışa aktarma tamamlandı",
+		"Export Cancelled": "Dışa aktarma iptal edildi",
+		"Export Stopped": "Dışa aktarma durduruldu",
+		"Export Stopped Reason": "Dışa aktarma şu hata nedeniyle durdu: {{error}}",
+		"Export Report Total": "Toplam konuşma: {{n}}",
+		"Export Report Succeeded": "Dışa aktarılan: {{n}}",
+		"Export Report Failed": "Başarısız: {{n}}",
+		"Export Report All Succeeded": "{{n}} konuşmanın tümü dışa aktarıldı.",
+		"Export Report Failed Records": "Başarısız konuşmalar:",
+		"Export Report Title Label": "Başlık",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Neden",
+		"Download Failures JSON": "Başarısızları indir (JSON)",
+		"Download Failures TXT": "Başarısızları indir (TXT)",
 		"List Rate Limited Wait": "API istek sınırına ulaşıldı · {{n}} sn bekleyip tekrar deneyin",
 		"List Rate Limited": "API istek sınırına ulaşıldı · biraz sonra tekrar deneyin",
 		"List Load Failed": "Sohbetler yüklenemedi"
@@ -10705,7 +10796,20 @@
 		"All conversations": "全部对话",
 		"Load more conversations": "再加载 {{n}} 条",
 		"Load more conversations remaining": "再加载 {{n}} 条 · 剩余 {{remaining}} 条",
-		"Export Skipped Message": "有 {{n}} 个对话多次重试后仍失败，未包含在导出文件中：",
+		"Export Complete": "导出完成",
+		"Export Cancelled": "已取消导出",
+		"Export Stopped": "导出已中止",
+		"Export Stopped Reason": "导出因以下错误中止：{{error}}",
+		"Export Report Total": "总对话数：{{n}}",
+		"Export Report Succeeded": "成功导出：{{n}}",
+		"Export Report Failed": "失败数量：{{n}}",
+		"Export Report All Succeeded": "全部 {{n}} 条对话已成功导出。",
+		"Export Report Failed Records": "失败记录：",
+		"Export Report Title Label": "对话标题",
+		"Export Report Id Label": "对话 ID",
+		"Export Report Reason Label": "失败原因",
+		"Download Failures JSON": "下载失败记录 (JSON)",
+		"Download Failures TXT": "下载失败记录 (TXT)",
 		"List Rate Limited Wait": "请求过于频繁 · 请等待 {{n}} 秒后重试",
 		"List Rate Limited": "请求过于频繁 · 请稍后重试",
 		"List Load Failed": "无法加载对话"
@@ -10788,7 +10892,20 @@
 		"All conversations": "全部對話",
 		"Load more conversations": "再載入 {{n}} 筆",
 		"Load more conversations remaining": "再載入 {{n}} 筆 · 剩餘 {{remaining}} 筆",
-		"Export Skipped Message": "有 {{n}} 個對話重試多次仍失敗，沒有包含在匯出檔中：",
+		"Export Complete": "匯出完成",
+		"Export Cancelled": "已取消匯出",
+		"Export Stopped": "匯出已中止",
+		"Export Stopped Reason": "匯出因以下錯誤中止：{{error}}",
+		"Export Report Total": "總對話數：{{n}}",
+		"Export Report Succeeded": "成功匯出：{{n}}",
+		"Export Report Failed": "失敗數量：{{n}}",
+		"Export Report All Succeeded": "全部 {{n}} 筆對話已成功匯出。",
+		"Export Report Failed Records": "失敗記錄：",
+		"Export Report Title Label": "對話標題",
+		"Export Report Id Label": "對話 ID",
+		"Export Report Reason Label": "失敗原因",
+		"Download Failures JSON": "下載失敗記錄 (JSON)",
+		"Download Failures TXT": "下載失敗記錄 (TXT)",
 		"List Rate Limited Wait": "請求太頻繁 · 請等 {{n}} 秒後再試",
 		"List Rate Limited": "請求太頻繁 · 請稍後再試",
 		"List Load Failed": "無法載入對話"
@@ -11024,7 +11141,7 @@
 			i18n
 		};
 	}
-	var template_default = "<!DOCTYPE html>\n<html lang=\"{{lang}}\" data-theme=\"{{theme}}\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"https://chat.openai.com/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>{{title}}</title>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css\"\n        integrity=\"sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js\"\n        integrity=\"sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css\"\n        integrity=\"sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js\"\n        integrity=\"sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js\"\n        integrity=\"sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script>\n        document.addEventListener(\"DOMContentLoaded\", function() {\n            if (window.hljs) window.hljs.highlightAll()\n            if (window.renderMathInElement) {\n                renderMathInElement(document.body, {\n                    delimiters: [\n                        { left: \"\\\\[\", right: \"\\\\]\", display: true },\n                        { left: \"\\\\(\", right: \"\\\\)\", display: false }\n                    ],\n                    throwOnError: false,\n                    ignoredClasses: [\"no-katex\"]\n                })\n            }\n        })\n    <\/script>\n\n    <style>\n        :root {\n            --page-text: #0d0d0d;\n            --page-bg: #fff;\n            --td-borders: #374151;\n            --th-borders: #4b5563;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: rgba(0,0,0,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #616c77;\n        }\n\n        [data-theme=\"dark\"] {\n            --page-text: #ececec;\n            --page-bg: #212121;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: hsla(0,0%,100%,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #959faa;\n        }\n\n        * {\n            box-sizing: border-box;\n            font-size: 16px;\n        }\n\n        ::-webkit-scrollbar {\n            height: 1rem;\n            width: .5rem\n        }\n\n        ::-webkit-scrollbar:horizontal {\n            height: .5rem;\n            width: 1rem\n        }\n\n        ::-webkit-scrollbar-track {\n            background-color: transparent;\n            border-radius: 9999px\n        }\n\n        ::-webkit-scrollbar-thumb {\n            --tw-border-opacity: 1;\n            background-color: rgba(217,217,227,.8);\n            border-color: rgba(255,255,255,var(--tw-border-opacity));\n            border-radius: 9999px;\n            border-width: 1px\n        }\n\n        ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(236,236,241,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb {\n            --tw-bg-opacity: 1;\n            background-color: rgba(86,88,105,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(172,172,190,var(--tw-bg-opacity))\n        }\n\n        @media (min-width: 768px) {\n            .scrollbar-trigger ::-webkit-scrollbar-thumb {\n                visibility:hidden\n            }\n\n            .scrollbar-trigger:hover ::-webkit-scrollbar-thumb {\n                visibility: visible\n            }\n        }\n\n        body {\n            font-family: Söhne,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif,Helvetica Neue,Arial,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;\n            font-size: 14px;\n            line-height: 1.5;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            margin: 0;\n            padding: 0;\n        }\n\n        [data-theme=\"light\"] .sun {\n            display: none;\n        }\n\n        [data-theme=\"dark\"] .moon {\n            display: none;\n        }\n\n        .toggle {\n            display: inline-flex;\n            justify-content: center;\n            align-items: center;\n            width: 32px;\n            height: 32px;\n            border-radius: 4px;\n            background-color: #fff;\n            border: 1px solid #e2e8f0;\n        }\n\n        [data-width=\"narrow\"] .width-toggle .expand {\n            display: block;\n        }\n\n        [data-width=\"wide\"] .width-toggle .narrow {\n            display: block;\n        }\n\n        .width-toggle {\n            display: inline-flex;\n            justify-content: center;\n            align-items: center;\n            width: 32px;\n            height: 32px;\n            border-radius: 4px;\n            background-color: #fff;\n            border: 1px solid #e2e8f0;\n            margin-left: 8px;\n            cursor: pointer;\n        }\n\n        .width-toggle svg {\n            display: none;\n        }\n\n        .metadata_container {\n            display: flex;\n            flex-direction: column;\n            margin-top: 8px;\n            padding-left: 1rem;\n        }\n\n        .metadata_item {\n            display: flex;\n            flex-direction: row;\n            align-items: center;\n            border-radius: 16px;\n            padding: 4px 0.5rem;\n        }\n\n        .metadata_item:hover {\n            background-color: rgba(0,0,0,.1);\n        }\n\n        .metadata_item > div:first-child {\n            flex: 0 1 100px;\n            color: var(--meta-title);\n        }\n\n        .metadata_item > div:last-child {\n            flex: 1;\n        }\n\n        a {\n            color: var(--tw-prose-links);\n            font-size: 0.8rem;\n            text-decoration-line: underline;\n            text-underline-offset: 2px;\n        }\n\n        .conversation-content > p:first-child,\n        ol:first-child {\n            margin-top: 0;\n        }\n\n        :not(pre)>code {\n            color: var(--tw-prose-code);\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace;\n            font-size: .92em;\n            background-color: rgba(0, 0, 0, .09);\n            border-radius: 6px;\n            padding: 1px 6px;\n        }\n\n        [data-theme=\"dark\"] :not(pre)>code {\n            background-color: rgba(255, 255, 255, .1);\n        }\n\n        hr {\n            width: 100%;\n            height: 0;\n            border: 1px solid var(--tw-prose-hr);\n            margin-bottom: 1em;\n            margin-top: 1em;\n        }\n\n        pre {\n            color: #ffffff;\n            background-color: #000000;\n            overflow-x: auto;\n            margin: 0 0 1rem 0;\n            padding: 1rem;\n            border-radius: 0.375rem;\n        }\n\n        /* The highlight.js theme pads and colors `code.hljs`, but only for languages it knows */\n        pre>code.hljs {\n            padding: 0;\n            background: none;\n        }\n\n        pre>code {\n            font-family: Söhne Mono, Monaco, Andale Mono, Ubuntu Mono, monospace !important;\n            font-weight: 400;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        h1, h2, h3, h4, h5, h6 {\n            color: var(--tw-prose-headings);\n            margin: 0;\n        }\n\n        h1 {\n            font-size: 2.25em;\n            font-weight: 600;\n            line-height: 1.1111111;\n            margin-bottom: 0.8888889em;\n            margin-top: 0;\n        }\n\n        h2 {\n            font-size: 1.5em;\n            font-weight: 700;\n            line-height: 1.3333333;\n            margin-bottom: 1em;\n            margin-top: 2em;\n        }\n\n        h3 {\n            font-size: 1.25em;\n            font-weight: 600;\n            line-height: 1.6;\n            margin-bottom: .6em;\n            margin-top: 1.6em;\n        }\n\n        h4 {\n            font-weight: 400;\n            line-height: 1.5;\n            margin-bottom: .5em;\n            margin-top: 1.5em\n        }\n\n        h3,h4 {\n            margin-bottom: .5rem;\n            margin-top: 1rem;\n        }\n\n        h5 {\n            font-weight: 600;\n        }\n\n        blockquote {\n            border-left: 2px solid rgba(142,142,160,1);\n            color: var(--tw-prose-quotes);\n            font-style: italic;\n            font-style: normal;\n            font-weight: 500;\n            line-height: 1rem;\n            margin: 1.6em 0;\n            padding-left: 1em;\n            quotes: \"\\201C\"\"\\201D\"\"\\2018\"\"\\2019\";\n        }\n\n        blockquote p:first-of-type:before {\n            content: open-quote;\n        }\n\n        blockquote p:last-of-type:after {\n            content: close-quote;\n        }\n\n        ol, ul {\n            padding-left: 1.1rem;\n        }\n\n        ::marker {\n            color: var(--tw-prose-counters);\n            font-weight: 400;\n        }\n\n        table {\n            width: 100%;\n            border-collapse: separate;\n            border-spacing: 0 0;\n            table-layout: auto;\n            text-align: left;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        table * {\n            box-sizing: border-box;\n            border-width: 0;\n            border-style: solid;\n            border-color: #d9d9e3;\n        }\n\n        table thead {\n            border-bottom-color: var(--th-borders);\n            border-bottom-width: 1px;\n        }\n\n        table th {\n            background-color: rgba(236,236,241,.2);\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            border-top-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table th:first-child {\n            border-top-left-radius: 0.375rem;\n        }\n\n        table th:last-child {\n            border-right-width: 1px;\n            border-top-right-radius: 0.375rem;\n        }\n\n        table tbody tr {\n            border-bottom-color: var(--td-borders);\n            border-bottom-width: 1px;\n        }\n\n        table tbody tr:last-child {\n            border-bottom-width: 0;\n        }\n\n        table tbody tr:last-child td:first-child {\n            border-bottom-left-radius: 0.375rem;\n        }\n\n        table tbody tr:last-child td:last-child {\n            border-bottom-right-radius: 0.375rem;\n        }\n\n        table td {\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table td:last-child {\n            border-right-width: 1px;\n        }\n\n        [type=checkbox], [type=radio] {\n            accent-color: #2563eb;\n        }\n\n        .conversation {\n            margin: 0 auto;\n            padding: 1rem;\n            max-width: 64rem;\n        }\n\n        [data-width=\"narrow\"] .conversation {\n            max-width: 64rem;\n        }\n\n        [data-width=\"wide\"] .conversation {\n            max-width: 90%;\n        }\n\n        @media (min-width: 1280px) {\n            .conversation {\n                max-width: 48rem;\n            }\n        }\n\n        @media (min-width: 1024px) {\n            .conversation {\n                max-width: 40rem;\n            }\n        }\n\n        @media (min-width: 768px) {\n            .conversation {\n                max-width: 48rem;\n            }\n        }\n\n        .conversation-header {\n            margin-bottom: 1rem;\n        }\n\n        .conversation-header h1 {\n            margin: 0;\n        }\n\n        .conversation-header h1 a {\n            font-size: 1.5rem;\n        }\n\n        .conversation-header .conversation-export {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-header p {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-item {\n            display: flex;\n            position: relative;\n            padding: 1rem;\n            border-left: 1px solid rgba(0,0,0,.1);\n            border-right: 1px solid rgba(0,0,0,.1);\n            border-bottom: 1px solid rgba(0,0,0,.1);\n        }\n\n        .conversation-item:first-of-type {\n            border-top: 1px solid rgba(0,0,0,.1);\n        }\n\n        .author {\n            display: flex;\n            flex: 0 0 30px;\n            justify-content: center;\n            align-items: center;\n            width: 30px;\n            height: 30px;\n            border-radius: 0.125rem;\n            margin-right: 1rem;\n            overflow: hidden;\n        }\n\n        .author svg {\n            color: #fff;\n            width: 22px;\n            height: 22px;\n        }\n\n        .author img {\n            content: url(\"{{avatar}}\");\n            width: 100%;\n            height: 100%;\n        }\n\n        .author.assistant {\n            background-color: rgb(16, 163, 127);\n        }\n\n        .conversation-content-wrapper {\n            display: flex;\n            position: relative;\n            overflow: hidden;\n            flex: 1 1 auto;\n            flex-direction: column;\n        }\n\n        .thinking {\n            font-size: 0.875rem;\n            line-height: 1.5;\n            margin-bottom: 0.75rem;\n            border: 1px solid #d1d5db;\n            border-radius: 0.5rem;\n            padding: 0.5rem 0.75rem;\n        }\n\n        .thinking summary {\n            cursor: pointer;\n            font-weight: 500;\n            color: #6b7280;\n        }\n\n        .thinking p {\n            margin: 0.5rem 0;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .thinking {\n            border-color: #4b5563;\n        }\n\n        [data-theme=\"dark\"] .thinking summary,\n        [data-theme=\"dark\"] .thinking p {\n            color: #9ca3af;\n        }\n\n        .conversation-content {\n            font-size: 1rem;\n            line-height: 1.5;\n        }\n\n        .conversation-content p {\n            white-space: pre-wrap;\n            line-height: 28px;\n        }\n\n        .conversation-content img, .conversation-content video {\n            display: block;\n            max-width: 100%;\n            height: auto;\n            margin-bottom: 2em;\n            margin-top: 2em;\n        }\n\n        .attachments {\n            list-style: none;\n            margin: 0.5rem 0 0;\n            padding: 0;\n            font-size: 0.875rem;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .attachments {\n            color: #9ca3af;\n        }\n\n        .time {\n            position: absolute;\n            right: 8px;\n            bottom: 0;\n            font-size: 0.8rem;\n            color: #acacbe\n        }\n\n    </style>\n</head>\n\n<body>\n    <svg aria-hidden=\"true\" style=\"position: absolute; width: 0; height: 0; overflow: hidden;\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n        <symbol id=\"chatgpt\" viewBox=\"0 0 41 41\">\n            <path d=\"M37.5324 16.8707C37.9808 15.5241 38.1363 14.0974 37.9886 12.6859C37.8409 11.2744 37.3934 9.91076 36.676 8.68622C35.6126 6.83404 33.9882 5.3676 32.0373 4.4985C30.0864 3.62941 27.9098 3.40259 25.8215 3.85078C24.8796 2.7893 23.7219 1.94125 22.4257 1.36341C21.1295 0.785575 19.7249 0.491269 18.3058 0.500197C16.1708 0.495044 14.0893 1.16803 12.3614 2.42214C10.6335 3.67624 9.34853 5.44666 8.6917 7.47815C7.30085 7.76286 5.98686 8.3414 4.8377 9.17505C3.68854 10.0087 2.73073 11.0782 2.02839 12.312C0.956464 14.1591 0.498905 16.2988 0.721698 18.4228C0.944492 20.5467 1.83612 22.5449 3.268 24.1293C2.81966 25.4759 2.66413 26.9026 2.81182 28.3141C2.95951 29.7256 3.40701 31.0892 4.12437 32.3138C5.18791 34.1659 6.8123 35.6322 8.76321 36.5013C10.7141 37.3704 12.8907 37.5973 14.9789 37.1492C15.9208 38.2107 17.0786 39.0587 18.3747 39.6366C19.6709 40.2144 21.0755 40.5087 22.4946 40.4998C24.6307 40.5054 26.7133 39.8321 28.4418 38.5772C30.1704 37.3223 31.4556 35.5506 32.1119 33.5179C33.5027 33.2332 34.8167 32.6547 35.9659 31.821C37.115 30.9874 38.0728 29.9178 38.7752 28.684C39.8458 26.8371 40.3023 24.6979 40.0789 22.5748C39.8556 20.4517 38.9639 18.4544 37.5324 16.8707ZM22.4978 37.8849C20.7443 37.8874 19.0459 37.2733 17.6994 36.1501C17.7601 36.117 17.8666 36.0586 17.936 36.0161L25.9004 31.4156C26.1003 31.3019 26.2663 31.137 26.3813 30.9378C26.4964 30.7386 26.5563 30.5124 26.5549 30.2825V19.0542L29.9213 20.998C29.9389 21.0068 29.9541 21.0198 29.9656 21.0359C29.977 21.052 29.9842 21.0707 29.9867 21.0902V30.3889C29.9842 32.375 29.1946 34.2791 27.7909 35.6841C26.3872 37.0892 24.4838 37.8806 22.4978 37.8849ZM6.39227 31.0064C5.51397 29.4888 5.19742 27.7107 5.49804 25.9832C5.55718 26.0187 5.66048 26.0818 5.73461 26.1244L13.699 30.7248C13.8975 30.8408 14.1233 30.902 14.3532 30.902C14.583 30.902 14.8088 30.8408 15.0073 30.7248L24.731 25.1103V28.9979C24.7321 29.0177 24.7283 29.0376 24.7199 29.0556C24.7115 29.0736 24.6988 29.0893 24.6829 29.1012L16.6317 33.7497C14.9096 34.7416 12.8643 35.0097 10.9447 34.4954C9.02506 33.9811 7.38785 32.7263 6.39227 31.0064ZM4.29707 13.6194C5.17156 12.0998 6.55279 10.9364 8.19885 10.3327C8.19885 10.4013 8.19491 10.5228 8.19491 10.6071V19.808C8.19351 20.0378 8.25334 20.2638 8.36823 20.4629C8.48312 20.6619 8.64893 20.8267 8.84863 20.9404L18.5723 26.5542L15.206 28.4979C15.1894 28.5089 15.1703 28.5155 15.1505 28.5173C15.1307 28.5191 15.1107 28.516 15.0924 28.5082L7.04046 23.8557C5.32135 22.8601 4.06716 21.2235 3.55289 19.3046C3.03862 17.3858 3.30624 15.3413 4.29707 13.6194ZM31.955 20.0556L22.2312 14.4411L25.5976 12.4981C25.6142 12.4872 25.6333 12.4805 25.6531 12.4787C25.6729 12.4769 25.6928 12.4801 25.7111 12.4879L33.7631 17.1364C34.9967 17.849 36.0017 18.8982 36.6606 20.1613C37.3194 21.4244 37.6047 22.849 37.4832 24.2684C37.3617 25.6878 36.8382 27.0432 35.9743 28.1759C35.1103 29.3086 33.9415 30.1717 32.6047 30.6641C32.6047 30.5947 32.6047 30.4733 32.6047 30.3889V21.188C32.6066 20.9586 32.5474 20.7328 32.4332 20.5338C32.319 20.3348 32.154 20.1698 31.955 20.0556ZM35.3055 15.0128C35.2464 14.9765 35.1431 14.9142 35.069 14.8717L27.1045 10.2712C26.906 10.1554 26.6803 10.0943 26.4504 10.0943C26.2206 10.0943 25.9948 10.1554 25.7963 10.2712L16.0726 15.8858V11.9982C16.0715 11.9783 16.0753 11.9585 16.0837 11.9405C16.0921 11.9225 16.1048 11.9068 16.1207 11.8949L24.1719 7.25025C25.4053 6.53903 26.8158 6.19376 28.2383 6.25482C29.6608 6.31589 31.0364 6.78077 32.2044 7.59508C33.3723 8.40939 34.2842 9.53945 34.8334 10.8531C35.3826 12.1667 35.5464 13.6095 35.3055 15.0128ZM14.2424 21.9419L10.8752 19.9981C10.8576 19.9893 10.8423 19.9763 10.8309 19.9602C10.8195 19.9441 10.8122 19.9254 10.8098 19.9058V10.6071C10.8107 9.18295 11.2173 7.78848 11.9819 6.58696C12.7466 5.38544 13.8377 4.42659 15.1275 3.82264C16.4173 3.21869 17.8524 2.99464 19.2649 3.1767C20.6775 3.35876 22.0089 3.93941 23.1034 4.85067C23.0427 4.88379 22.937 4.94215 22.8668 4.98473L14.9024 9.58517C14.7025 9.69878 14.5366 9.86356 14.4215 10.0626C14.3065 10.2616 14.2466 10.4877 14.2479 10.7175L14.2424 21.9419ZM16.071 17.9991L20.4018 15.4978L24.7325 17.9975V22.9985L20.4018 25.4983L16.071 22.9985V17.9991Z\" fill=\"currentColor\"></path>\n        </symbol>\n    </svg>\n    <div class=\"conversation\">\n        <div class=\"conversation-header\">\n            <h1>\n                <a href=\"{{source}}\" target=\"_blank\" rel=\"noopener noreferrer\">{{title}}</a>\n                <button class=\"toggle\">\n                    <svg class=\"sun\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"5\"></circle><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"></line><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"></line><line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"></line><line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"></line><line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"></line><line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"></line><line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"></line><line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"></line></svg>\n                    <svg class=\"moon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"></path></svg>\n                </button>\n                <button class=\"toggle width-toggle\">\n                    <svg class=\"expand\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: block;\">\n                        <path d=\"M3 12h18M6 8l-4 4 4 4M18 8l4 4-4 4\"></path>\n                    </svg>\n                    <svg class=\"narrow\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: none;\">\n                        <path d=\"M3 12h7M14 12h7M6 16l4-4-4-4M18 16l-4-4 4-4\"></path>\n                    </svg>\n                </button>\n            </h1>\n            <div class=\"conversation-export\">\n                <p>Exported by\n                <a href=\"https://github.com/pionxzh/chatgpt-exporter.git\">ChatGPT Exporter</a>\n                at {{time}}</p>\n            </div>\n            {{details}}\n        </div>\n\n        {{content}}\n    </div>\n\n\n    <script>\n        function toggleDarkMode(mode) {\n            const html = document.querySelector('html');\n            const isDarkMode = html.getAttribute('data-theme') === 'dark';\n            const newMode = mode || (isDarkMode ? 'light' : 'dark');\n            if (newMode !== 'dark' && newMode !== 'light') return;\n            html.setAttribute('data-theme', newMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('theme', newMode);\n            window.history.replaceState({}, '', url);\n        }\n        function toggleWidthMode(mode) {\n            const body = document.querySelector('body');\n            const widthToggleButton = document.querySelector('.width-toggle');\n            const isWide = body.getAttribute('data-width') === 'wide';\n            const newWidthMode = mode || (isWide ? 'narrow' : 'wide');\n            if (newWidthMode !== 'narrow' && newWidthMode !== 'wide') return;\n            body.setAttribute('data-width', newWidthMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('width', newWidthMode);\n            window.history.replaceState({}, '', url);\n\n            // Update the icon based on the current mode\n            const narrowIcon = widthToggleButton.querySelector('.narrow');\n            const expandIcon = widthToggleButton.querySelector('.expand');\n\n            if (newWidthMode === 'wide') {\n                expandIcon.style.display = \"none\";\n                narrowIcon.style.display = \"block\";\n            } else {\n                expandIcon.style.display = \"block\";\n                narrowIcon.style.display = \"none\";\n            }\n        }\n\n        const urlParams = new URLSearchParams(window.location.search);\n        const theme = urlParams.get('theme');\n        const width = urlParams.get('width');\n\n        if (theme) toggleDarkMode(theme);\n        if (width) toggleWidthMode(width);\n\n        document.querySelector('.toggle').addEventListener('click', () => toggleDarkMode());\n        document.querySelector('.width-toggle').addEventListener('click', () => toggleWidthMode());\n    <\/script>\n</body>\n\n</html>\n";
+	var template_default = "<!DOCTYPE html>\n<html lang=\"{{lang}}\" data-theme=\"{{theme}}\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"https://chat.openai.com/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>{{title}}</title>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css\"\n        integrity=\"sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js\"\n        integrity=\"sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css\"\n        integrity=\"sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js\"\n        integrity=\"sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js\"\n        integrity=\"sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script>\n        document.addEventListener(\"DOMContentLoaded\", function() {\n            if (window.hljs) window.hljs.highlightAll()\n            if (window.renderMathInElement) {\n                renderMathInElement(document.body, {\n                    delimiters: [\n                        { left: \"\\\\[\", right: \"\\\\]\", display: true },\n                        { left: \"\\\\(\", right: \"\\\\)\", display: false }\n                    ],\n                    throwOnError: false,\n                    ignoredClasses: [\"no-katex\"]\n                })\n            }\n        })\n    <\/script>\n\n    <style>\n        :root {\n            --page-text: #0d0d0d;\n            --page-bg: #fff;\n            --td-borders: #374151;\n            --th-borders: #4b5563;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: rgba(0,0,0,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #616c77;\n            --toggle-border: #e2e8f0;\n        }\n\n        [data-theme=\"dark\"] {\n            --page-text: #ececec;\n            --page-bg: #212121;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: hsla(0,0%,100%,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #959faa;\n            --toggle-border: #424242;\n        }\n\n        * {\n            box-sizing: border-box;\n            font-size: 16px;\n        }\n\n        ::-webkit-scrollbar {\n            height: 1rem;\n            width: .5rem\n        }\n\n        ::-webkit-scrollbar:horizontal {\n            height: .5rem;\n            width: 1rem\n        }\n\n        ::-webkit-scrollbar-track {\n            background-color: transparent;\n            border-radius: 9999px\n        }\n\n        ::-webkit-scrollbar-thumb {\n            --tw-border-opacity: 1;\n            background-color: rgba(217,217,227,.8);\n            border-color: rgba(255,255,255,var(--tw-border-opacity));\n            border-radius: 9999px;\n            border-width: 1px\n        }\n\n        ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(236,236,241,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb {\n            --tw-bg-opacity: 1;\n            background-color: rgba(86,88,105,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(172,172,190,var(--tw-bg-opacity))\n        }\n\n        @media (min-width: 768px) {\n            .scrollbar-trigger ::-webkit-scrollbar-thumb {\n                visibility:hidden\n            }\n\n            .scrollbar-trigger:hover ::-webkit-scrollbar-thumb {\n                visibility: visible\n            }\n        }\n\n        body {\n            font-family: Söhne,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif,Helvetica Neue,Arial,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;\n            font-size: 14px;\n            line-height: 1.5;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            margin: 0;\n            padding: 0;\n        }\n\n        [data-theme=\"light\"] .sun {\n            display: none;\n        }\n\n        [data-theme=\"dark\"] .moon {\n            display: none;\n        }\n\n        .toggle {\n            display: inline-flex;\n            justify-content: center;\n            align-items: center;\n            width: 32px;\n            height: 32px;\n            border-radius: 4px;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            border: 1px solid var(--toggle-border);\n            cursor: pointer;\n        }\n\n        [data-width=\"narrow\"] .width-toggle .expand {\n            display: block;\n        }\n\n        [data-width=\"wide\"] .width-toggle .narrow {\n            display: block;\n        }\n\n        .width-toggle {\n            margin-left: 8px;\n        }\n\n        .width-toggle svg {\n            display: none;\n        }\n\n        .metadata_container {\n            display: flex;\n            flex-direction: column;\n            margin-top: 8px;\n            padding-left: 1rem;\n        }\n\n        .metadata_item {\n            display: flex;\n            flex-direction: row;\n            align-items: center;\n            border-radius: 16px;\n            padding: 4px 0.5rem;\n        }\n\n        .metadata_item:hover {\n            background-color: rgba(0,0,0,.1);\n        }\n\n        .metadata_item > div:first-child {\n            flex: 0 1 100px;\n            color: var(--meta-title);\n        }\n\n        .metadata_item > div:last-child {\n            flex: 1;\n        }\n\n        a {\n            color: var(--tw-prose-links);\n            font-size: 0.8rem;\n            text-decoration-line: underline;\n            text-underline-offset: 2px;\n        }\n\n        .conversation-content > p:first-child,\n        ol:first-child {\n            margin-top: 0;\n        }\n\n        :not(pre)>code {\n            color: var(--tw-prose-code);\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace;\n            font-size: .92em;\n            background-color: rgba(0, 0, 0, .09);\n            border-radius: 6px;\n            padding: 1px 6px;\n        }\n\n        [data-theme=\"dark\"] :not(pre)>code {\n            background-color: rgba(255, 255, 255, .1);\n        }\n\n        hr {\n            width: 100%;\n            height: 0;\n            border: 1px solid var(--tw-prose-hr);\n            margin-bottom: 1em;\n            margin-top: 1em;\n        }\n\n        pre {\n            color: #ffffff;\n            background-color: #000000;\n            overflow-x: auto;\n            margin: 0 0 1rem 0;\n            padding: 1rem;\n            border-radius: 0.375rem;\n        }\n\n        /* The highlight.js theme pads and colors `code.hljs`, but only for languages it knows */\n        pre>code.hljs {\n            padding: 0;\n            background: none;\n        }\n\n        pre>code {\n            font-family: Söhne Mono, Monaco, Andale Mono, Ubuntu Mono, monospace !important;\n            font-weight: 400;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        h1, h2, h3, h4, h5, h6 {\n            color: var(--tw-prose-headings);\n            margin: 0;\n        }\n\n        h1 {\n            font-size: 2.25em;\n            font-weight: 600;\n            line-height: 1.1111111;\n            margin-bottom: 0.8888889em;\n            margin-top: 0;\n        }\n\n        h2 {\n            font-size: 1.5em;\n            font-weight: 700;\n            line-height: 1.3333333;\n            margin-bottom: 1em;\n            margin-top: 2em;\n        }\n\n        h3 {\n            font-size: 1.25em;\n            font-weight: 600;\n            line-height: 1.6;\n            margin-bottom: .6em;\n            margin-top: 1.6em;\n        }\n\n        h4 {\n            font-weight: 400;\n            line-height: 1.5;\n            margin-bottom: .5em;\n            margin-top: 1.5em\n        }\n\n        h3,h4 {\n            margin-bottom: .5rem;\n            margin-top: 1rem;\n        }\n\n        h5 {\n            font-weight: 600;\n        }\n\n        blockquote {\n            border-left: 2px solid rgba(142,142,160,1);\n            color: var(--tw-prose-quotes);\n            font-style: italic;\n            font-style: normal;\n            font-weight: 500;\n            line-height: 1rem;\n            margin: 1.6em 0;\n            padding-left: 1em;\n            quotes: \"\\201C\"\"\\201D\"\"\\2018\"\"\\2019\";\n        }\n\n        blockquote p:first-of-type:before {\n            content: open-quote;\n        }\n\n        blockquote p:last-of-type:after {\n            content: close-quote;\n        }\n\n        ol, ul {\n            padding-left: 1.1rem;\n        }\n\n        ::marker {\n            color: var(--tw-prose-counters);\n            font-weight: 400;\n        }\n\n        table {\n            width: 100%;\n            border-collapse: separate;\n            border-spacing: 0 0;\n            table-layout: auto;\n            text-align: left;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        table * {\n            box-sizing: border-box;\n            border-width: 0;\n            border-style: solid;\n            border-color: #d9d9e3;\n        }\n\n        table thead {\n            border-bottom-color: var(--th-borders);\n            border-bottom-width: 1px;\n        }\n\n        table th {\n            background-color: rgba(236,236,241,.2);\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            border-top-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table th:first-child {\n            border-top-left-radius: 0.375rem;\n        }\n\n        table th:last-child {\n            border-right-width: 1px;\n            border-top-right-radius: 0.375rem;\n        }\n\n        table tbody tr {\n            border-bottom-color: var(--td-borders);\n            border-bottom-width: 1px;\n        }\n\n        table tbody tr:last-child {\n            border-bottom-width: 0;\n        }\n\n        table tbody tr:last-child td:first-child {\n            border-bottom-left-radius: 0.375rem;\n        }\n\n        table tbody tr:last-child td:last-child {\n            border-bottom-right-radius: 0.375rem;\n        }\n\n        table td {\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table td:last-child {\n            border-right-width: 1px;\n        }\n\n        [type=checkbox], [type=radio] {\n            accent-color: #2563eb;\n        }\n\n        .conversation {\n            margin: 0 auto;\n            padding: 1rem;\n            max-width: 64rem;\n        }\n\n        /* Narrow is the default width, so only wide overrides it */\n        [data-width=\"wide\"] .conversation {\n            /* Never narrower than the default width on small screens */\n            max-width: max(90%, 48rem);\n        }\n\n        @media (min-width: 768px) {\n            .conversation {\n                max-width: 48rem;\n            }\n        }\n\n        .conversation-header {\n            margin-bottom: 1rem;\n        }\n\n        .conversation-header h1 {\n            margin: 0;\n        }\n\n        .conversation-header h1 a {\n            font-size: 1.5rem;\n        }\n\n        .conversation-header .conversation-export {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-header p {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-item {\n            display: flex;\n            position: relative;\n            padding: 1rem;\n            border-left: 1px solid rgba(0,0,0,.1);\n            border-right: 1px solid rgba(0,0,0,.1);\n            border-bottom: 1px solid rgba(0,0,0,.1);\n        }\n\n        .conversation-item:first-of-type {\n            border-top: 1px solid rgba(0,0,0,.1);\n        }\n\n        .author {\n            display: flex;\n            flex: 0 0 30px;\n            justify-content: center;\n            align-items: center;\n            width: 30px;\n            height: 30px;\n            border-radius: 0.125rem;\n            margin-right: 1rem;\n            overflow: hidden;\n        }\n\n        .author svg {\n            color: #fff;\n            width: 22px;\n            height: 22px;\n        }\n\n        .author img {\n            content: url(\"{{avatar}}\");\n            width: 100%;\n            height: 100%;\n        }\n\n        .author.assistant {\n            background-color: rgb(16, 163, 127);\n        }\n\n        .conversation-content-wrapper {\n            display: flex;\n            position: relative;\n            overflow: hidden;\n            flex: 1 1 auto;\n            flex-direction: column;\n        }\n\n        .thinking {\n            font-size: 0.875rem;\n            line-height: 1.5;\n            margin-bottom: 0.75rem;\n            border: 1px solid #d1d5db;\n            border-radius: 0.5rem;\n            padding: 0.5rem 0.75rem;\n        }\n\n        .thinking summary {\n            cursor: pointer;\n            font-weight: 500;\n            color: #6b7280;\n        }\n\n        .thinking p {\n            margin: 0.5rem 0;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .thinking {\n            border-color: #4b5563;\n        }\n\n        [data-theme=\"dark\"] .thinking summary,\n        [data-theme=\"dark\"] .thinking p {\n            color: #9ca3af;\n        }\n\n        .conversation-content {\n            font-size: 1rem;\n            line-height: 1.5;\n        }\n\n        .conversation-content p {\n            white-space: pre-wrap;\n            line-height: 28px;\n        }\n\n        .conversation-content img, .conversation-content video {\n            display: block;\n            max-width: 100%;\n            height: auto;\n            margin-bottom: 2em;\n            margin-top: 2em;\n        }\n\n        .attachments {\n            list-style: none;\n            margin: 0.5rem 0 0;\n            padding: 0;\n            font-size: 0.875rem;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .attachments {\n            color: #9ca3af;\n        }\n\n        .time {\n            position: absolute;\n            right: 8px;\n            bottom: 0;\n            font-size: 0.8rem;\n            color: #acacbe\n        }\n\n    </style>\n</head>\n\n<body>\n    <svg aria-hidden=\"true\" style=\"position: absolute; width: 0; height: 0; overflow: hidden;\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n        <symbol id=\"chatgpt\" viewBox=\"0 0 41 41\">\n            <path d=\"M37.5324 16.8707C37.9808 15.5241 38.1363 14.0974 37.9886 12.6859C37.8409 11.2744 37.3934 9.91076 36.676 8.68622C35.6126 6.83404 33.9882 5.3676 32.0373 4.4985C30.0864 3.62941 27.9098 3.40259 25.8215 3.85078C24.8796 2.7893 23.7219 1.94125 22.4257 1.36341C21.1295 0.785575 19.7249 0.491269 18.3058 0.500197C16.1708 0.495044 14.0893 1.16803 12.3614 2.42214C10.6335 3.67624 9.34853 5.44666 8.6917 7.47815C7.30085 7.76286 5.98686 8.3414 4.8377 9.17505C3.68854 10.0087 2.73073 11.0782 2.02839 12.312C0.956464 14.1591 0.498905 16.2988 0.721698 18.4228C0.944492 20.5467 1.83612 22.5449 3.268 24.1293C2.81966 25.4759 2.66413 26.9026 2.81182 28.3141C2.95951 29.7256 3.40701 31.0892 4.12437 32.3138C5.18791 34.1659 6.8123 35.6322 8.76321 36.5013C10.7141 37.3704 12.8907 37.5973 14.9789 37.1492C15.9208 38.2107 17.0786 39.0587 18.3747 39.6366C19.6709 40.2144 21.0755 40.5087 22.4946 40.4998C24.6307 40.5054 26.7133 39.8321 28.4418 38.5772C30.1704 37.3223 31.4556 35.5506 32.1119 33.5179C33.5027 33.2332 34.8167 32.6547 35.9659 31.821C37.115 30.9874 38.0728 29.9178 38.7752 28.684C39.8458 26.8371 40.3023 24.6979 40.0789 22.5748C39.8556 20.4517 38.9639 18.4544 37.5324 16.8707ZM22.4978 37.8849C20.7443 37.8874 19.0459 37.2733 17.6994 36.1501C17.7601 36.117 17.8666 36.0586 17.936 36.0161L25.9004 31.4156C26.1003 31.3019 26.2663 31.137 26.3813 30.9378C26.4964 30.7386 26.5563 30.5124 26.5549 30.2825V19.0542L29.9213 20.998C29.9389 21.0068 29.9541 21.0198 29.9656 21.0359C29.977 21.052 29.9842 21.0707 29.9867 21.0902V30.3889C29.9842 32.375 29.1946 34.2791 27.7909 35.6841C26.3872 37.0892 24.4838 37.8806 22.4978 37.8849ZM6.39227 31.0064C5.51397 29.4888 5.19742 27.7107 5.49804 25.9832C5.55718 26.0187 5.66048 26.0818 5.73461 26.1244L13.699 30.7248C13.8975 30.8408 14.1233 30.902 14.3532 30.902C14.583 30.902 14.8088 30.8408 15.0073 30.7248L24.731 25.1103V28.9979C24.7321 29.0177 24.7283 29.0376 24.7199 29.0556C24.7115 29.0736 24.6988 29.0893 24.6829 29.1012L16.6317 33.7497C14.9096 34.7416 12.8643 35.0097 10.9447 34.4954C9.02506 33.9811 7.38785 32.7263 6.39227 31.0064ZM4.29707 13.6194C5.17156 12.0998 6.55279 10.9364 8.19885 10.3327C8.19885 10.4013 8.19491 10.5228 8.19491 10.6071V19.808C8.19351 20.0378 8.25334 20.2638 8.36823 20.4629C8.48312 20.6619 8.64893 20.8267 8.84863 20.9404L18.5723 26.5542L15.206 28.4979C15.1894 28.5089 15.1703 28.5155 15.1505 28.5173C15.1307 28.5191 15.1107 28.516 15.0924 28.5082L7.04046 23.8557C5.32135 22.8601 4.06716 21.2235 3.55289 19.3046C3.03862 17.3858 3.30624 15.3413 4.29707 13.6194ZM31.955 20.0556L22.2312 14.4411L25.5976 12.4981C25.6142 12.4872 25.6333 12.4805 25.6531 12.4787C25.6729 12.4769 25.6928 12.4801 25.7111 12.4879L33.7631 17.1364C34.9967 17.849 36.0017 18.8982 36.6606 20.1613C37.3194 21.4244 37.6047 22.849 37.4832 24.2684C37.3617 25.6878 36.8382 27.0432 35.9743 28.1759C35.1103 29.3086 33.9415 30.1717 32.6047 30.6641C32.6047 30.5947 32.6047 30.4733 32.6047 30.3889V21.188C32.6066 20.9586 32.5474 20.7328 32.4332 20.5338C32.319 20.3348 32.154 20.1698 31.955 20.0556ZM35.3055 15.0128C35.2464 14.9765 35.1431 14.9142 35.069 14.8717L27.1045 10.2712C26.906 10.1554 26.6803 10.0943 26.4504 10.0943C26.2206 10.0943 25.9948 10.1554 25.7963 10.2712L16.0726 15.8858V11.9982C16.0715 11.9783 16.0753 11.9585 16.0837 11.9405C16.0921 11.9225 16.1048 11.9068 16.1207 11.8949L24.1719 7.25025C25.4053 6.53903 26.8158 6.19376 28.2383 6.25482C29.6608 6.31589 31.0364 6.78077 32.2044 7.59508C33.3723 8.40939 34.2842 9.53945 34.8334 10.8531C35.3826 12.1667 35.5464 13.6095 35.3055 15.0128ZM14.2424 21.9419L10.8752 19.9981C10.8576 19.9893 10.8423 19.9763 10.8309 19.9602C10.8195 19.9441 10.8122 19.9254 10.8098 19.9058V10.6071C10.8107 9.18295 11.2173 7.78848 11.9819 6.58696C12.7466 5.38544 13.8377 4.42659 15.1275 3.82264C16.4173 3.21869 17.8524 2.99464 19.2649 3.1767C20.6775 3.35876 22.0089 3.93941 23.1034 4.85067C23.0427 4.88379 22.937 4.94215 22.8668 4.98473L14.9024 9.58517C14.7025 9.69878 14.5366 9.86356 14.4215 10.0626C14.3065 10.2616 14.2466 10.4877 14.2479 10.7175L14.2424 21.9419ZM16.071 17.9991L20.4018 15.4978L24.7325 17.9975V22.9985L20.4018 25.4983L16.071 22.9985V17.9991Z\" fill=\"currentColor\"></path>\n        </symbol>\n    </svg>\n    <div class=\"conversation\">\n        <div class=\"conversation-header\">\n            <h1>\n                <a href=\"{{source}}\" target=\"_blank\" rel=\"noopener noreferrer\">{{title}}</a>\n                <button class=\"toggle\">\n                    <svg class=\"sun\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"5\"></circle><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"></line><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"></line><line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"></line><line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"></line><line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"></line><line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"></line><line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"></line><line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"></line></svg>\n                    <svg class=\"moon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"></path></svg>\n                </button>\n                <button class=\"toggle width-toggle\">\n                    <svg class=\"expand\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: block;\">\n                        <path d=\"M3 12h18M6 8l-4 4 4 4M18 8l4 4-4 4\"></path>\n                    </svg>\n                    <svg class=\"narrow\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: none;\">\n                        <path d=\"M3 12h7M14 12h7M6 16l4-4-4-4M18 16l-4-4 4-4\"></path>\n                    </svg>\n                </button>\n            </h1>\n            <div class=\"conversation-export\">\n                <p>Exported by\n                <a href=\"https://github.com/pionxzh/chatgpt-exporter.git\">ChatGPT Exporter</a>\n                at {{time}}</p>\n            </div>\n            {{details}}\n        </div>\n\n        {{content}}\n    </div>\n\n\n    <script>\n        function toggleDarkMode(mode) {\n            const html = document.querySelector('html');\n            const isDarkMode = html.getAttribute('data-theme') === 'dark';\n            const newMode = mode || (isDarkMode ? 'light' : 'dark');\n            if (newMode !== 'dark' && newMode !== 'light') return;\n            html.setAttribute('data-theme', newMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('theme', newMode);\n            window.history.replaceState({}, '', url);\n        }\n        function toggleWidthMode(mode) {\n            const body = document.querySelector('body');\n            const widthToggleButton = document.querySelector('.width-toggle');\n            const isWide = body.getAttribute('data-width') === 'wide';\n            const newWidthMode = mode || (isWide ? 'narrow' : 'wide');\n            if (newWidthMode !== 'narrow' && newWidthMode !== 'wide') return;\n            body.setAttribute('data-width', newWidthMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('width', newWidthMode);\n            window.history.replaceState({}, '', url);\n\n            // Update the icon based on the current mode\n            const narrowIcon = widthToggleButton.querySelector('.narrow');\n            const expandIcon = widthToggleButton.querySelector('.expand');\n\n            if (newWidthMode === 'wide') {\n                expandIcon.style.display = \"none\";\n                narrowIcon.style.display = \"block\";\n            } else {\n                expandIcon.style.display = \"block\";\n                narrowIcon.style.display = \"none\";\n            }\n        }\n\n        const urlParams = new URLSearchParams(window.location.search);\n        const theme = urlParams.get('theme');\n        const width = urlParams.get('width');\n\n        if (theme) toggleDarkMode(theme);\n        if (width) toggleWidthMode(width);\n\n        document.querySelector('.toggle').addEventListener('click', () => toggleDarkMode());\n        document.querySelector('.width-toggle').addEventListener('click', () => toggleWidthMode());\n    <\/script>\n</body>\n\n</html>\n";
 	var CitationMarkerRegex = /\uE200cite(?:\uE202[^\uE200\uE201]*)+\uE201/gu;
 	var UrlMarkerRegex = /\uE200url\uE202([^\uE200\uE201\uE202]*)\uE202([^\uE200\uE201\uE202]+)\uE201/gu;
 	var EntityMarkerRegex = /\uE200entity\uE202([^\uE200\uE201]*)\uE201/gu;
@@ -11281,6 +11398,45 @@
 			return sanitize(output, "");
 		};
 	}))(), 1);
+	var TILDE_RE = /~/g;
+	var INVISIBLE_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
+	function utf8Bytes(codePoint) {
+		return codePoint < 128 ? 1 : codePoint < 2048 ? 2 : codePoint < 65536 ? 3 : 4;
+	}
+	function nameSize(text) {
+		let bytes = 0;
+		for (const char of text) bytes += utf8Bytes(char.codePointAt(0));
+		return {
+			length: text.length,
+			bytes
+		};
+	}
+	function truncateName(text, maxLength, maxBytes) {
+		let length = 0;
+		let bytes = 0;
+		let result = "";
+		for (const char of text) {
+			length += char.length;
+			bytes += utf8Bytes(char.codePointAt(0));
+			if (length > maxLength || bytes > maxBytes) break;
+			result += char;
+		}
+		return result;
+	}
+	function sanitizeFileName(name) {
+		const cleaned = name.replace(/[\t\n\v\f\r]/g, " ").replace(INVISIBLE_RE, "").replace(/\s+/g, " ").replace(TILDE_RE, "-");
+		return (0, import_sanitize_filename.default)(cleaned).trimStart();
+	}
+	function sanitizeTitle(title) {
+		return sanitizeFileName(title).replace(/\s+/g, "_");
+	}
+	function ensureUniqueFileName(fileName, usedNames, extWithDot) {
+		const stem = fileName.endsWith(extWithDot) ? fileName.slice(0, fileName.length - extWithDot.length) : fileName;
+		let name = fileName;
+		for (let count = 1; usedNames.has(name.toLowerCase()); count++) name = `${stem} (${count})${extWithDot}`;
+		usedNames.add(name.toLowerCase());
+		return name;
+	}
 	function noop() {}
 	function nonNullable(x) {
 		return x != null;
@@ -11388,10 +11544,65 @@
 		return `chatgpt-export${suffix}.json`;
 	}
 	function getFileNameWithFormat(format, ext, { title = document.title, chatId = "", createTime = Math.floor(Date.now() / 1e3), updateTime = Math.floor(Date.now() / 1e3) } = {}) {
-		const _title = (0, import_sanitize_filename.default)(title).replace(/\s+/g, "_");
-		const _createTime = unixTimestampToISOString(createTime);
-		const _updateTime = unixTimestampToISOString(updateTime);
-		return format.replace("{title}", _title).replace("{date}", dateStr()).replace("{timestamp}", timestamp()).replace("{chat_id}", chatId).replace("{create_time}", _createTime).replace("{update_time}", _updateTime).concat(`.${ext}`);
+		const _createTime = unixTimestampToISOString(createTime).replace(/:/g, "-");
+		const _updateTime = unixTimestampToISOString(updateTime).replace(/:/g, "-");
+		const _date = dateStr();
+		const _timestamp = timestamp();
+		const fill = (_title) => format.replaceAll("{title}", () => _title).replaceAll("{date}", () => _date).replaceAll("{timestamp}", () => _timestamp).replaceAll("{chat_id}", () => chatId).replaceAll("{create_time}", () => _createTime).replaceAll("{update_time}", () => _updateTime);
+		const extension = `.${ext}`;
+		const titleCount = format.split("{title}").length - 1;
+		const rest = nameSize(fill("") + extension);
+		let _title = sanitizeTitle(title);
+		if (titleCount > 0) {
+			const maxLength = Math.floor((150 - rest.length) / titleCount);
+			const maxBytes = Math.floor((240 - rest.bytes) / titleCount);
+			_title = truncateName(_title, Math.max(16, maxLength), Math.max(16, maxBytes));
+		}
+		return `${sanitizeFileName(truncateName(sanitizeFileName(fill(_title)), 150 - extension.length, 240 - nameSize(extension).bytes)) || "Untitled"}${extension}`;
+	}
+	var ASSETS_DIR = "assets";
+	var IMAGE_EXTENSIONS = {
+		"image/jpeg": "jpg",
+		"image/png": "png",
+		"image/gif": "gif",
+		"image/webp": "webp",
+		"image/svg+xml": "svg"
+	};
+	function getImageMode() {
+		return ScriptStorage.get("exporter:image_mode") ?? "embed";
+	}
+	async function extractImageFiles(conversation, assets) {
+		const copy = structuredClone(conversation);
+		await replaceImageSources(copy, async (src) => {
+			const match = /^data:([^;,]*)[^,]*;base64,(.*)$/s.exec(src);
+			if (!match) return null;
+			const [, mimeType, base64] = match;
+			const ext = IMAGE_EXTENSIONS[mimeType.toLowerCase()] ?? "bin";
+			const name = `image-${await hashBase64(base64)}.${ext}`;
+			assets.set(name, base64);
+			return `${ASSETS_DIR}/${name}`;
+		});
+		return copy;
+	}
+	function addImageFilesToZip(zip, assets) {
+		assets.forEach((base64, name) => {
+			zip.file(`${ASSETS_DIR}/${name}`, base64, {
+				base64: true,
+				compression: "STORE"
+			});
+		});
+	}
+	async function hashBase64(base64) {
+		const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+		const digest = await crypto.subtle.digest("SHA-256", bytes);
+		return Array.from(new Uint8Array(digest).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
+	}
+	function createFolderExportSession() {
+		return {
+			usedFileNames: new Set(),
+			writtenConversationIds: new Set(),
+			writtenAssets: new Set()
+		};
 	}
 	function getDirectoryPicker() {
 		const page = _unsafeWindow;
@@ -11416,11 +11627,49 @@
 	function withChatId(fileNameFormat) {
 		return fileNameFormat.includes("{chat_id}") ? fileNameFormat : `${fileNameFormat}-{chat_id}`;
 	}
-	async function saveZip(zip, zipName, target = { kind: "zip" }) {
-		if (target.kind === "folder") {
-			await writeZipToFolder(zip, target.directory);
-			return;
+	var FATAL_ERRORS = new Set([
+		"NotAllowedError",
+		"SecurityError",
+		"AbortError",
+		"QuotaExceededError"
+	]);
+	function isFatalFileSystemError(error) {
+		return error instanceof Error && FATAL_ERRORS.has(error.name);
+	}
+	function formatExportError(error) {
+		if (error instanceof Error && error.message) return error.message;
+		return String(error);
+	}
+	function isRejectedName(error) {
+		return error instanceof TypeError || error instanceof Error && error.name === "NotFoundError";
+	}
+	function base64ToBlob(base64) {
+		return new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))]);
+	}
+	async function writeFileToFolder(root, path, data, fallbackName) {
+		const dirs = path.split("/");
+		let name = dirs.pop();
+		let directory = root;
+		for (const dir of dirs) directory = await directory.getDirectoryHandle(dir, { create: true });
+		let handle;
+		try {
+			handle = await directory.getFileHandle(name, { create: true });
+		} catch (error) {
+			if (!fallbackName || fallbackName === name || !isRejectedName(error)) throw error;
+			console.warn(`[Exporter] "${name}" was rejected, saving as "${fallbackName}"`, error);
+			name = fallbackName;
+			handle = await directory.getFileHandle(name, { create: true });
 		}
+		const writable = await handle.createWritable();
+		try {
+			await writable.write(data instanceof Blob ? data : new Blob([data]));
+			await writable.close();
+		} catch (error) {
+			await writable.abort().catch(() => {});
+			throw error;
+		}
+	}
+	async function downloadZip(zip, zipName) {
 		downloadFile(zipName, "application/zip", await zip.generateAsync({
 			type: "blob",
 			platform: "UNIX",
@@ -11428,25 +11677,61 @@
 			compressionOptions: { level: 9 }
 		}));
 	}
-	async function writeZipToFolder(zip, root) {
-		const files = [];
-		zip.forEach((_, file) => {
-			if (!file.dir) files.push(file);
-		});
-		for (const file of files) {
-			const parts = file.name.split("/");
-			const name = parts.pop();
-			let directory = root;
-			for (const part of parts) directory = await directory.getDirectoryHandle(part, { create: true });
-			const writable = await (await directory.getFileHandle(name, { create: true })).createWritable();
+	async function runBatchExport({ conversations, extWithDot, zipName, target = { kind: "zip" }, buildConversation }) {
+		const succeeded = [];
+		const failed = [];
+		let abortedByFatalError;
+		const isFolder = target.kind === "folder";
+		const session = isFolder ? target.session ?? createFolderExportSession() : null;
+		const usedNames = session ? session.usedFileNames : new Set();
+		const writtenIds = session ? session.writtenConversationIds : new Set();
+		const writtenAssets = session ? session.writtenAssets : new Set();
+		const zip = isFolder ? null : new jszip.default();
+		const zipAssets = new Map();
+		for (const conversation of conversations) {
+			if (conversation.id && writtenIds.has(conversation.id)) continue;
 			try {
-				await writable.write(await file.async("blob"));
-				await writable.close();
+				const { fileName, content, assets } = await buildConversation(conversation);
+				const uniqueFileName = ensureUniqueFileName(fileName, usedNames, extWithDot);
+				if (isFolder) {
+					if (assets && assets.size > 0) for (const [assetName, base64] of assets.entries()) {
+						if (writtenAssets.has(assetName)) continue;
+						await writeFileToFolder(target.directory, `assets/${assetName}`, base64ToBlob(base64));
+						writtenAssets.add(assetName);
+					}
+					const fallbackName = conversation.id ? `${conversation.id}${extWithDot}` : void 0;
+					await writeFileToFolder(target.directory, uniqueFileName, content, fallbackName);
+				} else {
+					zip.file(uniqueFileName, content);
+					if (assets && assets.size > 0) assets.forEach((base64, assetName) => {
+						zipAssets.set(assetName, base64);
+					});
+				}
+				if (conversation.id) writtenIds.add(conversation.id);
+				succeeded.push(conversation);
 			} catch (error) {
-				await writable.abort().catch(() => {});
-				throw error;
+				const reason = formatExportError(error);
+				console.error(`[Exporter] Failed to export conversation "${conversation.title || "Untitled"}" (${conversation.id}):`, error);
+				failed.push({
+					id: conversation.id || "",
+					title: conversation.title || "Untitled",
+					reason
+				});
+				if (isFolder && isFatalFileSystemError(error)) {
+					abortedByFatalError = reason;
+					break;
+				}
 			}
 		}
+		if (!isFolder && succeeded.length > 0) {
+			addImageFilesToZip(zip, zipAssets);
+			await downloadZip(zip, zipName);
+		}
+		return {
+			succeeded,
+			failed,
+			abortedByFatalError
+		};
 	}
 	function standardizeLineBreaks(text) {
 		return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -11521,32 +11806,31 @@
 	}
 	async function exportAllToHtml(fileNameFormat, apiConversations, metaList, projectName, partIndex, totalParts, target) {
 		const userAvatar = await getUserAvatar();
-		const zip = new jszip.default();
-		const filenameMap = new Map();
 		const enableThinking = ScriptStorage.get("exporter:enable_thinking") ?? false;
-		apiConversations.map((x) => processConversation(x, {
-			enableThinking,
-			canvasLabels: i18n.t
-		})).forEach((conversation) => {
-			let fileName = getFileNameWithFormat(fileNameFormat, "html", {
-				title: conversation.title,
-				chatId: conversation.id,
-				createTime: conversation.createTime,
-				updateTime: conversation.updateTime
-			});
-			if (filenameMap.has(fileName)) {
-				const count = filenameMap.get(fileName) ?? 1;
-				filenameMap.set(fileName, count + 1);
-				fileName = `${fileName.slice(0, -5)} (${count}).html`;
-			} else filenameMap.set(fileName, 1);
-			const content = conversationToHtml(conversation, userAvatar, metaList);
-			zip.file(fileName, content);
+		return runBatchExport({
+			conversations: apiConversations,
+			extWithDot: ".html",
+			zipName: buildZipFileName("html", projectName, partIndex != null && totalParts != null ? {
+				part: partIndex,
+				total: totalParts
+			} : void 0),
+			target,
+			buildConversation: (rawConversation) => {
+				const conversation = processConversation(rawConversation, {
+					enableThinking,
+					canvasLabels: i18n.t
+				});
+				return {
+					fileName: getFileNameWithFormat(fileNameFormat, "html", {
+						title: conversation.title,
+						chatId: conversation.id,
+						createTime: conversation.createTime,
+						updateTime: conversation.updateTime
+					}),
+					content: conversationToHtml(conversation, userAvatar, metaList)
+				};
+			}
 		});
-		await saveZip(zip, buildZipFileName("html", projectName, partIndex != null && totalParts != null ? {
-			part: partIndex,
-			total: totalParts
-		} : void 0), target);
-		return true;
 	}
 	function conversationToHtml(conversation, avatar, metaList) {
 		const { id, title, conversationNodes } = conversation;
@@ -12580,43 +12864,6 @@
 		if (oobaData.visible[0] && oobaData.visible[0][0] === "<|BEGIN-VISIBLE-CHAT|>") oobaData.visible[0][0] = "";
 		return JSON.stringify(oobaData, null, 2);
 	}
-	var ASSETS_DIR = "assets";
-	var IMAGE_EXTENSIONS = {
-		"image/jpeg": "jpg",
-		"image/png": "png",
-		"image/gif": "gif",
-		"image/webp": "webp",
-		"image/svg+xml": "svg"
-	};
-	function getImageMode() {
-		return ScriptStorage.get("exporter:image_mode") ?? "embed";
-	}
-	async function extractImageFiles(conversation, assets) {
-		const copy = structuredClone(conversation);
-		await replaceImageSources(copy, async (src) => {
-			const match = /^data:([^;,]*)[^,]*;base64,(.*)$/s.exec(src);
-			if (!match) return null;
-			const [, mimeType, base64] = match;
-			const ext = IMAGE_EXTENSIONS[mimeType.toLowerCase()] ?? "bin";
-			const name = `image-${await hashBase64(base64)}.${ext}`;
-			assets.set(name, base64);
-			return `${ASSETS_DIR}/${name}`;
-		});
-		return copy;
-	}
-	function addImageFilesToZip(zip, assets) {
-		assets.forEach((base64, name) => {
-			zip.file(`${ASSETS_DIR}/${name}`, base64, {
-				base64: true,
-				compression: "STORE"
-			});
-		});
-	}
-	async function hashBase64(base64) {
-		const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-		const digest = await crypto.subtle.digest("SHA-256", bytes);
-		return Array.from(new Uint8Array(digest).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
-	}
 	async function exportToJson(fileNameFormat) {
 		if (!checkIfConversationStarted()) {
 			alert(i18n.t("Please start a conversation first"));
@@ -12652,27 +12899,27 @@
 		return true;
 	}
 	async function exportAllToTavern(fileNameFormat, apiConversations, _metaList, projectName, partIndex, totalParts, target) {
-		const zip = new jszip.default();
-		const filenameMap = new Map();
-		apiConversations.map((x) => processConversation(x)).forEach((conversation) => {
-			let fileName = getFileNameWithFormat(`${fileNameFormat}.tavern`, "jsonl", {
-				title: conversation.title,
-				chatId: conversation.id,
-				createTime: conversation.createTime,
-				updateTime: conversation.updateTime
-			});
-			if (filenameMap.has(fileName)) {
-				const count = filenameMap.get(fileName) ?? 1;
-				filenameMap.set(fileName, count + 1);
-				fileName = `${fileName.slice(0, -13)} (${count}).tavern.jsonl`;
-			} else filenameMap.set(fileName, 1);
-			zip.file(fileName, convertToTavern(conversation));
+		return runBatchExport({
+			conversations: apiConversations,
+			extWithDot: ".tavern.jsonl",
+			zipName: buildZipFileName("tavern", projectName, partIndex != null && totalParts != null ? {
+				part: partIndex,
+				total: totalParts
+			} : void 0),
+			target,
+			buildConversation: (rawConversation) => {
+				const conversation = processConversation(rawConversation);
+				return {
+					fileName: getFileNameWithFormat(`${fileNameFormat}.tavern`, "jsonl", {
+						title: conversation.title,
+						chatId: conversation.id,
+						createTime: conversation.createTime,
+						updateTime: conversation.updateTime
+					}),
+					content: convertToTavern(conversation)
+				};
+			}
 		});
-		await saveZip(zip, buildZipFileName("tavern", projectName, partIndex != null && totalParts != null ? {
-			part: partIndex,
-			total: totalParts
-		} : void 0), target);
-		return true;
 	}
 	async function exportToOoba(fileNameFormat) {
 		if (!checkIfConversationStarted()) {
@@ -12698,33 +12945,36 @@
 		} : void 0;
 		const content = conversationToJson(apiConversations);
 		downloadFile(buildJsonBatchFileName(projectName, partInfo), "application/json", content);
-		return true;
+		return {
+			succeeded: apiConversations,
+			failed: []
+		};
 	}
 	async function exportAllToJson(fileNameFormat, apiConversations, _metaList, projectName, partIndex, totalParts, target) {
-		const zip = new jszip.default();
-		const filenameMap = new Map();
-		const assets = new Map();
-		(getImageMode() === "files" ? await Promise.all(apiConversations.map((x) => extractImageFiles(x, assets))) : apiConversations).forEach((rawConversation) => {
-			let fileName = getFileNameWithFormat(fileNameFormat, "json", {
-				title: rawConversation.title || "ChatGPT Conversation",
-				chatId: rawConversation.id,
-				createTime: rawConversation.create_time,
-				updateTime: rawConversation.update_time
-			});
-			if (filenameMap.has(fileName)) {
-				const count = filenameMap.get(fileName) ?? 1;
-				filenameMap.set(fileName, count + 1);
-				fileName = `${fileName.slice(0, -5)} (${count}).json`;
-			} else filenameMap.set(fileName, 1);
-			const content = conversationToJson(rawConversation);
-			zip.file(fileName, content);
+		const extractImages = getImageMode() === "files";
+		return runBatchExport({
+			conversations: apiConversations,
+			extWithDot: ".json",
+			zipName: buildZipFileName("json", projectName, partIndex != null && totalParts != null ? {
+				part: partIndex,
+				total: totalParts
+			} : void 0),
+			target,
+			buildConversation: async (rawConversation) => {
+				const assets = new Map();
+				const prepared = extractImages ? await extractImageFiles(rawConversation, assets) : rawConversation;
+				return {
+					fileName: getFileNameWithFormat(fileNameFormat, "json", {
+						title: prepared.title || "ChatGPT Conversation",
+						chatId: prepared.id,
+						createTime: prepared.create_time,
+						updateTime: prepared.update_time
+					}),
+					content: conversationToJson(prepared),
+					assets
+				};
+			}
 		});
-		addImageFilesToZip(zip, assets);
-		await saveZip(zip, buildZipFileName("json", projectName, partIndex != null && totalParts != null ? {
-			part: partIndex,
-			total: totalParts
-		} : void 0), target);
-		return true;
 	}
 	function conversationToJson(conversation) {
 		return JSON.stringify(conversation);
@@ -12769,35 +13019,34 @@
 		return true;
 	}
 	async function exportAllToMarkdown(fileNameFormat, apiConversations, metaList, projectName, partIndex, totalParts, target) {
-		const zip = new jszip.default();
-		const filenameMap = new Map();
 		const enableThinking = ScriptStorage.get("exporter:enable_thinking") ?? false;
 		const imageMode = getImageMode();
-		const assets = new Map();
-		(imageMode === "files" ? await Promise.all(apiConversations.map((x) => extractImageFiles(x, assets))) : apiConversations).map((x) => processConversation(x, {
-			enableThinking,
-			canvasLabels: i18n.t
-		})).forEach((conversation) => {
-			let fileName = getFileNameWithFormat(fileNameFormat, "md", {
-				title: conversation.title,
-				chatId: conversation.id,
-				createTime: conversation.createTime,
-				updateTime: conversation.updateTime
-			});
-			if (filenameMap.has(fileName)) {
-				const count = filenameMap.get(fileName) ?? 1;
-				filenameMap.set(fileName, count + 1);
-				fileName = `${fileName.slice(0, -3)} (${count}).md`;
-			} else filenameMap.set(fileName, 1);
-			const content = conversationToMarkdown(conversation, metaList, imageMode);
-			zip.file(fileName, content);
+		return runBatchExport({
+			conversations: apiConversations,
+			extWithDot: ".md",
+			zipName: buildZipFileName("markdown", projectName, partIndex != null && totalParts != null ? {
+				part: partIndex,
+				total: totalParts
+			} : void 0),
+			target,
+			buildConversation: async (rawConversation) => {
+				const assets = new Map();
+				const conversation = processConversation(imageMode === "files" ? await extractImageFiles(rawConversation, assets) : rawConversation, {
+					enableThinking,
+					canvasLabels: i18n.t
+				});
+				return {
+					fileName: getFileNameWithFormat(fileNameFormat, "md", {
+						title: conversation.title,
+						chatId: conversation.id,
+						createTime: conversation.createTime,
+						updateTime: conversation.updateTime
+					}),
+					content: conversationToMarkdown(conversation, metaList, imageMode),
+					assets
+				};
+			}
 		});
-		addImageFilesToZip(zip, assets);
-		await saveZip(zip, buildZipFileName("markdown", projectName, partIndex != null && totalParts != null ? {
-			part: partIndex,
-			total: totalParts
-		} : void 0), target);
-		return true;
 	}
 	function generateZip(zip) {
 		return zip.generateAsync({
@@ -13331,7 +13580,11 @@
 					requestObject.retries++;
 					if (requestObject.retries > MAX_RETRIES) {
 						console.warn(`[Exporter] "${name}" skipped after ${MAX_RETRIES} retries`);
-						this.skipped.push(name);
+						this.skipped.push({
+							id: requestObject.id,
+							name,
+							reason: error instanceof Error && error.message ? error.message : String(error)
+						});
 						waitMs = 0;
 					} else {
 						this.backoff = Math.min(this.backoff * this.backoffMultiplier, this.maxBackoff);
@@ -13769,7 +14022,44 @@
 			items: listCache.items.filter((c) => !ids.has(c.id))
 		};
 	}
-	var MAX_SKIPPED_SHOWN = 20;
+	function reportTitle(report) {
+		if (report.abortedReason) return i18n.t("Export Stopped");
+		if (report.cancelled) return i18n.t("Export Cancelled");
+		return i18n.t("Export Complete");
+	}
+	function buildFailureReportTxt(report) {
+		const lines = [
+			reportTitle(report),
+			...report.abortedReason ? [i18n.t("Export Stopped Reason", { error: report.abortedReason })] : [],
+			"",
+			i18n.t("Export Report Total", { n: report.total }),
+			i18n.t("Export Report Succeeded", { n: report.succeeded }),
+			i18n.t("Export Report Failed", { n: report.failed.length })
+		];
+		if (report.failed.length > 0) {
+			lines.push("", i18n.t("Export Report Failed Records"));
+			for (const item of report.failed) lines.push(`- ${i18n.t("Export Report Title Label")}: ${item.title}`, `  ${i18n.t("Export Report Id Label")}: ${item.id || "—"}`, `  ${i18n.t("Export Report Reason Label")}: ${item.reason}`);
+		}
+		return lines.join("\n");
+	}
+	function downloadFailureReport(report, format) {
+		const stamp = timestamp();
+		if (format === "json") {
+			const payload = {
+				format: report.format,
+				completedAt: report.completedAt,
+				total: report.total,
+				succeeded: report.succeeded,
+				failedCount: report.failed.length,
+				...report.abortedReason ? { abortedReason: report.abortedReason } : {},
+				...report.cancelled ? { cancelled: true } : {},
+				failures: report.failed
+			};
+			downloadFile(`chatgpt-export-failures-${stamp}.json`, "application/json", JSON.stringify(payload, null, 2));
+			return;
+		}
+		downloadFile(`chatgpt-export-failures-${stamp}.txt`, "text/plain;charset=utf-8", buildFailureReportTxt(report));
+	}
 	function chunkArray(arr, size) {
 		const result = [];
 		for (let i = 0; i < arr.length; i += size) result.push(arr.slice(i, i + size));
@@ -14128,7 +14418,12 @@
 		const batchIndexRef = _$1(0);
 		const totalBatchesRef = _$1(0);
 		const cancelledRef = _$1(false);
-		const skippedRef = _$1([]);
+		const exportStatsRef = _$1({
+			total: 0,
+			succeeded: 0,
+			failed: []
+		});
+		const [exportReport, setExportReport] = h(null);
 		const fetchGenRef = _$1(0);
 		const onUpload = T$1(async (e) => {
 			const input = e.target;
@@ -14156,6 +14451,7 @@
 				const entry = conversationCache.get(id);
 				const cached = entry && entry.updateTime === update_time ? entry.conversation : void 0;
 				requestQueue.add({
+					id,
 					name: title,
 					cached: !!cached,
 					request: async () => {
@@ -14217,64 +14513,98 @@
 		}, [deleteQueue]);
 		const exportBatch = T$1(async (conversations, partIndex, totalParts) => {
 			const callback = exportAllOptions.find((o) => o.label === exportType)?.callback;
-			if (!callback || conversations.length === 0) return true;
+			if (!callback || conversations.length === 0) return {
+				succeeded: [],
+				failed: []
+			};
 			const target = targetRef.current;
 			const fileNameFormat = target.kind === "folder" ? withChatId(format) : format;
+			let result;
 			try {
-				await callback(fileNameFormat, conversations, metaList, selectedProject?.display.name, partIndex, totalParts, target);
+				result = await callback(fileNameFormat, conversations, metaList, selectedProject?.display.name, partIndex, totalParts, target);
 			} catch (err) {
-				console.error("Export failed:", err);
-				alert(t("Export Failed", { error: err instanceof Error ? err.message : String(err) }));
-				return false;
+				const reason = formatExportError(err);
+				console.error("Export batch failed:", err);
+				return {
+					succeeded: [],
+					failed: conversations.map((c) => ({
+						id: c.id || "",
+						title: c.title || "Untitled",
+						reason
+					})),
+					abortedByFatalError: reason
+				};
 			}
-			markExported(exportType, conversations);
-			return true;
+			if (result.succeeded.length > 0) markExported(exportType, result.succeeded);
+			return result;
 		}, [
 			exportAllOptions,
 			exportType,
 			format,
 			metaList,
-			selectedProject,
-			t
+			selectedProject
 		]);
+		const finishExport = T$1((cancelled = false) => {
+			cancelledRef.current = false;
+			setProcessing(false);
+			exportingRef.current = false;
+			const stats = exportStatsRef.current;
+			const report = {
+				total: stats.total,
+				succeeded: stats.succeeded,
+				failed: [...stats.failed],
+				abortedReason: stats.abortedReason,
+				cancelled,
+				format: exportType,
+				completedAt: new Date().toISOString()
+			};
+			setExportReport(report);
+			if (report.failed.length > 0 || report.abortedReason) console.warn("[Exporter] Export finished with issues:", report);
+		}, [exportType]);
 		p(() => {
 			const off = requestQueue.on("done", async (results) => {
 				if (cancelledRef.current) {
-					cancelledRef.current = false;
-					setProcessing(false);
-					exportingRef.current = false;
+					finishExport(true);
 					return;
 				}
 				const batchIdx = batchIndexRef.current;
 				const totalBatches = totalBatchesRef.current;
 				const partIndex = batchIdx + 1;
-				if (!await exportBatch(results, partIndex, totalBatches)) {
-					setProcessing(false);
-					exportingRef.current = false;
+				const fetchFailures = requestQueue.getSkipped().map((item) => ({
+					id: item.id ?? "",
+					title: item.name || "Untitled",
+					reason: item.reason
+				}));
+				exportStatsRef.current.failed.push(...fetchFailures);
+				const batchResult = await exportBatch(results, partIndex, totalBatches);
+				exportStatsRef.current.succeeded += batchResult.succeeded.length;
+				exportStatsRef.current.failed.push(...batchResult.failed);
+				if (batchResult.abortedByFatalError) {
+					exportStatsRef.current.abortedReason = batchResult.abortedByFatalError;
+					finishExport();
 					return;
 				}
-				skippedRef.current.push(...requestQueue.getSkipped());
+				if (cancelledRef.current) {
+					finishExport(true);
+					return;
+				}
 				if (partIndex < totalBatches) {
 					await sleep(400);
+					if (cancelledRef.current) {
+						finishExport(true);
+						return;
+					}
 					batchIndexRef.current++;
 					const nextChunk = pendingBatchesRef.current[batchIndexRef.current];
 					if (nextChunk) startApiBatch(nextChunk);
-				} else {
-					setProcessing(false);
-					const skipped = skippedRef.current;
-					if (skipped.length > 0) {
-						const shown = skipped.slice(0, MAX_SKIPPED_SHOWN).map((name) => `- ${name}`);
-						if (skipped.length > MAX_SKIPPED_SHOWN) shown.push("- …");
-						alert(`${t("Export Skipped Message", { n: skipped.length })}\n\n${shown.join("\n")}`);
-					}
-				}
+				} else finishExport();
 			});
 			return () => off();
 		}, [
 			requestQueue,
 			exportBatch,
 			startApiBatch,
-			t
+			finishExport
 		]);
 		p(() => {
 			const off = archiveQueue.on("done", () => {
@@ -14319,7 +14649,12 @@
 		const exportAllFromApi = T$1(() => {
 			if (disabled) return;
 			cancelledRef.current = false;
-			skippedRef.current = [];
+			setExportReport(null);
+			exportStatsRef.current = {
+				total: selected.length,
+				succeeded: 0,
+				failed: []
+			};
 			const chunks = chunkArray(selected, 100);
 			pendingBatchesRef.current = chunks;
 			batchIndexRef.current = 0;
@@ -14342,18 +14677,57 @@
 		]);
 		const exportAllFromLocal = T$1(async () => {
 			if (disabled) return;
-			const chunks = chunkArray(localConversations.filter((c) => selected.some((s) => s.id === c.id)), 100);
+			cancelledRef.current = false;
+			setExportReport(null);
+			const results = localConversations.filter((c) => selected.some((s) => s.id === c.id));
+			exportStatsRef.current = {
+				total: results.length,
+				succeeded: 0,
+				failed: []
+			};
+			const chunks = chunkArray(results, 100);
 			setProcessing(true);
+			let processedCount = 0;
 			for (let i = 0; i < chunks.length; i++) {
-				if (!await exportBatch(chunks[i], i + 1, chunks.length)) break;
+				if (cancelledRef.current) {
+					finishExport(true);
+					return;
+				}
+				setProgress({
+					total: results.length,
+					completed: processedCount,
+					currentName: chunks[i][0]?.title || "",
+					currentStatus: "processing",
+					rateLimitWaitSecs: void 0,
+					batchIndex: i,
+					totalBatches: chunks.length
+				});
+				const batchResult = await exportBatch(chunks[i], i + 1, chunks.length);
+				exportStatsRef.current.succeeded += batchResult.succeeded.length;
+				exportStatsRef.current.failed.push(...batchResult.failed);
+				processedCount += chunks[i].length;
+				setProgress({
+					total: results.length,
+					completed: processedCount,
+					currentName: chunks[i][chunks[i].length - 1]?.title || "",
+					currentStatus: "processing",
+					rateLimitWaitSecs: void 0,
+					batchIndex: i,
+					totalBatches: chunks.length
+				});
+				if (batchResult.abortedByFatalError) {
+					exportStatsRef.current.abortedReason = batchResult.abortedByFatalError;
+					break;
+				}
 				if (i < chunks.length - 1) await sleep(400);
 			}
-			setProcessing(false);
+			finishExport();
 		}, [
 			disabled,
 			selected,
 			localConversations,
-			exportBatch
+			exportBatch,
+			finishExport
 		]);
 		const exportAll = T$1(async () => {
 			if (disabled) return;
@@ -14370,7 +14744,8 @@
 				if (!directory) return;
 				targetRef.current = {
 					kind: "folder",
-					directory
+					directory,
+					session: createFolderExportSession()
 				};
 			}
 			if (exportSource === "API") exportAllFromApi();
@@ -14708,6 +15083,81 @@
 					style: { width: `${progress.total > 0 ? progress.completed / progress.total * 100 : 0}%` }
 				})
 			})] }),
+			!processing && exportReport && o("div", {
+				className: "ce-export-report",
+				role: "status",
+				children: [
+					o("div", {
+						className: "ce-export-report-header",
+						children: [o("span", {
+							className: "ce-export-report-title",
+							children: reportTitle(exportReport)
+						}), o("button", {
+							className: "ce-icon-button",
+							"aria-label": "Close",
+							onClick: () => setExportReport(null),
+							children: o(IconCross, {})
+						})]
+					}),
+					exportReport.abortedReason && o("div", {
+						className: "ce-export-report-warning",
+						children: t("Export Stopped Reason", { error: exportReport.abortedReason })
+					}),
+					o("div", {
+						className: "ce-export-report-stats",
+						children: [
+							o("span", { children: t("Export Report Total", { n: exportReport.total }) }),
+							o("span", { children: t("Export Report Succeeded", { n: exportReport.succeeded }) }),
+							o("span", { children: t("Export Report Failed", { n: exportReport.failed.length }) })
+						]
+					}),
+					exportReport.failed.length === 0 && !exportReport.abortedReason && !exportReport.cancelled && o("div", {
+						className: "ce-export-report-ok",
+						children: t("Export Report All Succeeded", { n: exportReport.succeeded })
+					}),
+					exportReport.failed.length > 0 && o(k$1, { children: [
+						o("div", {
+							className: "ce-export-report-failures-title",
+							children: t("Export Report Failed Records")
+						}),
+						o("ul", {
+							className: "ce-export-report-list",
+							children: exportReport.failed.map((item) => o("li", {
+								className: "ce-export-report-item",
+								children: [
+									o("div", { children: [
+										t("Export Report Title Label"),
+										": ",
+										item.title
+									] }),
+									o("div", { children: [
+										t("Export Report Id Label"),
+										": ",
+										item.id || "—"
+									] }),
+									o("div", { children: [
+										t("Export Report Reason Label"),
+										": ",
+										item.reason
+									] })
+								]
+							}, `${item.id}|${item.title}|${item.reason}`))
+						}),
+						o("div", {
+							className: "ce-export-report-actions",
+							children: [o("button", {
+								className: "ce-button ce-button-neutral",
+								onClick: () => downloadFailureReport(exportReport, "json"),
+								children: t("Download Failures JSON")
+							}), o("button", {
+								className: "ce-button ce-button-neutral",
+								onClick: () => downloadFailureReport(exportReport, "txt"),
+								children: t("Download Failures TXT")
+							})]
+						})
+					] })
+				]
+			}),
 			processing ? o("button", {
 				className: "ce-icon-button ce-close-button",
 				"aria-label": "Export in progress",
@@ -14959,7 +15409,7 @@
 		const _title = useTitle();
 		const date = dateStr();
 		const timestamp$1 = timestamp();
-		const title = (0, import_sanitize_filename.default)(_title).replace(/\s+/g, "_");
+		const title = sanitizeTitle(_title);
 		const chatId = getChatIdFromUrl() || "this-is-a-mock-chat-id";
 		const now = Date.now() / 1e3;
 		const createTime = now;
@@ -15361,9 +15811,9 @@
 			]
 		});
 	};
-	_css("/*\n * The exporter owns all of its styles. The only things it takes from\n * ChatGPT are the theme variables below, each with a fallback so the UI\n * still works when ChatGPT renames or drops one, and the light/dark switch.\n */\n\nhtml {\n    --ce-text-primary: var(--color-text-primary, #0d0d0d);\n    --ce-text-secondary: var(--color-text-secondary, #5d5d5d);\n    --ce-text-tertiary: var(--color-text-tertiary, #8f8f8f);\n    --ce-border: var(--color-token-border-default, #0000001a);\n    --ce-border-light: var(--color-token-border-light, #0000000d);\n    --ce-hover: var(--color-token-list-hover-background, #0000000d);\n    /* ChatGPT's switches use this, and it follows the accent in Appearance. */\n    --ce-accent: var(--color-chart-blue, #3a83f7);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #ececec);\n\n    --ce-control-border: #6f6e77;\n    --ce-menu-surface: #ffffff;\n    --ce-menu-border: #0d0d0d26;\n    --ce-dialog-surface: #f3f3f3;\n    --ce-dialog-surface-plain: #ffffff;\n    --ce-card-surface: #ffffff;\n    --ce-input-surface: #fafafa;\n    --ce-track: rgb(229 231 235);\n    --ce-list-header-surface: #f9fafb;\n}\n\n:is(.dark, [data-theme=\"dark\"]) {\n    --ce-text-primary: var(--color-text-primary, #ededed);\n    --ce-text-secondary: var(--color-text-secondary, #cdcdcd);\n    --ce-text-tertiary: var(--color-text-tertiary, #afafaf);\n    --ce-border: var(--color-token-border-default, #ffffff26);\n    --ce-border-light: var(--color-token-border-light, #ffffff0d);\n    --ce-hover: var(--color-token-list-hover-background, #ffffff1a);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #212121);\n\n    --ce-menu-surface: #2a2a2a;\n    --ce-menu-border: var(--color-token-border-default, #ffffff26);\n    --ce-dialog-surface: #2a2a2a;\n    --ce-dialog-surface-plain: #2a2a2a;\n    --ce-card-surface: rgb(255 255 255 / 5%);\n    --ce-input-surface: #2f2f2f;\n    --ce-track: rgb(255 255 255 / 10%);\n    --ce-list-header-surface: #1f2937;\n}\n\n/*\n * Reset everything under our roots, so ChatGPT's base styles neither help\n * nor break us. :where() keeps it at zero specificity, so any of our own\n * class rules win over it.\n */\n:where(.ce-root, .ce-root *, .ce-root ::before, .ce-root ::after) {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    border: 0 solid;\n}\n\n:where(.ce-root :is(button, input, select, textarea)) {\n    font: inherit;\n    color: inherit;\n}\n\n/* A background drops the native look of a range input, so leave it alone. */\n:where(.ce-root :is(button, input:not([type=\"range\"]), select, textarea)) {\n    background-color: transparent;\n}\n\n:where(.ce-root :is(button, select, [role=\"button\"])) {\n    cursor: pointer;\n}\n\n:where(.ce-root :is(ul, ol)) {\n    list-style: none;\n}\n\n:where(.ce-root svg) {\n    display: block;\n    flex-shrink: 0;\n}\n\n:where(.ce-root [hidden]) {\n    display: none;\n}\n\n.ce-icon {\n    width: 1rem;\n    height: 1rem;\n}\n\n.ce-icon-sm {\n    width: 0.75rem;\n    height: 0.75rem;\n}\n\n.ce-icon-md {\n    width: 1.25rem;\n    height: 1.25rem;\n}\n\n.ce-icon-lg {\n    width: 1.5rem;\n    height: 1.5rem;\n}\n\n.ce-hstack {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.ce-mt-2 {\n    margin-top: 0.5rem;\n}\n\n.ce-truncate {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n@keyframes ce-fade-in {\n    from {\n        opacity: 0;\n    }\n    to {\n        opacity: 1;\n    }\n}\n\n@keyframes ce-slide-up {\n    from {\n        transform: translateY(100%);\n    }\n    to {\n        transform: translateY(0);\n    }\n}\n\n@keyframes ce-pointer-fade-in {\n    from {\n        opacity: 0;\n        pointer-events: none;\n    }\n    to {\n        opacity: 1;\n        pointer-events: auto;\n    }\n}\n\n@keyframes ce-rotate {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ce-circular-dash {\n    0% {\n        stroke-dasharray: 1px, 200px;\n        stroke-dashoffset: 0;\n    }\n    50% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -15px;\n    }\n    100% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -125px;\n    }\n}\n");
+	_css("/*\n * The exporter owns all of its styles. The only things it takes from\n * ChatGPT are the theme variables below, each with a fallback so the UI\n * still works when ChatGPT renames or drops one, and the light/dark switch.\n */\n\nhtml {\n    --ce-text-primary: var(--color-text-primary, #0d0d0d);\n    --ce-text-secondary: var(--color-text-secondary, #5d5d5d);\n    --ce-text-tertiary: var(--color-text-tertiary, #8f8f8f);\n    --ce-border: var(--color-token-border-default, #0000001a);\n    --ce-border-light: var(--color-token-border-light, #0000000d);\n    --ce-hover: var(--color-token-list-hover-background, #0000000d);\n    /* ChatGPT's switches use this, and it follows the accent in Appearance. */\n    --ce-accent: var(--color-chart-blue, #3a83f7);\n    --ce-danger: var(--color-text-danger, #fa423e);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #ececec);\n\n    --ce-control-border: #6f6e77;\n    --ce-menu-surface: #ffffff;\n    --ce-menu-border: #0d0d0d26;\n    --ce-dialog-surface: #f3f3f3;\n    --ce-dialog-surface-plain: #ffffff;\n    --ce-card-surface: #ffffff;\n    --ce-input-surface: #fafafa;\n    --ce-track: rgb(229 231 235);\n    --ce-list-header-surface: #f9fafb;\n}\n\n:is(.dark, [data-theme=\"dark\"]) {\n    --ce-text-primary: var(--color-text-primary, #ededed);\n    --ce-text-secondary: var(--color-text-secondary, #cdcdcd);\n    --ce-text-tertiary: var(--color-text-tertiary, #afafaf);\n    --ce-border: var(--color-token-border-default, #ffffff26);\n    --ce-border-light: var(--color-token-border-light, #ffffff0d);\n    --ce-hover: var(--color-token-list-hover-background, #ffffff1a);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #212121);\n    --ce-danger: var(--color-text-danger, #ff6764);\n\n    --ce-menu-surface: #2a2a2a;\n    --ce-menu-border: var(--color-token-border-default, #ffffff26);\n    --ce-dialog-surface: #2a2a2a;\n    --ce-dialog-surface-plain: #2a2a2a;\n    --ce-card-surface: rgb(255 255 255 / 5%);\n    --ce-input-surface: #2f2f2f;\n    --ce-track: rgb(255 255 255 / 10%);\n    --ce-list-header-surface: #1f2937;\n}\n\n/*\n * Reset everything under our roots, so ChatGPT's base styles neither help\n * nor break us. :where() keeps it at zero specificity, so any of our own\n * class rules win over it.\n */\n:where(.ce-root, .ce-root *, .ce-root ::before, .ce-root ::after) {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    border: 0 solid;\n}\n\n:where(.ce-root :is(button, input, select, textarea)) {\n    font: inherit;\n    color: inherit;\n}\n\n/* A background drops the native look of a range input, so leave it alone. */\n:where(.ce-root :is(button, input:not([type=\"range\"]), select, textarea)) {\n    background-color: transparent;\n}\n\n:where(.ce-root :is(button, select, [role=\"button\"])) {\n    cursor: pointer;\n}\n\n:where(.ce-root :is(ul, ol)) {\n    list-style: none;\n}\n\n:where(.ce-root svg) {\n    display: block;\n    flex-shrink: 0;\n}\n\n:where(.ce-root [hidden]) {\n    display: none;\n}\n\n.ce-icon {\n    width: 1rem;\n    height: 1rem;\n}\n\n.ce-icon-sm {\n    width: 0.75rem;\n    height: 0.75rem;\n}\n\n.ce-icon-md {\n    width: 1.25rem;\n    height: 1.25rem;\n}\n\n.ce-icon-lg {\n    width: 1.5rem;\n    height: 1.5rem;\n}\n\n.ce-hstack {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.ce-mt-2 {\n    margin-top: 0.5rem;\n}\n\n.ce-truncate {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n@keyframes ce-fade-in {\n    from {\n        opacity: 0;\n    }\n    to {\n        opacity: 1;\n    }\n}\n\n@keyframes ce-slide-up {\n    from {\n        transform: translateY(100%);\n    }\n    to {\n        transform: translateY(0);\n    }\n}\n\n@keyframes ce-pointer-fade-in {\n    from {\n        opacity: 0;\n        pointer-events: none;\n    }\n    to {\n        opacity: 1;\n        pointer-events: auto;\n    }\n}\n\n@keyframes ce-rotate {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ce-circular-dash {\n    0% {\n        stroke-dasharray: 1px, 200px;\n        stroke-dashoffset: 0;\n    }\n    50% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -15px;\n    }\n    100% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -125px;\n    }\n}\n");
 	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
-	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    right: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding: 0 2rem 0 0.5rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-left: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding: 2px 2rem 2px 0.5rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: left;\n    padding-left: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-left: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    margin-top: 10px;\n}\n\n.ce-folder-option-description {\n    margin-top: 2px;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n");
+	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    right: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding: 0 2rem 0 0.5rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-left: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding: 2px 2rem 2px 0.5rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: left;\n    padding-left: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-left: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    margin-top: 10px;\n}\n\n.ce-folder-option-description {\n    margin-top: 2px;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n.ce-export-report {\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n");
 	function useCollapsedSidebar(container, isMobile) {
 		const [isCollapsed, setIsCollapsed] = h(false);
 		p(() => {
