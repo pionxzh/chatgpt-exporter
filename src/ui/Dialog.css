@@ -480,12 +480,8 @@
 
 .ce-export-report-warning {
     margin-bottom: 6px;
-    color: #b91c1c;
+    color: var(--ce-danger);
     font-size: 0.8rem;
-}
-
-:is(.dark, [data-theme="dark"]) .ce-export-report-warning {
-    color: #fca5a5;
 }
 
 .ce-export-report-stats {
