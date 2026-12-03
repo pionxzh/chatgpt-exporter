@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.40.3](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.2...userscript-v2.40.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* embed images from older conversations that use file-service pointers ([#431](https://github.com/pionxzh/chatgpt-exporter/issues/431)) ([3cb8dbf](https://github.com/pionxzh/chatgpt-exporter/commit/3cb8dbf7ed8ec1ca48fb4c438f82a9ac9705000b))
+* show image carousels in interactive replies ([#431](https://github.com/pionxzh/chatgpt-exporter/issues/431)) ([33b8e4e](https://github.com/pionxzh/chatgpt-exporter/commit/33b8e4e98c12dee4d7c3d2bc9e0abda49599311e))
+
 ## [2.40.2](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.1...userscript-v2.40.2) (2026-12-02)
 
 
