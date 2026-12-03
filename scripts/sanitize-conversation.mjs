@@ -17,9 +17,9 @@
  * Markers such as `\uE200cite\uE202turn0search1\uE201` stay in the text, with the text
  * around them replaced. Content references, legacy citations and the
  * Markdown and component results of interactive replies keep their shape:
- * strings become placeholders, URLs become `https://example.com/url-N`, and
- * a marker and the reference that matches it stay equal. Numbers stay, so
- * look over chart data before committing.
+ * strings become placeholders, URLs become `https://example.com/url-N`,
+ * numbers are renumbered, and a marker and the reference that matches it
+ * stay equal.
  *
  * Only the fixture may be committed. The input is someone's private chat.
  */
@@ -148,10 +148,21 @@ function cleanString(key, value) {
 }
 
 /**
- * Keep the shape of any JSON and replace its strings. An array element is
- * cleaned with the key of its array. A chart names its columns in `xKey`
- * and `dataKey` and uses those names as keys of its rows, so such keys get
- * the same placeholder as the name.
+ * Numbers in references and widgets can be real data, such as the
+ * coordinates and ratings of a place or the values of a chart. Number them
+ * in order of appearance instead, the same number for the same original.
+ */
+const numbers = new Map()
+function cleanNumber(value) {
+    if (!numbers.has(value)) numbers.set(value, numbers.size + 1)
+    return numbers.get(value)
+}
+
+/**
+ * Keep the shape of any JSON and replace its strings and numbers. An array
+ * element is cleaned with the key of its array. A chart names its columns in
+ * `xKey` and `dataKey` and uses those names as keys of its rows, so such
+ * keys get the same placeholder as the name.
  */
 function cleanJson(value, key = '') {
     const strings = new Map()
@@ -161,6 +172,7 @@ function cleanJson(value, key = '') {
             if (CHART_KEYS.has(key)) strings.set(value, clean)
             return clean
         }
+        if (typeof value === 'number') return cleanNumber(value)
         if (Array.isArray(value)) return value.map(item => walk(item, key))
         if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, k)]))
         return value
