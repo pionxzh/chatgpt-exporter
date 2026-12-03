@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.40.2
+// @version            2.40.3
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -9165,18 +9165,64 @@
 		if (conversations && conversations.items.length > 0) return conversations.items[0].id;
 		throw new Error("No chat id found.");
 	}
+	var ImagePointerRegex = /^(?:sediment|file-service):\/\/(.+)$/;
 	async function fetchImageFromPointer(uri) {
+		const pointer = ImagePointerRegex.exec(uri)?.[1];
+		if (!pointer) return null;
 		const cached = await getCachedImage(uri);
 		if (cached) return cached;
-		const imageDetails = await fetchApi(fileDownloadApi(uri.replace("sediment://", "")));
+		const imageDetails = await fetchApi(fileDownloadApi(pointer));
 		if (imageDetails.status === "error") {
 			console.error("Failed to fetch image asset", imageDetails.error_code, imageDetails.error_message);
 			return null;
 		}
 		const image = await fetch(imageDetails.download_url);
-		const dataUrl = (await blobToDataURL(await image.blob())).replace(/^data:.*?;/, `data:${image.headers.get("content-type")};`);
+		if (!image.ok) {
+			console.error("Failed to download image asset", image.status);
+			return null;
+		}
+		const blob = await image.blob();
+		const mimeType = await sniffImageType(blob) ?? image.headers.get("content-type") ?? "application/octet-stream";
+		const dataUrl = (await blobToDataURL(blob)).replace(/^data:.*?;/, `data:${mimeType};`);
 		await setCachedImage(uri, dataUrl);
 		return dataUrl;
+	}
+	var ImageSignatures = [
+		["image/png", [
+			137,
+			80,
+			78,
+			71
+		]],
+		["image/jpeg", [
+			255,
+			216,
+			255
+		]],
+		["image/gif", [
+			71,
+			73,
+			70,
+			56
+		]],
+		["image/webp", [
+			82,
+			73,
+			70,
+			70,
+			null,
+			null,
+			null,
+			null,
+			87,
+			69,
+			66,
+			80
+		]]
+	];
+	async function sniffImageType(blob) {
+		const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+		return ImageSignatures.find(([, signature]) => signature.every((byte, i) => byte === null || bytes[i] === byte))?.[0] ?? null;
 	}
 	async function withImageAssets(conversation) {
 		const copy = structuredClone(conversation);
@@ -9229,10 +9275,7 @@
 		await Promise.all(Array.from({ length: Math.min(IMAGE_SOURCE_CONCURRENCY, queue.length) }, worker));
 	}
 	function replaceImageAssets(conversation) {
-		return replaceImageSources(conversation, async (src) => {
-			if (!src.startsWith("sediment://")) return null;
-			return fetchImageFromPointer(src);
-		});
+		return replaceImageSources(conversation, fetchImageFromPointer);
 	}
 	async function fetchConversation(chatId) {
 		if (chatId.startsWith("__share__")) {
@@ -9579,6 +9622,17 @@
 					const prevMeta = prevNode.message.metadata ??= {};
 					if (node.message.metadata.citations?.length) prevMeta.citations = [...prevMeta.citations || [], ...node.message.metadata.citations];
 					if (node.message.metadata.content_references?.length) prevMeta.content_references = [...prevMeta.content_references || [], ...node.message.metadata.content_references];
+					const componentResults = node.message.metadata.model_dil_v2?.appData?.opGenui?.componentResults;
+					if (componentResults) {
+						const prevResults = prevMeta.model_dil_v2?.appData?.opGenui?.componentResults;
+						prevMeta.model_dil_v2 = {
+							...prevMeta.model_dil_v2,
+							appData: { opGenui: { componentResults: {
+								...prevResults,
+								...componentResults
+							} } }
+						};
+					}
 				}
 			} else {
 				result.push(node);
@@ -11145,7 +11199,7 @@
 	var CitationMarkerRegex = /\uE200cite(?:\uE202[^\uE200\uE201]*)+\uE201/gu;
 	var UrlMarkerRegex = /\uE200url\uE202([^\uE200\uE201\uE202]*)\uE202([^\uE200\uE201\uE202]+)\uE201/gu;
 	var EntityMarkerRegex = /\uE200entity\uE202([^\uE200\uE201]*)\uE201/gu;
-	var ImageGroupMarkerRegex = /\uE200image_group\uE202[^\uE200\uE201]*\uE201/gu;
+	var ImageGroupMarkerRegex = /\uE200image_group\uE202([^\uE200\uE201]*)\uE201/gu;
 	var WritingDirectiveRegex = /^:::writing\{([^}\n]*)\}[ \t]*\n([\s\S]*?)\n:::[ \t]*$/gm;
 	function normalizeCitationText(input) {
 		return input.replaceAll(/[\u00A0\u202F\u2007\u2060]/gu, " ").replaceAll(/[\u2010-\u2015\u2212]/gu, "-").replaceAll(/[\uE203\uE204]/gu, "");
@@ -11190,13 +11244,26 @@
 			if (name === null) return marker;
 			return linkOutput === "markdown" ? escapeMarkdownText(name) : name;
 		});
-		output = output.replace(ImageGroupMarkerRegex, "");
+		output = output.replaceAll(ImageGroupMarkerRegex, (_, data) => {
+			if (outputType !== "markdown" || inlineReferenceMode !== "expanded") return "";
+			return formatImageResults({ images: getInteractiveImages(data, metadata) });
+		});
 		output = output.replace(CitationMarkerRegex, "");
 		if (options.includeSourceList !== false) {
 			const sources = getSourcesFootnoteSources(contentRefs);
 			if (sources.length > 0) output = appendSourcesSection(output, sources, outputType, options.sourceListLabel ?? "Sources");
 		}
 		return output.replace(/[\uE200-\uE20F]/g, "");
+	}
+	function getInteractiveImages(data, metadata) {
+		let queries;
+		try {
+			queries = JSON.parse(data)?.query;
+		} catch {
+			return [];
+		}
+		if (!Array.isArray(queries)) return [];
+		return Object.values(metadata?.model_dil_v2?.appData?.opGenui?.componentResults ?? {}).flatMap((component) => component?.state?.images ?? []).filter((image) => queries.includes(image.image_search_query));
 	}
 	function parseEntityName(data) {
 		try {
