@@ -173,6 +173,21 @@ interface MessageMeta {
     model_dil_v2?: {
         /** ChatGPT's own Markdown version of the reply */
         fallbackMarkdown?: string
+        appData?: {
+            opGenui?: {
+                /** What each widget loaded, keyed by widget id */
+                componentResults?: Record<string, InteractiveComponentResult | null>
+            }
+        }
+    }
+}
+
+export interface InteractiveComponentResult {
+    /** Such as `AsyncImage`, `Link` or `Cite` */
+    componentName?: string
+    state?: {
+        /** Images an `AsyncImage` found for its query */
+        images?: Array<ImageSearchResult & { image_search_query?: string }>
     }
 }
 
@@ -1267,6 +1282,15 @@ function mergeContinuationNodes(nodes: ConversationNode[]): ConversationNode[] {
                         ...(prevMeta.content_references || []),
                         ...node.message.metadata.content_references,
                     ]
+                }
+                // Image groups in the merged text look up their images here
+                const componentResults = node.message.metadata.model_dil_v2?.appData?.opGenui?.componentResults
+                if (componentResults) {
+                    const prevResults = prevMeta.model_dil_v2?.appData?.opGenui?.componentResults
+                    prevMeta.model_dil_v2 = {
+                        ...prevMeta.model_dil_v2,
+                        appData: { opGenui: { componentResults: { ...prevResults, ...componentResults } } },
+                    }
                 }
             }
         }

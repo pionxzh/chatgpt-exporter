@@ -1,0 +1,2360 @@
+{
+  "id": "fixture",
+  "title": "Fixture",
+  "create_time": 1,
+  "update_time": 2,
+  "current_node": "n14",
+  "mapping": {
+    "n0": {
+      "id": "n0",
+      "children": [
+        "n1"
+      ]
+    },
+    "n1": {
+      "id": "n1",
+      "children": [
+        "n2"
+      ],
+      "parent": "n0",
+      "message": {
+        "id": "m-n1",
+        "author": {
+          "role": "user"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "question 1"
+          ]
+        },
+        "recipient": "all"
+      }
+    },
+    "n2": {
+      "id": "n2",
+      "children": [
+        "n3"
+      ],
+      "parent": "n1",
+      "message": {
+        "id": "m-n2",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "preamble 1"
+          ]
+        },
+        "recipient": "all",
+        "channel": "commentary",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "is_thinking_preamble_message": true,
+          "model_dil_v2": {
+            "fallbackMarkdown": "preamble 1",
+            "appData": {
+              "opGenui": {
+                "componentResults": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "n3": {
+      "id": "n3",
+      "children": [
+        "n4"
+      ],
+      "parent": "n2",
+      "message": {
+        "id": "m-n3",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "web.run",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "reasoning_title": "activity 1"
+        }
+      }
+    },
+    "n4": {
+      "id": "n4",
+      "children": [
+        "n5"
+      ],
+      "parent": "n3",
+      "message": {
+        "id": "m-n4",
+        "author": {
+          "role": "tool",
+          "name": "web.run"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "reasoning_title": "activity 2"
+        }
+      }
+    },
+    "n5": {
+      "id": "n5",
+      "children": [
+        "n6"
+      ],
+      "parent": "n4",
+      "message": {
+        "id": "m-n5",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "web.run",
+        "metadata": {
+          "model_slug": "gpt-6-thinking"
+        }
+      }
+    },
+    "n6": {
+      "id": "n6",
+      "children": [
+        "n7"
+      ],
+      "parent": "n5",
+      "message": {
+        "id": "m-n6",
+        "author": {
+          "role": "tool",
+          "name": "web.run"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking"
+        }
+      }
+    },
+    "n7": {
+      "id": "n7",
+      "children": [
+        "n8"
+      ],
+      "parent": "n6",
+      "message": {
+        "id": "m-n7",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "web.run",
+        "metadata": {
+          "model_slug": "gpt-6-thinking"
+        }
+      }
+    },
+    "n8": {
+      "id": "n8",
+      "children": [
+        "n9"
+      ],
+      "parent": "n7",
+      "message": {
+        "id": "m-n8",
+        "author": {
+          "role": "tool",
+          "name": "web.run"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking"
+        }
+      }
+    },
+    "n9": {
+      "id": "n9",
+      "children": [
+        "n10"
+      ],
+      "parent": "n8",
+      "message": {
+        "id": "m-n9",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "web.run",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "reasoning_title": "activity 1"
+        }
+      }
+    },
+    "n10": {
+      "id": "n10",
+      "children": [
+        "n11"
+      ],
+      "parent": "n9",
+      "message": {
+        "id": "m-n10",
+        "author": {
+          "role": "tool",
+          "name": "web.run"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "reasoning_title": "activity 2"
+        }
+      }
+    },
+    "n11": {
+      "id": "n11",
+      "children": [
+        "n12"
+      ],
+      "parent": "n10",
+      "message": {
+        "id": "m-n11",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "thoughts",
+          "thoughts": [
+            {
+              "summary": "summary 1",
+              "content": ""
+            }
+          ]
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking"
+        }
+      }
+    },
+    "n12": {
+      "id": "n12",
+      "children": [
+        "n13"
+      ],
+      "parent": "n11",
+      "message": {
+        "id": "m-n12",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "reasoning_recap",
+          "content": "Thought for 46s"
+        },
+        "recipient": "all",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "finished_duration_sec": 46
+        }
+      }
+    },
+    "n13": {
+      "id": "n13",
+      "children": [
+        "n14"
+      ],
+      "parent": "n12",
+      "message": {
+        "id": "m-n13",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "answer 1"
+          ]
+        },
+        "recipient": "all",
+        "channel": "final",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "content_references": [
+            {
+              "type": "client_defined_widget",
+              "category": "ref text 1",
+              "data": {
+                "fill": false,
+                "min_height": 1,
+                "points": [
+                  {
+                    "input_key": "ref text 2",
+                    "name": "ref text 3",
+                    "latitude": 2,
+                    "longitude": 3,
+                    "id": "ref text 4",
+                    "category": "ref text 5",
+                    "address": "ref text 6",
+                    "description": null,
+                    "entity": {
+                      "id": "ref text 4",
+                      "entity_key": "ref text 7",
+                      "entity_lookup_id": "ref text 4",
+                      "provider": "ref text 8",
+                      "provider_url": "https://example.com/url-1",
+                      "provider_logo_url": null,
+                      "provider_logo_dark_url": null,
+                      "provider_logo_url_short": null,
+                      "provider_logo_dark_url_short": null,
+                      "name": "ref text 3",
+                      "latitude": 2,
+                      "longitude": 3,
+                      "distance_meters": null,
+                      "ranking_score": 4,
+                      "rating_scale": 5,
+                      "address": "ref text 6",
+                      "description": null,
+                      "description_cite": null,
+                      "image_url": "https://example.com/url-2",
+                      "image_urls": [
+                        "https://example.com/url-3"
+                      ],
+                      "provider_images": null,
+                      "reconciled_thumbnails": [
+                        {
+                          "image_url": "https://example.com/url-2",
+                          "obfuscated_provider": "ref text 9"
+                        },
+                        {
+                          "image_url": "https://example.com/url-3",
+                          "obfuscated_provider": "ref text 10"
+                        },
+                        {
+                          "image_url": "https://example.com/url-4",
+                          "obfuscated_provider": "ref text 10"
+                        },
+                        {
+                          "image_url": "https://example.com/url-5",
+                          "obfuscated_provider": "ref text 10"
+                        }
+                      ],
+                      "selected_images": null,
+                      "rating": 6,
+                      "review_count": 7,
+                      "reviews": null,
+                      "review_highlights": null,
+                      "price": null,
+                      "price_str": "ref text 11",
+                      "categories": [
+                        "ref text 5"
+                      ],
+                      "website_url": null,
+                      "hours": [
+                        {
+                          "day": 5,
+                          "start": "ref text 12",
+                          "end": "ref text 13"
+                        },
+                        {
+                          "day": 8,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 9,
+                          "start": "ref text 12",
+                          "end": "ref text 13"
+                        },
+                        {
+                          "day": 10,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 11,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 12,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 13,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        }
+                      ],
+                      "is_open": false,
+                      "next_open_hour": {
+                        "day": 13,
+                        "start": "ref text 12",
+                        "end": "ref text 14"
+                      },
+                      "phone": "ref text 15",
+                      "is_closed_permanently": false,
+                      "is_closed_temporarily": false,
+                      "rank": null,
+                      "country_code": "ref text 16",
+                      "country_name": "ref text 17",
+                      "city": null,
+                      "state": null,
+                      "zipcode": null,
+                      "location": "ref text 18",
+                      "tags": [
+                        "ref text 19",
+                        "ref text 20",
+                        "ref text 21",
+                        "ref text 22",
+                        "ref text 23",
+                        "ref text 24",
+                        "ref text 25",
+                        "ref text 26",
+                        "ref text 27",
+                        "ref text 28",
+                        "ref text 22",
+                        "ref text 23",
+                        "ref text 29",
+                        "ref text 30",
+                        "ref text 31",
+                        "ref text 32",
+                        "ref text 33",
+                        "ref text 34",
+                        "ref text 35",
+                        "ref text 36",
+                        "ref text 37",
+                        "ref text 38",
+                        "ref text 39",
+                        "ref text 40",
+                        "ref text 41",
+                        "ref text 42",
+                        "ref text 43",
+                        "ref text 44"
+                      ],
+                      "attributes": null,
+                      "is_claimed": null,
+                      "date_opened": null,
+                      "date_closed": null,
+                      "special_hours": null,
+                      "menu": null,
+                      "yelp_menu_url": null,
+                      "popularity_score": null,
+                      "reservation_providers": [],
+                      "service_providers": null,
+                      "enriched_description": null,
+                      "from_cache": false
+                    },
+                    "extra_params": {
+                      "entity_key": "ref text 7",
+                      "entity_lookup_id": "ref text 4",
+                      "location": "ref text 18",
+                      "address": "ref text 6"
+                    },
+                    "refs": [
+                      {
+                        "turn_index": 14,
+                        "ref_type": "ref text 45",
+                        "ref_index": 10
+                      }
+                    ]
+                  },
+                  {
+                    "input_key": "ref text 46",
+                    "name": "ref text 47",
+                    "latitude": 15,
+                    "longitude": 16,
+                    "id": "ref text 48",
+                    "category": "ref text 49",
+                    "address": "ref text 50",
+                    "description": null,
+                    "entity": {
+                      "id": "ref text 48",
+                      "entity_key": "ref text 51",
+                      "entity_lookup_id": "ref text 48",
+                      "provider": "ref text 8",
+                      "provider_url": "https://example.com/url-6",
+                      "provider_logo_url": null,
+                      "provider_logo_dark_url": null,
+                      "provider_logo_url_short": null,
+                      "provider_logo_dark_url_short": null,
+                      "name": "ref text 47",
+                      "latitude": 15,
+                      "longitude": 16,
+                      "distance_meters": null,
+                      "ranking_score": 17,
+                      "rating_scale": 5,
+                      "address": "ref text 50",
+                      "description": null,
+                      "description_cite": null,
+                      "image_url": "https://example.com/url-7",
+                      "image_urls": [
+                        "https://example.com/url-8"
+                      ],
+                      "provider_images": null,
+                      "reconciled_thumbnails": [
+                        {
+                          "image_url": "https://example.com/url-7",
+                          "obfuscated_provider": "ref text 9"
+                        },
+                        {
+                          "image_url": "https://example.com/url-8",
+                          "obfuscated_provider": "ref text 10"
+                        }
+                      ],
+                      "selected_images": null,
+                      "rating": 18,
+                      "review_count": 19,
+                      "reviews": null,
+                      "review_highlights": null,
+                      "price": null,
+                      "price_str": null,
+                      "categories": [
+                        "ref text 49"
+                      ],
+                      "website_url": "https://example.com/url-9",
+                      "hours": [
+                        {
+                          "day": 5,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 5,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 8,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 8,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 9,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 9,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 10,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 10,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 11,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 11,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 12,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 12,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        },
+                        {
+                          "day": 13,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        {
+                          "day": 13,
+                          "start": "ref text 54",
+                          "end": "ref text 55"
+                        }
+                      ],
+                      "is_open": false,
+                      "next_open_hour": {
+                        "day": 13,
+                        "start": "ref text 52",
+                        "end": "ref text 53"
+                      },
+                      "phone": "ref text 56",
+                      "is_closed_permanently": false,
+                      "is_closed_temporarily": false,
+                      "rank": null,
+                      "country_code": "ref text 16",
+                      "country_name": "ref text 17",
+                      "city": null,
+                      "state": null,
+                      "zipcode": null,
+                      "location": "ref text 18",
+                      "tags": null,
+                      "attributes": null,
+                      "is_claimed": null,
+                      "date_opened": null,
+                      "date_closed": null,
+                      "special_hours": null,
+                      "menu": null,
+                      "yelp_menu_url": null,
+                      "popularity_score": null,
+                      "reservation_providers": [],
+                      "service_providers": null,
+                      "enriched_description": null,
+                      "from_cache": false
+                    },
+                    "extra_params": {
+                      "entity_key": "ref text 51",
+                      "entity_lookup_id": "ref text 48",
+                      "location": "ref text 18",
+                      "address": "ref text 50"
+                    },
+                    "refs": [
+                      {
+                        "turn_index": 20,
+                        "ref_type": "ref text 45",
+                        "ref_index": 12
+                      }
+                    ]
+                  },
+                  {
+                    "input_key": "ref text 57",
+                    "name": "ref text 58",
+                    "latitude": 21,
+                    "longitude": 22,
+                    "id": "ref text 59",
+                    "category": "ref text 5",
+                    "address": "ref text 60",
+                    "description": null,
+                    "entity": {
+                      "id": "ref text 59",
+                      "entity_key": "ref text 61",
+                      "entity_lookup_id": "ref text 59",
+                      "provider": "ref text 8",
+                      "provider_url": "https://example.com/url-10",
+                      "provider_logo_url": null,
+                      "provider_logo_dark_url": null,
+                      "provider_logo_url_short": null,
+                      "provider_logo_dark_url_short": null,
+                      "name": "ref text 58",
+                      "latitude": 21,
+                      "longitude": 22,
+                      "distance_meters": null,
+                      "ranking_score": 23,
+                      "rating_scale": 5,
+                      "address": "ref text 60",
+                      "description": null,
+                      "description_cite": null,
+                      "image_url": "https://example.com/url-11",
+                      "image_urls": [
+                        "https://example.com/url-12"
+                      ],
+                      "provider_images": null,
+                      "reconciled_thumbnails": [
+                        {
+                          "image_url": "https://example.com/url-11",
+                          "obfuscated_provider": "ref text 10"
+                        },
+                        {
+                          "image_url": "https://example.com/url-12",
+                          "obfuscated_provider": "ref text 10"
+                        }
+                      ],
+                      "selected_images": null,
+                      "rating": 5,
+                      "review_count": 11,
+                      "reviews": null,
+                      "review_highlights": null,
+                      "price": null,
+                      "price_str": null,
+                      "categories": [
+                        "ref text 5"
+                      ],
+                      "website_url": "https://example.com/url-13",
+                      "hours": [
+                        {
+                          "day": 5,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 5,
+                          "start": "ref text 63",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 8,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 8,
+                          "start": "ref text 54",
+                          "end": "ref text 64"
+                        },
+                        {
+                          "day": 9,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 9,
+                          "start": "ref text 63",
+                          "end": "ref text 14"
+                        },
+                        {
+                          "day": 10,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 10,
+                          "start": "ref text 54",
+                          "end": "ref text 64"
+                        },
+                        {
+                          "day": 11,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 11,
+                          "start": "ref text 54",
+                          "end": "ref text 64"
+                        },
+                        {
+                          "day": 12,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 12,
+                          "start": "ref text 54",
+                          "end": "ref text 64"
+                        },
+                        {
+                          "day": 13,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        {
+                          "day": 13,
+                          "start": "ref text 54",
+                          "end": "ref text 64"
+                        }
+                      ],
+                      "is_open": false,
+                      "next_open_hour": {
+                        "day": 13,
+                        "start": "ref text 52",
+                        "end": "ref text 62"
+                      },
+                      "phone": "ref text 65",
+                      "is_closed_permanently": false,
+                      "is_closed_temporarily": false,
+                      "rank": null,
+                      "country_code": "ref text 16",
+                      "country_name": "ref text 17",
+                      "city": null,
+                      "state": null,
+                      "zipcode": null,
+                      "location": "ref text 18",
+                      "tags": null,
+                      "attributes": null,
+                      "is_claimed": null,
+                      "date_opened": null,
+                      "date_closed": null,
+                      "special_hours": null,
+                      "menu": null,
+                      "yelp_menu_url": null,
+                      "popularity_score": null,
+                      "reservation_providers": [],
+                      "service_providers": null,
+                      "enriched_description": null,
+                      "from_cache": false
+                    },
+                    "extra_params": {
+                      "entity_key": "ref text 61",
+                      "entity_lookup_id": "ref text 59",
+                      "location": "ref text 18",
+                      "address": "ref text 60"
+                    },
+                    "refs": [
+                      {
+                        "turn_index": 20,
+                        "ref_type": "ref text 45",
+                        "ref_index": 10
+                      }
+                    ]
+                  }
+                ],
+                "carousel": {
+                  "visibility": "ref text 66"
+                },
+                "display_mode": "ref text 67",
+                "widget_type": "map_widget_v2"
+              },
+              "matched_text": "genui{\"map_widget_v2\":{\"points\":[{\"ref\":\"turn470174business0\"},{\"ref\":\"turn518368business2\"},{\"ref\":\"turn518368business0\"}],\"carousel\":{\"visibility\":\"ref text 66\"}}}",
+              "safe_urls": [],
+              "refs": [
+                {
+                  "turn_index": 14,
+                  "ref_type": "ref text 45",
+                  "ref_index": 10
+                },
+                {
+                  "turn_index": 20,
+                  "ref_type": "ref text 45",
+                  "ref_index": 12
+                },
+                {
+                  "turn_index": 20,
+                  "ref_type": "ref text 45",
+                  "ref_index": 10
+                }
+              ],
+              "alt": null,
+              "prompt_text": null
+            },
+            {
+              "type": "hidden",
+              "matched_text": "",
+              "safe_urls": [
+                "https://example.com/url-14",
+                "https://example.com/url-15",
+                "https://example.com/url-16",
+                "https://example.com/url-17",
+                "https://example.com/url-18",
+                "https://example.com/url-19",
+                "https://example.com/url-20",
+                "https://example.com/url-21",
+                "https://example.com/url-22",
+                "https://example.com/url-23",
+                "https://example.com/url-24",
+                "https://example.com/url-25",
+                "https://example.com/url-26",
+                "https://example.com/url-27",
+                "https://example.com/url-28",
+                "https://example.com/url-2",
+                "https://example.com/url-29",
+                "https://example.com/url-30",
+                "https://example.com/url-31",
+                "https://example.com/url-7",
+                "https://example.com/url-32",
+                "https://example.com/url-9",
+                "https://example.com/url-33",
+                "https://example.com/url-11",
+                "https://example.com/url-34",
+                "https://example.com/url-13",
+                "https://example.com/url-35",
+                "https://example.com/url-36",
+                "https://example.com/url-37",
+                "https://example.com/url-38",
+                "https://example.com/url-39",
+                "https://example.com/url-40",
+                "https://example.com/url-41",
+                "https://example.com/url-42",
+                "https://example.com/url-43"
+              ]
+            }
+          ],
+          "model_dil_v2": {
+            "fallbackMarkdown": "answer 2 citeturn470174search2turn518368search4turn562119search7\n\nimage_group{\"query\":[\"query 1\"],\"aspect_ratio\":\"4:5\",\"layout\":\"carousel\",\"num_per_query\":8}\n\nanswer 3 entity[\"turn470174business0\",\"ref text 68\"]\n\nanswer 4 citeturn470174search2turn470174view0\n\nanswer 5 urlref text 69https://example.com/url-44\n\nanswer 6\n\nimage_group{\"query\":[\"query 2\"],\"aspect_ratio\":\"4:5\",\"layout\":\"carousel\",\"num_per_query\":8}\n\nanswer 7 entity[\"turn518368business2\",\"ref text 47\"]\n\nanswer 8 citeturn518368search4turn518368search13\n\nanswer 9 citeturn518368search1\n\nurlref text 70https://example.com/url-9\n\nanswer 6\n\nimage_group{\"query\":[\"query 3\"],\"aspect_ratio\":\"4:5\",\"layout\":\"carousel\",\"num_per_query\":8}\n\nanswer 10 entity[\"turn518368business0\",\"ref text 58\"]\n\nanswer 11 citeturn562119search14turn562119search12\n\nanswer 12 citeturn562119search7\n\nurlref text 71https://example.com/url-45\n\ngenui{\"map_widget_v2\":{\"points\":[{\"ref\":\"turn470174business0\"},{\"ref\":\"turn518368business2\"},{\"ref\":\"turn518368business0\"}],\"carousel\":{\"visibility\":\"ref text 66\"}}}\n\nanswer 13 citeturn255645view0turn562119search2\n\nanswer 14 citeturn518368search2\n\nanswer 15 citeturn470174view2\n\nurlref text 72https://example.com/url-46\n\nanswer 16 citeturn255645search2\n\nanswer 17 citeturn470174search5turn255645search2\n\nurlref text 73https://example.com/url-47\n\nanswer 18 citeturn518368search2turn255645search2",
+            "appData": {
+              "opGenui": {
+                "componentResults": {
+                  "component_0": {
+                    "status": "resolved",
+                    "state": {
+                      "frame_aspect_ratio": "ref text 74",
+                      "frame_width": "ref text 75",
+                      "frame_max_width": "ref text 76",
+                      "frame_height": "ref text 77",
+                      "max_height": null,
+                      "presentation": {
+                        "min_width": "ref text 78",
+                        "min_height": null,
+                        "radius": "ref text 79",
+                        "frame": true
+                      },
+                      "has_fallback": false,
+                      "image_fit": "cover",
+                      "is_loading": false,
+                      "images": [
+                        {
+                          "url": "https://example.com/url-14",
+                          "content_url": "https://example.com/url-15",
+                          "thumbnail_url": "https://example.com/url-16",
+                          "original_content_url": "https://example.com/url-48",
+                          "save_target": "ref text 80",
+                          "title": "title 1",
+                          "image_search_query": "query 1",
+                          "show_url": true,
+                          "content_size": {
+                            "width": 24,
+                            "height": 25
+                          },
+                          "thumbnail_size": {
+                            "width": 26,
+                            "height": 27
+                          },
+                          "thumbnail_crop_info": {
+                            "center_x_percent": 28,
+                            "center_y_percent": 29
+                          },
+                          "shop_eligible": false
+                        }
+                      ],
+                      "default_on_click_action": null
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-14",
+                      "https://example.com/url-15",
+                      "https://example.com/url-16"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "AsyncImage"
+                  },
+                  "component_1": {
+                    "status": "resolved",
+                    "state": {
+                      "url": "https://example.com/url-17",
+                      "title": "title 2",
+                      "source_label": "ref text 81",
+                      "domain": "ref text 81",
+                      "snippet": null,
+                      "metadata_label": null,
+                      "refid": null,
+                      "title_before_last_word": "ref text 82",
+                      "title_last_word": "ref text 83"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-17"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Link"
+                  },
+                  "component_2": {
+                    "status": "resolved",
+                    "state": {
+                      "frame_aspect_ratio": "ref text 74",
+                      "frame_width": "ref text 75",
+                      "frame_max_width": "ref text 76",
+                      "frame_height": "ref text 77",
+                      "max_height": null,
+                      "presentation": {
+                        "min_width": "ref text 78",
+                        "min_height": null,
+                        "radius": "ref text 79",
+                        "frame": true
+                      },
+                      "has_fallback": false,
+                      "image_fit": "cover",
+                      "is_loading": false,
+                      "images": [
+                        {
+                          "url": "https://example.com/url-18",
+                          "content_url": "https://example.com/url-19",
+                          "thumbnail_url": "https://example.com/url-20",
+                          "original_content_url": "https://example.com/url-49",
+                          "save_target": "ref text 80",
+                          "title": "title 3",
+                          "image_search_query": "query 2",
+                          "show_url": true,
+                          "content_size": {
+                            "width": 30,
+                            "height": 31
+                          },
+                          "thumbnail_size": {
+                            "width": 30,
+                            "height": 31
+                          },
+                          "thumbnail_crop_info": {
+                            "center_x_percent": 32,
+                            "center_y_percent": 33
+                          },
+                          "shop_eligible": false
+                        }
+                      ],
+                      "default_on_click_action": null
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-18",
+                      "https://example.com/url-19",
+                      "https://example.com/url-20"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "AsyncImage"
+                  },
+                  "component_3": {
+                    "status": "resolved",
+                    "state": {
+                      "url": "https://example.com/url-21",
+                      "title": "title 4",
+                      "source_label": "ref text 84",
+                      "domain": "ref text 84",
+                      "snippet": null,
+                      "metadata_label": null,
+                      "refid": null,
+                      "title_before_last_word": "ref text 85",
+                      "title_last_word": "ref text 86"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-21"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Link"
+                  },
+                  "component_4": {
+                    "status": "resolved",
+                    "state": {
+                      "frame_aspect_ratio": "ref text 74",
+                      "frame_width": "ref text 75",
+                      "frame_max_width": "ref text 76",
+                      "frame_height": "ref text 77",
+                      "max_height": null,
+                      "presentation": {
+                        "min_width": "ref text 78",
+                        "min_height": null,
+                        "radius": "ref text 79",
+                        "frame": true
+                      },
+                      "has_fallback": false,
+                      "image_fit": "cover",
+                      "is_loading": false,
+                      "images": [
+                        {
+                          "url": "https://example.com/url-22",
+                          "content_url": "https://example.com/url-23",
+                          "thumbnail_url": "https://example.com/url-24",
+                          "original_content_url": "https://example.com/url-50",
+                          "save_target": "ref text 80",
+                          "title": "title 5",
+                          "image_search_query": "query 3",
+                          "show_url": true,
+                          "content_size": {
+                            "width": 34,
+                            "height": 35
+                          },
+                          "thumbnail_size": {
+                            "width": 34,
+                            "height": 35
+                          },
+                          "thumbnail_crop_info": {
+                            "center_x_percent": 36,
+                            "center_y_percent": 37
+                          },
+                          "shop_eligible": false
+                        }
+                      ],
+                      "default_on_click_action": null
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-22",
+                      "https://example.com/url-23",
+                      "https://example.com/url-24"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "AsyncImage"
+                  },
+                  "component_5": {
+                    "status": "resolved",
+                    "state": {
+                      "url": "https://example.com/url-25",
+                      "title": "title 6",
+                      "source_label": "ref text 87",
+                      "domain": "ref text 87",
+                      "snippet": null,
+                      "metadata_label": null,
+                      "refid": null,
+                      "title_before_last_word": "ref text 88",
+                      "title_last_word": "ref text 89"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-25"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Link"
+                  },
+                  "component_6": {
+                    "status": "resolved",
+                    "state": {
+                      "url": "https://example.com/url-26",
+                      "title": "title 7",
+                      "source_label": "ref text 90",
+                      "domain": "ref text 90",
+                      "snippet": null,
+                      "metadata_label": null,
+                      "refid": null,
+                      "title_before_last_word": "ref text 91",
+                      "title_last_word": "ref text 92"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-26"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Link"
+                  },
+                  "component_7": {
+                    "status": "resolved",
+                    "state": {
+                      "url": "https://example.com/url-27",
+                      "title": "title 8",
+                      "source_label": "ref text 90",
+                      "domain": "ref text 90",
+                      "snippet": null,
+                      "metadata_label": null,
+                      "refid": null,
+                      "title_before_last_word": "ref text 93",
+                      "title_last_word": "ref text 92"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-27"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Link"
+                  },
+                  "component_8": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-17",
+                          "ref_id": "turn470174search2",
+                          "refs": [
+                            {
+                              "turn_index": 14,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 95",
+                          "title": "title 9",
+                          "snippet": null,
+                          "pub_timestamp": 38,
+                          "metadata_label": "ref text 96"
+                        },
+                        {
+                          "url": "https://example.com/url-28",
+                          "ref_id": "turn518368search4",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 11
+                            }
+                          ],
+                          "source_label": "ref text 97",
+                          "title": "title 10",
+                          "snippet": null,
+                          "pub_timestamp": 39,
+                          "metadata_label": "ref text 98"
+                        },
+                        {
+                          "url": "https://example.com/url-25",
+                          "ref_id": "turn562119search7",
+                          "refs": [
+                            {
+                              "turn_index": 40,
+                              "ref_type": "ref text 94",
+                              "ref_index": 41
+                            }
+                          ],
+                          "source_label": "ref text 99",
+                          "title": "title 11",
+                          "snippet": null,
+                          "pub_timestamp": 42,
+                          "metadata_label": "ref text 100"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 101"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-17",
+                      "https://example.com/url-28",
+                      "https://example.com/url-25"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_9": {
+                    "status": "resolved",
+                    "state": {
+                      "value": "ref text 68",
+                      "action_payload": {
+                        "query": "query 4",
+                        "category": "ref text 102",
+                        "extraParams": {
+                          "location": "ref text 18",
+                          "address": "ref text 6",
+                          "provider": "ref text 8",
+                          "business_id": "ref text 103",
+                          "entity_key": "ref text 7",
+                          "entity_lookup_id": "ref text 4"
+                        },
+                        "event_name": "ref text 104",
+                        "event_data": {
+                          "action_type": "ref text 105",
+                          "surface_location": "ref text 106",
+                          "entity_affordance": "ref text 107",
+                          "content_reference_type": "ref text 108",
+                          "entity_category": "ref text 102",
+                          "entity_id": "ref text 103"
+                        }
+                      },
+                      "click_action": {
+                        "handler": "ref text 109",
+                        "type": "open_entity_detail",
+                        "payload": {
+                          "query": "query 4",
+                          "category": "ref text 102",
+                          "extraParams": {
+                            "location": "ref text 18",
+                            "address": "ref text 6",
+                            "provider": "ref text 8",
+                            "business_id": "ref text 103",
+                            "entity_key": "ref text 7",
+                            "entity_lookup_id": "ref text 4"
+                          },
+                          "event_name": "ref text 104",
+                          "event_data": {
+                            "action_type": "ref text 105",
+                            "surface_location": "ref text 106",
+                            "entity_affordance": "ref text 107",
+                            "content_reference_type": "ref text 108",
+                            "entity_category": "ref text 102",
+                            "entity_id": "ref text 103"
+                          }
+                        }
+                      },
+                      "entity_data": {
+                        "id": "ref text 103",
+                        "entity_key": "ref text 7",
+                        "entity_lookup_id": "ref text 4",
+                        "provider": "ref text 8",
+                        "provider_url": "https://example.com/url-1",
+                        "provider_logo_url": null,
+                        "provider_logo_dark_url": null,
+                        "provider_logo_url_short": null,
+                        "provider_logo_dark_url_short": null,
+                        "name": "ref text 3",
+                        "latitude": 2,
+                        "longitude": 3,
+                        "distance_meters": null,
+                        "ranking_score": 4,
+                        "rating_scale": 5,
+                        "address": "ref text 6",
+                        "description": null,
+                        "description_cite": null,
+                        "image_url": "https://example.com/url-2",
+                        "image_urls": [
+                          "https://example.com/url-3"
+                        ],
+                        "provider_images": null,
+                        "reconciled_thumbnails": [
+                          {
+                            "image_url": "https://example.com/url-2",
+                            "obfuscated_provider": "ref text 9"
+                          },
+                          {
+                            "image_url": "https://example.com/url-3",
+                            "obfuscated_provider": "ref text 10"
+                          },
+                          {
+                            "image_url": "https://example.com/url-4",
+                            "obfuscated_provider": "ref text 10"
+                          },
+                          {
+                            "image_url": "https://example.com/url-5",
+                            "obfuscated_provider": "ref text 10"
+                          }
+                        ],
+                        "selected_images": null,
+                        "rating": 6,
+                        "review_count": 7,
+                        "reviews": null,
+                        "review_highlights": null,
+                        "price": null,
+                        "price_str": "ref text 11",
+                        "categories": [
+                          "ref text 5"
+                        ],
+                        "website_url": null,
+                        "hours": [
+                          {
+                            "day": 5,
+                            "start": "ref text 12",
+                            "end": "ref text 13"
+                          },
+                          {
+                            "day": 8,
+                            "start": "ref text 12",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 9,
+                            "start": "ref text 12",
+                            "end": "ref text 13"
+                          },
+                          {
+                            "day": 10,
+                            "start": "ref text 12",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 11,
+                            "start": "ref text 12",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 12,
+                            "start": "ref text 12",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 13,
+                            "start": "ref text 12",
+                            "end": "ref text 14"
+                          }
+                        ],
+                        "is_open": false,
+                        "next_open_hour": {
+                          "day": 13,
+                          "start": "ref text 12",
+                          "end": "ref text 14"
+                        },
+                        "phone": "ref text 15",
+                        "is_closed_permanently": false,
+                        "is_closed_temporarily": false,
+                        "rank": null,
+                        "country_code": "ref text 16",
+                        "country_name": "ref text 17",
+                        "city": null,
+                        "state": null,
+                        "zipcode": null,
+                        "location": "ref text 18",
+                        "tags": [
+                          "ref text 19",
+                          "ref text 20",
+                          "ref text 21",
+                          "ref text 22",
+                          "ref text 23",
+                          "ref text 24",
+                          "ref text 25",
+                          "ref text 26",
+                          "ref text 27",
+                          "ref text 28",
+                          "ref text 22",
+                          "ref text 23",
+                          "ref text 29",
+                          "ref text 30",
+                          "ref text 31",
+                          "ref text 32",
+                          "ref text 33",
+                          "ref text 34",
+                          "ref text 35",
+                          "ref text 36",
+                          "ref text 37",
+                          "ref text 38",
+                          "ref text 39",
+                          "ref text 40",
+                          "ref text 41",
+                          "ref text 42",
+                          "ref text 43",
+                          "ref text 44"
+                        ],
+                        "attributes": null,
+                        "is_claimed": null,
+                        "date_opened": null,
+                        "date_closed": null,
+                        "special_hours": null,
+                        "menu": null,
+                        "yelp_menu_url": null,
+                        "popularity_score": null,
+                        "reservation_providers": [],
+                        "service_providers": null,
+                        "enriched_description": null,
+                        "from_cache": false
+                      },
+                      "image_url": "https://example.com/url-2",
+                      "directions_url": "https://example.com/url-29",
+                      "directions_label": "ref text 110",
+                      "website_label": "ref text 111",
+                      "open_status": "ref text 112",
+                      "view_details_label": "ref text 113"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-2",
+                      "https://example.com/url-29"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Entity"
+                  },
+                  "component_10": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-17",
+                          "ref_id": "turn470174search2",
+                          "refs": [
+                            {
+                              "turn_index": 14,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 95",
+                          "title": "title 9",
+                          "snippet": null,
+                          "pub_timestamp": 38,
+                          "metadata_label": "ref text 96"
+                        },
+                        {
+                          "url": "https://example.com/url-30",
+                          "thumbnail_url": "https://example.com/url-31",
+                          "ref_id": "turn470174view0",
+                          "refs": [
+                            {
+                              "turn_index": 14,
+                              "ref_type": "ref text 114",
+                              "ref_index": 10
+                            }
+                          ],
+                          "source_label": "ref text 115",
+                          "title": "title 12",
+                          "snippet": "ref text 116",
+                          "pub_timestamp": null,
+                          "metadata_label": null
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-17",
+                      "https://example.com/url-30",
+                      "https://example.com/url-31"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_11": {
+                    "status": "resolved",
+                    "state": {
+                      "value": "ref text 47",
+                      "action_payload": {
+                        "query": "query 5",
+                        "category": "ref text 102",
+                        "extraParams": {
+                          "location": "ref text 18",
+                          "address": "ref text 50",
+                          "provider": "ref text 8",
+                          "business_id": "ref text 118",
+                          "entity_key": "ref text 51",
+                          "entity_lookup_id": "ref text 48"
+                        },
+                        "event_name": "ref text 104",
+                        "event_data": {
+                          "action_type": "ref text 105",
+                          "surface_location": "ref text 106",
+                          "entity_affordance": "ref text 107",
+                          "content_reference_type": "ref text 108",
+                          "entity_category": "ref text 102",
+                          "entity_id": "ref text 118"
+                        }
+                      },
+                      "click_action": {
+                        "handler": "ref text 109",
+                        "type": "open_entity_detail",
+                        "payload": {
+                          "query": "query 5",
+                          "category": "ref text 102",
+                          "extraParams": {
+                            "location": "ref text 18",
+                            "address": "ref text 50",
+                            "provider": "ref text 8",
+                            "business_id": "ref text 118",
+                            "entity_key": "ref text 51",
+                            "entity_lookup_id": "ref text 48"
+                          },
+                          "event_name": "ref text 104",
+                          "event_data": {
+                            "action_type": "ref text 105",
+                            "surface_location": "ref text 106",
+                            "entity_affordance": "ref text 107",
+                            "content_reference_type": "ref text 108",
+                            "entity_category": "ref text 102",
+                            "entity_id": "ref text 118"
+                          }
+                        }
+                      },
+                      "entity_data": {
+                        "id": "ref text 118",
+                        "entity_key": "ref text 51",
+                        "entity_lookup_id": "ref text 48",
+                        "provider": "ref text 8",
+                        "provider_url": "https://example.com/url-6",
+                        "provider_logo_url": null,
+                        "provider_logo_dark_url": null,
+                        "provider_logo_url_short": null,
+                        "provider_logo_dark_url_short": null,
+                        "name": "ref text 47",
+                        "latitude": 15,
+                        "longitude": 16,
+                        "distance_meters": null,
+                        "ranking_score": 17,
+                        "rating_scale": 5,
+                        "address": "ref text 50",
+                        "description": null,
+                        "description_cite": null,
+                        "image_url": "https://example.com/url-7",
+                        "image_urls": [
+                          "https://example.com/url-8"
+                        ],
+                        "provider_images": null,
+                        "reconciled_thumbnails": [
+                          {
+                            "image_url": "https://example.com/url-7",
+                            "obfuscated_provider": "ref text 9"
+                          },
+                          {
+                            "image_url": "https://example.com/url-8",
+                            "obfuscated_provider": "ref text 10"
+                          }
+                        ],
+                        "selected_images": null,
+                        "rating": 18,
+                        "review_count": 19,
+                        "reviews": null,
+                        "review_highlights": null,
+                        "price": null,
+                        "price_str": null,
+                        "categories": [
+                          "ref text 49"
+                        ],
+                        "website_url": "https://example.com/url-9",
+                        "hours": [
+                          {
+                            "day": 5,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 5,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 8,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 8,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 9,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 9,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 10,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 10,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 11,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 11,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 12,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 12,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          },
+                          {
+                            "day": 13,
+                            "start": "ref text 52",
+                            "end": "ref text 53"
+                          },
+                          {
+                            "day": 13,
+                            "start": "ref text 54",
+                            "end": "ref text 55"
+                          }
+                        ],
+                        "is_open": false,
+                        "next_open_hour": {
+                          "day": 13,
+                          "start": "ref text 52",
+                          "end": "ref text 53"
+                        },
+                        "phone": "ref text 56",
+                        "is_closed_permanently": false,
+                        "is_closed_temporarily": false,
+                        "rank": null,
+                        "country_code": "ref text 16",
+                        "country_name": "ref text 17",
+                        "city": null,
+                        "state": null,
+                        "zipcode": null,
+                        "location": "ref text 18",
+                        "tags": null,
+                        "attributes": null,
+                        "is_claimed": null,
+                        "date_opened": null,
+                        "date_closed": null,
+                        "special_hours": null,
+                        "menu": null,
+                        "yelp_menu_url": null,
+                        "popularity_score": null,
+                        "reservation_providers": [],
+                        "service_providers": null,
+                        "enriched_description": null,
+                        "from_cache": false
+                      },
+                      "image_url": "https://example.com/url-7",
+                      "directions_url": "https://example.com/url-32",
+                      "website_url": "https://example.com/url-9",
+                      "directions_label": "ref text 110",
+                      "website_label": "ref text 111",
+                      "open_status": "ref text 112",
+                      "view_details_label": "ref text 119"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-7",
+                      "https://example.com/url-32",
+                      "https://example.com/url-9"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Entity"
+                  },
+                  "component_12": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-28",
+                          "ref_id": "turn518368search4",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 11
+                            }
+                          ],
+                          "source_label": "ref text 97",
+                          "title": "title 10",
+                          "snippet": null,
+                          "pub_timestamp": 39,
+                          "metadata_label": "ref text 98"
+                        },
+                        {
+                          "url": "https://example.com/url-33",
+                          "ref_id": "turn518368search13",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 43
+                            }
+                          ],
+                          "source_label": "ref text 120",
+                          "title": "title 13",
+                          "snippet": null,
+                          "pub_timestamp": 44,
+                          "metadata_label": "ref text 121"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-28",
+                      "https://example.com/url-33"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_13": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-21",
+                          "ref_id": "turn518368search1",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 8
+                            }
+                          ],
+                          "source_label": "ref text 122",
+                          "title": "title 14",
+                          "snippet": null,
+                          "pub_timestamp": null,
+                          "metadata_label": null
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 123"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-21"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_14": {
+                    "status": "resolved",
+                    "state": {
+                      "value": "ref text 58",
+                      "action_payload": {
+                        "query": "query 6",
+                        "category": "ref text 102",
+                        "extraParams": {
+                          "location": "ref text 18",
+                          "address": "ref text 60",
+                          "provider": "ref text 8",
+                          "business_id": "ref text 124",
+                          "entity_key": "ref text 61",
+                          "entity_lookup_id": "ref text 59"
+                        },
+                        "event_name": "ref text 104",
+                        "event_data": {
+                          "action_type": "ref text 105",
+                          "surface_location": "ref text 106",
+                          "entity_affordance": "ref text 107",
+                          "content_reference_type": "ref text 108",
+                          "entity_category": "ref text 102",
+                          "entity_id": "ref text 124"
+                        }
+                      },
+                      "click_action": {
+                        "handler": "ref text 109",
+                        "type": "open_entity_detail",
+                        "payload": {
+                          "query": "query 6",
+                          "category": "ref text 102",
+                          "extraParams": {
+                            "location": "ref text 18",
+                            "address": "ref text 60",
+                            "provider": "ref text 8",
+                            "business_id": "ref text 124",
+                            "entity_key": "ref text 61",
+                            "entity_lookup_id": "ref text 59"
+                          },
+                          "event_name": "ref text 104",
+                          "event_data": {
+                            "action_type": "ref text 105",
+                            "surface_location": "ref text 106",
+                            "entity_affordance": "ref text 107",
+                            "content_reference_type": "ref text 108",
+                            "entity_category": "ref text 102",
+                            "entity_id": "ref text 124"
+                          }
+                        }
+                      },
+                      "entity_data": {
+                        "id": "ref text 124",
+                        "entity_key": "ref text 61",
+                        "entity_lookup_id": "ref text 59",
+                        "provider": "ref text 8",
+                        "provider_url": "https://example.com/url-10",
+                        "provider_logo_url": null,
+                        "provider_logo_dark_url": null,
+                        "provider_logo_url_short": null,
+                        "provider_logo_dark_url_short": null,
+                        "name": "ref text 58",
+                        "latitude": 21,
+                        "longitude": 22,
+                        "distance_meters": null,
+                        "ranking_score": 23,
+                        "rating_scale": 5,
+                        "address": "ref text 60",
+                        "description": null,
+                        "description_cite": null,
+                        "image_url": "https://example.com/url-11",
+                        "image_urls": [
+                          "https://example.com/url-12"
+                        ],
+                        "provider_images": null,
+                        "reconciled_thumbnails": [
+                          {
+                            "image_url": "https://example.com/url-11",
+                            "obfuscated_provider": "ref text 10"
+                          },
+                          {
+                            "image_url": "https://example.com/url-12",
+                            "obfuscated_provider": "ref text 10"
+                          }
+                        ],
+                        "selected_images": null,
+                        "rating": 5,
+                        "review_count": 11,
+                        "reviews": null,
+                        "review_highlights": null,
+                        "price": null,
+                        "price_str": null,
+                        "categories": [
+                          "ref text 5"
+                        ],
+                        "website_url": "https://example.com/url-13",
+                        "hours": [
+                          {
+                            "day": 5,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 5,
+                            "start": "ref text 63",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 8,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 8,
+                            "start": "ref text 54",
+                            "end": "ref text 64"
+                          },
+                          {
+                            "day": 9,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 9,
+                            "start": "ref text 63",
+                            "end": "ref text 14"
+                          },
+                          {
+                            "day": 10,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 10,
+                            "start": "ref text 54",
+                            "end": "ref text 64"
+                          },
+                          {
+                            "day": 11,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 11,
+                            "start": "ref text 54",
+                            "end": "ref text 64"
+                          },
+                          {
+                            "day": 12,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 12,
+                            "start": "ref text 54",
+                            "end": "ref text 64"
+                          },
+                          {
+                            "day": 13,
+                            "start": "ref text 52",
+                            "end": "ref text 62"
+                          },
+                          {
+                            "day": 13,
+                            "start": "ref text 54",
+                            "end": "ref text 64"
+                          }
+                        ],
+                        "is_open": false,
+                        "next_open_hour": {
+                          "day": 13,
+                          "start": "ref text 52",
+                          "end": "ref text 62"
+                        },
+                        "phone": "ref text 65",
+                        "is_closed_permanently": false,
+                        "is_closed_temporarily": false,
+                        "rank": null,
+                        "country_code": "ref text 16",
+                        "country_name": "ref text 17",
+                        "city": null,
+                        "state": null,
+                        "zipcode": null,
+                        "location": "ref text 18",
+                        "tags": null,
+                        "attributes": null,
+                        "is_claimed": null,
+                        "date_opened": null,
+                        "date_closed": null,
+                        "special_hours": null,
+                        "menu": null,
+                        "yelp_menu_url": null,
+                        "popularity_score": null,
+                        "reservation_providers": [],
+                        "service_providers": null,
+                        "enriched_description": null,
+                        "from_cache": false
+                      },
+                      "image_url": "https://example.com/url-11",
+                      "directions_url": "https://example.com/url-34",
+                      "website_url": "https://example.com/url-13",
+                      "directions_label": "ref text 110",
+                      "website_label": "ref text 111",
+                      "open_status": "ref text 112",
+                      "view_details_label": "ref text 125"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-11",
+                      "https://example.com/url-34",
+                      "https://example.com/url-13"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Entity"
+                  },
+                  "component_15": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-35",
+                          "ref_id": "turn562119search14",
+                          "refs": [
+                            {
+                              "turn_index": 40,
+                              "ref_type": "ref text 94",
+                              "ref_index": 45
+                            }
+                          ],
+                          "source_label": "ref text 126",
+                          "title": "title 15",
+                          "snippet": null,
+                          "pub_timestamp": 46,
+                          "metadata_label": "ref text 127"
+                        },
+                        {
+                          "url": "https://example.com/url-36",
+                          "ref_id": "turn562119search12",
+                          "refs": [
+                            {
+                              "turn_index": 40,
+                              "ref_type": "ref text 94",
+                              "ref_index": 47
+                            }
+                          ],
+                          "source_label": "ref text 128",
+                          "title": "title 16",
+                          "snippet": null,
+                          "pub_timestamp": 48,
+                          "metadata_label": "ref text 129"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-35",
+                      "https://example.com/url-36"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_16": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-25",
+                          "ref_id": "turn562119search7",
+                          "refs": [
+                            {
+                              "turn_index": 40,
+                              "ref_type": "ref text 94",
+                              "ref_index": 41
+                            }
+                          ],
+                          "source_label": "ref text 99",
+                          "title": "title 11",
+                          "snippet": null,
+                          "pub_timestamp": 42,
+                          "metadata_label": "ref text 100"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 123"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-25"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_17": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-37",
+                          "thumbnail_url": "https://example.com/url-38",
+                          "ref_id": "turn255645view0",
+                          "refs": [
+                            {
+                              "turn_index": 49,
+                              "ref_type": "ref text 114",
+                              "ref_index": 10
+                            }
+                          ],
+                          "source_label": "ref text 130",
+                          "title": "title 17",
+                          "snippet": "ref text 131",
+                          "pub_timestamp": null,
+                          "metadata_label": null
+                        },
+                        {
+                          "url": "https://example.com/url-39",
+                          "ref_id": "turn562119search2",
+                          "refs": [
+                            {
+                              "turn_index": 40,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 132",
+                          "title": "title 18",
+                          "snippet": null,
+                          "pub_timestamp": null,
+                          "metadata_label": null
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-37",
+                      "https://example.com/url-38",
+                      "https://example.com/url-39"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_18": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-40",
+                          "ref_id": "turn518368search2",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 133",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 50,
+                          "metadata_label": "ref text 134"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 123"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-40"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_19": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-40",
+                          "thumbnail_url": "https://example.com/url-41",
+                          "ref_id": "turn470174view2",
+                          "refs": [
+                            {
+                              "turn_index": 14,
+                              "ref_type": "ref text 114",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 133",
+                          "title": "title 17",
+                          "snippet": "ref text 135",
+                          "pub_timestamp": null,
+                          "metadata_label": null
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 123"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-40",
+                      "https://example.com/url-41"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_20": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-42",
+                          "ref_id": "turn255645search2",
+                          "refs": [
+                            {
+                              "turn_index": 49,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 136",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 51,
+                          "metadata_label": "ref text 137"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 123"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-42"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_21": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-43",
+                          "ref_id": "turn470174search5",
+                          "refs": [
+                            {
+                              "turn_index": 14,
+                              "ref_type": "ref text 94",
+                              "ref_index": 5
+                            }
+                          ],
+                          "source_label": "ref text 138",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 52,
+                          "metadata_label": "ref text 139"
+                        },
+                        {
+                          "url": "https://example.com/url-42",
+                          "ref_id": "turn255645search2",
+                          "refs": [
+                            {
+                              "turn_index": 49,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 136",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 51,
+                          "metadata_label": "ref text 137"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-43",
+                      "https://example.com/url-42"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  },
+                  "component_22": {
+                    "status": "resolved",
+                    "state": {
+                      "items": [
+                        {
+                          "url": "https://example.com/url-40",
+                          "ref_id": "turn518368search2",
+                          "refs": [
+                            {
+                              "turn_index": 20,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 133",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 50,
+                          "metadata_label": "ref text 134"
+                        },
+                        {
+                          "url": "https://example.com/url-42",
+                          "ref_id": "turn255645search2",
+                          "refs": [
+                            {
+                              "turn_index": 49,
+                              "ref_type": "ref text 94",
+                              "ref_index": 12
+                            }
+                          ],
+                          "source_label": "ref text 136",
+                          "title": "title 17",
+                          "snippet": null,
+                          "pub_timestamp": 51,
+                          "metadata_label": "ref text 137"
+                        }
+                      ],
+                      "active_index": 10,
+                      "sources_title": "ref text 117"
+                    },
+                    "safe_urls": [
+                      "https://example.com/url-40",
+                      "https://example.com/url-42"
+                    ],
+                    "hide_widget_feedback": true,
+                    "componentName": "Cite"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "n14": {
+      "id": "n14",
+      "children": [],
+      "parent": "n13",
+      "message": {
+        "id": "m-n14",
+        "author": {
+          "role": "assistant"
+        },
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "answer 19"
+          ]
+        },
+        "recipient": "all",
+        "channel": "final",
+        "metadata": {
+          "model_slug": "gpt-6-thinking",
+          "is_visually_hidden_from_conversation": true,
+          "content_references": [
+            {
+              "matched_text": " ",
+              "prefix": null,
+              "safe_urls": [],
+              "refs": [],
+              "alt": "",
+              "prompt_text": null,
+              "type": "sources_footnote",
+              "sources": [],
+              "has_images": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -248,8 +248,53 @@ describe('entity and image group markers without references', () => {
         expect(transformContentReferences(`Visit ${entity}.`, undefined, { output: 'text' })).toBe('Visit Cafe [One].')
     })
 
-    it('drops image groups', () => {
+    it('drops image groups with no images', () => {
         expect(transformContentReferences(`Intro\n\n${imageGroup}\n\nNext`, undefined)).toBe('Intro\n\n\n\nNext')
+    })
+})
+
+describe('image groups in interactive replies', () => {
+    const marker = (query: string[]) => `\uE200image_group\uE202${JSON.stringify({ query, aspect_ratio: '4:5', layout: 'carousel', num_per_query: 1 })}\uE201`
+    const image = (query: string, n: number) => ({
+        image_search_query: query,
+        title: `Photo ${n}`,
+        url: `https://example.com/page-${n}`,
+        content_url: `https://images.example.com/${n}.jpg`,
+        thumbnail_url: `https://images.example.com/${n}-small.jpg`,
+    })
+    // Widget ids are not in the Markdown, and their order need not follow it
+    const metadata = {
+        content_references: [],
+        model_dil_v2: {
+            appData: {
+                opGenui: {
+                    componentResults: {
+                        'id-b': { componentName: 'AsyncImage', state: { images: [image('second place', 2)] } },
+                        'id-link': { componentName: 'Link', state: {} },
+                        'id-a': { componentName: 'AsyncImage', state: { images: [image('first place', 1)] } },
+                    },
+                },
+            },
+        },
+    } as unknown as ConversationNodeMessage['metadata']
+
+    it('shows the images the widget found for the query', () => {
+        expect(transformContentReferences(`A\n\n${marker(['first place'])}\n\nB\n\n${marker(['second place'])}`, metadata)).toBe([
+            'A',
+            '[![Photo 1](<https://images.example.com/1.jpg>)](<https://example.com/page-1>)',
+            'B',
+            '[![Photo 2](<https://images.example.com/2.jpg>)](<https://example.com/page-2>)',
+        ].join('\n\n'))
+    })
+
+    it('drops a group whose query no widget answered', () => {
+        expect(transformContentReferences(`A ${marker(['somewhere else'])}`, metadata)).toBe('A ')
+    })
+
+    it('leaves images out of text and alt output', () => {
+        const input = `A ${marker(['first place'])}`
+        expect(transformContentReferences(input, metadata, { output: 'text' })).toBe('A ')
+        expect(transformContentReferences(input, metadata, { inlineReferenceMode: 'alt' })).toBe('A ')
     })
 })
 

@@ -1,4 +1,4 @@
-import type { ContentReference, ContentReferenceSource, ConversationNodeMessage } from '../api'
+import type { ContentReference, ContentReferenceSource, ConversationNodeMessage, ImageSearchResult } from '../api'
 
 type CitationOutput = 'markdown' | 'text'
 
@@ -21,8 +21,12 @@ const UrlMarkerRegex = /\uE200url\uE202([^\uE200\uE201\uE202]*)\uE202([^\uE200\u
  * content reference too.
  */
 const EntityMarkerRegex = /\uE200entity\uE202([^\uE200\uE201]*)\uE201/gu
-/** An image carousel. Without a content reference there are no images to show. */
-const ImageGroupMarkerRegex = /\uE200image_group\uE202[^\uE200\uE201]*\uE201/gu
+/**
+ * An image carousel, `image_group{"query":["..."],...}`, left without a
+ * content reference. Interactive replies keep its images in their widget
+ * results. Otherwise ChatGPT hides it as well, with a `hidden` reference.
+ */
+const ImageGroupMarkerRegex = /\uE200image_group\uE202([^\uE200\uE201]*)\uE201/gu
 /**
  * A draft such as an email, `:::writing{variant="email" subject="..."}` up to
  * a closing `:::`. Official exports keep it in the text with no content
@@ -88,7 +92,10 @@ export function transformContentReferences(
         if (name === null) return marker
         return linkOutput === 'markdown' ? escapeMarkdownText(name) : name
     })
-    output = output.replace(ImageGroupMarkerRegex, '')
+    output = output.replaceAll(ImageGroupMarkerRegex, (_, data: string) => {
+        if (outputType !== 'markdown' || inlineReferenceMode !== 'expanded') return ''
+        return formatImageResults({ images: getInteractiveImages(data, metadata) })
+    })
 
     output = output.replace(CitationMarkerRegex, '')
 
@@ -100,6 +107,27 @@ export function transformContentReferences(
     }
 
     return output.replace(/[\uE200-\uE20F]/g, '')
+}
+
+/**
+ * The images an interactive reply's `AsyncImage` widgets found for the
+ * queries of an image group marker. The widget ids do not appear in the
+ * Markdown, so match by query.
+ */
+function getInteractiveImages(data: string, metadata: ConversationNodeMessage['metadata']): ImageSearchResult[] {
+    let queries: unknown
+    try {
+        queries = (JSON.parse(data) as { query?: unknown } | null)?.query
+    }
+    catch {
+        return []
+    }
+    if (!Array.isArray(queries)) return []
+
+    const components = Object.values(metadata?.model_dil_v2?.appData?.opGenui?.componentResults ?? {})
+    return components
+        .flatMap(component => component?.state?.images ?? [])
+        .filter(image => queries.includes(image.image_search_query))
 }
 
 function parseEntityName(data: string): string | null {
@@ -154,7 +182,7 @@ function formatInlineReference(ref: ContentReference, output: CitationOutput, mo
  * Image search results, shown by ChatGPT as a carousel. Link each image to
  * the page it comes from, with the page title as alt text.
  */
-function formatImageResults(ref: ContentReference): string {
+function formatImageResults(ref: Pick<ContentReference, 'images'>): string {
     return (ref.images ?? [])
         .map((entry) => {
             const image = entry.image_result ?? entry
