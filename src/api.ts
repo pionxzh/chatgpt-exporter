@@ -180,7 +180,8 @@ export type AuthorRole = 'system' | 'assistant' | 'user' | 'tool'
 
 interface MultiModalInputImage {
     /**
-     * hack: this come from the api in the form of `sediment://file-base64`, but we replace it
+     * hack: this come from the api in the form of `sediment://file_xxx`, or
+     * `file-service://file-xxx` in older conversations, but we replace it
      * automatically in the api wrapper with a data uri
      */
     asset_pointer: string
@@ -510,11 +511,19 @@ export async function getCurrentChatId(): Promise<string> {
     throw new Error('No chat id found.')
 }
 
+/**
+ * Image asset pointers. Conversations from before ChatGPT moved to sediment
+ * (early 2026) still carry `file-service://`.
+ */
+const ImagePointerRegex = /^(?:sediment|file-service):\/\/(.+)$/
+
 async function fetchImageFromPointer(uri: string) {
+    const pointer = ImagePointerRegex.exec(uri)?.[1]
+    if (!pointer) return null
+
     const cached = await getCachedImage(uri)
     if (cached) return cached
 
-    const pointer = uri.replace('sediment://', '')
     const imageDetails = await fetchApi<ApiFileDownload>(fileDownloadApi(pointer))
     if (imageDetails.status === 'error') {
         console.error('Failed to fetch image asset', imageDetails.error_code, imageDetails.error_message)
@@ -522,15 +531,39 @@ async function fetchImageFromPointer(uri: string) {
     }
 
     const image = await fetch(imageDetails.download_url)
+    if (!image.ok) {
+        console.error('Failed to download image asset', image.status)
+        return null
+    }
     const blob = await image.blob()
+    const mimeType = await sniffImageType(blob) ?? image.headers.get('content-type') ?? 'application/octet-stream'
     const base64 = await blobToDataURL(blob)
-    const dataUrl = base64.replace(/^data:.*?;/, `data:${image.headers.get('content-type')};`)
+    const dataUrl = base64.replace(/^data:.*?;/, `data:${mimeType};`)
     await setCachedImage(uri, dataUrl)
     return dataUrl
 }
 
+const ImageSignatures: Array<[mimeType: string, signature: Array<number | null>]> = [
+    ['image/png', [0x89, 0x50, 0x4E, 0x47]],
+    ['image/jpeg', [0xFF, 0xD8, 0xFF]],
+    ['image/gif', [0x47, 0x49, 0x46, 0x38]],
+    // RIFF....WEBP
+    ['image/webp', [0x52, 0x49, 0x46, 0x46, null, null, null, null, 0x57, 0x45, 0x42, 0x50]],
+]
+
 /**
- * Returns a copy of the conversation with `sediment://` image pointers
+ * Some downloads, older uploads in particular, come back as
+ * `application/octet-stream`. Read the type from the file itself so the
+ * data uri, and the file name in a zip, say what the image is.
+ */
+async function sniffImageType(blob: Blob): Promise<string | null> {
+    const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer())
+    const match = ImageSignatures.find(([, signature]) => signature.every((byte, i) => byte === null || bytes[i] === byte))
+    return match?.[0] ?? null
+}
+
+/**
+ * Returns a copy of the conversation with image asset pointers
  * replaced by data uris. The input is left untouched so a raw conversation
  * can be cached and reused for exports that want the original pointers.
  */
@@ -624,10 +657,7 @@ export async function replaceImageSources(
 
 /** avoid errors in parsing multimodal parts we don't understand */
 function replaceImageAssets(conversation: ApiConversation): Promise<void> {
-    return replaceImageSources(conversation, async (src) => {
-        if (!src.startsWith('sediment://')) return null
-        return fetchImageFromPointer(src)
-    })
+    return replaceImageSources(conversation, fetchImageFromPointer)
 }
 
 export async function fetchConversation(chatId: string): Promise<ApiConversationWithId> {
