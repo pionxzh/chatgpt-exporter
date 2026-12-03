@@ -11,8 +11,15 @@
  * metadata the exporter reads. Every text is replaced by a placeholder
  * numbered in order of appearance, and identical originals share one, so
  * dedup behavior is preserved. Node and message ids are renumbered, image
- * pointers become `sediment://file_N`, and tool names that are not well
- * known become `internal_tool`. Content references are dropped.
+ * pointers become `sediment://file_N` (or `file-service://file_N`), and tool
+ * names that are not well known become `internal_tool`.
+ *
+ * Markers such as `\uE200cite\uE202turn0search1\uE201` stay in the text, with the text
+ * around them replaced. Content references, legacy citations and the
+ * Markdown and component results of interactive replies keep their shape:
+ * strings become placeholders, URLs become `https://example.com/url-N`, and
+ * a marker and the reference that matches it stay equal. Numbers stay, so
+ * look over chart data before committing.
  *
  * Only the fixture may be committed. The input is someone's private chat.
  */
@@ -20,7 +27,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 
 const KNOWN_TOOLS = ['web.run', 'web', 'python', 'api_tool', 'api_tool.call_tool', 'container.exec', 'container.download', 'canmore']
-const KEEP_META = ['model_slug', 'is_thinking_preamble_message', 'is_visually_hidden_from_conversation', 'finished_duration_sec', 'reasoning_title']
+const KEEP_META = ['model_slug', 'is_thinking_preamble_message', 'is_visually_hidden_from_conversation', 'finished_duration_sec', 'reasoning_title', 'is_canvas_block']
 
 const [input, output, index = '0'] = process.argv.slice(2)
 if (!input || !output) {
@@ -57,8 +64,135 @@ function placeholder(kind, text) {
 
 const isKnownTool = name => KNOWN_TOOLS.some(tool => name === tool || name.startsWith(`${tool}.`))
 
+/** U+E200, a name, fields each after U+E202, then U+E201 */
+const MarkerRegex = /\uE200([^\uE200\uE201\uE202]*)((?:\uE202[^\uE200\uE201]*)*)\uE201/gu
+/** Ids that tie markers to references and sources, such as `turn0search1` */
+const RefIdRegex = /^turn\d+[a-z_]*\d*$/
+const UrlRegex = /^(?:https?:)?\/\//
+/** String values that name a kind of thing rather than hold content */
+const ENUM_KEYS = new Set(['type', 'widget_type', 'hidden_reason', 'componentName', 'content_type', 'aspect_ratio', 'layout', 'status', 'presentation', 'image_fit', 'citation_format_type', 'textdoc_type', 'mime_type', 'message_type'])
+const CHART_KEYS = new Set(['xKey', 'dataKey'])
+/** Placeholder kind for a string under this key */
+const KEY_KINDS = { title: 'title', image_search_query: 'query', query: 'query', code: 'code' }
+
+/**
+ * Replace the text in a string and keep its markers. Whitespace around each
+ * run stays, since merging and code fences depend on it.
+ */
+function cleanText(kind, text) {
+    if (typeof text !== 'string') return text
+    let result = ''
+    let last = 0
+    for (const match of text.matchAll(MarkerRegex)) {
+        result += cleanRun(kind, text.slice(last, match.index))
+        result += cleanMarker(match[1], match[2])
+        last = match.index + match[0].length
+    }
+    return result + cleanRun(kind, text.slice(last))
+}
+
+/** Placeholder of every text run, so a reference matching a run gets the same one */
+const runs = new Map()
+
+/** With no kind, reuse the placeholder of an identical run in the text */
+function cleanRun(kind, run) {
+    const body = run.trim()
+    if (!body) return run
+    const start = run.indexOf(body)
+    const clean = kind ? placeholder(kind, body) : runs.get(body) ?? placeholder('ref text', body)
+    if (kind && !runs.has(body)) runs.set(body, clean)
+    return run.slice(0, start) + clean + run.slice(start + body.length)
+}
+
+function cleanMarker(name, fields) {
+    const cleanName = /^[a-z_\d]+$/.test(name) ? name : placeholder('ref text', name)
+    const cleanFields = fields.split('\uE202').slice(1).map((field) => {
+        if (RefIdRegex.test(field)) return field
+        try {
+            return JSON.stringify(cleanJson(JSON.parse(field)))
+        }
+        catch {
+            return cleanString('', field)
+        }
+    })
+    return `\uE200${[cleanName, ...cleanFields].join('\uE202')}\uE201`
+}
+
+/** A Markdown link, as in the `alt` of a reference: `([Title](url))` */
+const MarkdownLinkRegex = /\[([^\]]*)\]\(([^)\s]*)\)/g
+/** Text between links that holds no content, such as `(`, `)` or `, ` */
+const LinkPunctuationRegex = /^[\s(),.;:]*$/
+
+const hasLinks = text => new RegExp(MarkdownLinkRegex.source).test(text)
+const cleanUrl = url => `https://example.com/${placeholder('url', url).replace(' ', '-')}`
+
+/** Keep the links, so the exporter still draws them */
+function cleanLinks(text) {
+    const cleanPart = part => LinkPunctuationRegex.test(part) ? part : placeholder('ref text', part.trim())
+    let result = ''
+    let last = 0
+    for (const match of text.matchAll(MarkdownLinkRegex)) {
+        result += cleanPart(text.slice(last, match.index))
+        result += `[${placeholder('title', match[1])}](${UrlRegex.test(match[2]) ? cleanUrl(match[2]) : placeholder('ref text', match[2])})`
+        last = match.index + match[0].length
+    }
+    return result + cleanPart(text.slice(last))
+}
+
+function cleanString(key, value) {
+    if (ENUM_KEYS.has(key) || RefIdRegex.test(value)) return value
+    if (key === 'matched_text') return cleanText(null, value)
+    if (UrlRegex.test(value)) return cleanUrl(value)
+    if (hasLinks(value)) return cleanLinks(value)
+    return placeholder(KEY_KINDS[key] ?? 'ref text', value)
+}
+
+/**
+ * Keep the shape of any JSON and replace its strings. An array element is
+ * cleaned with the key of its array. A chart names its columns in `xKey`
+ * and `dataKey` and uses those names as keys of its rows, so such keys get
+ * the same placeholder as the name.
+ */
+function cleanJson(value, key = '') {
+    const strings = new Map()
+    const walk = (value, key) => {
+        if (typeof value === 'string') {
+            const clean = cleanString(key, value)
+            if (CHART_KEYS.has(key)) strings.set(value, clean)
+            return clean
+        }
+        if (Array.isArray(value)) return value.map(item => walk(item, key))
+        if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, k)]))
+        return value
+    }
+    const rename = (value) => {
+        if (Array.isArray(value)) return value.map(rename)
+        if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [strings.get(k) ?? k, rename(v)]))
+        return value
+    }
+    return rename(walk(value, key))
+}
+
+/** References into the text. Their indices point into the original text, so drop them. */
+function cleanReferences(refs) {
+    return cleanJson(refs.map(({ start_idx, end_idx, ...ref }) => ref))
+}
+
+/** Interactive replies: the exporter reads the Markdown version and the component results */
+function cleanInteractive(dil, kind) {
+    const result = {}
+    if (typeof dil.fallbackMarkdown === 'string') result.fallbackMarkdown = cleanText(kind, dil.fallbackMarkdown)
+    const components = dil.appData?.opGenui?.componentResults
+    if (components) {
+        // Keys are ids, renumber them
+        const entries = Object.values(components).map((component, i) => [`component_${i}`, cleanJson(component)])
+        result.appData = { opGenui: { componentResults: Object.fromEntries(entries) } }
+    }
+    return result
+}
+
 function cleanContent(message) {
-    const { content, author, channel } = message
+    const { content, author } = message
     const metadata = message.metadata ?? {}
     const type = content.content_type
 
@@ -75,21 +209,17 @@ function cleanContent(message) {
             return { content_type: type, content: `Thought for ${metadata.finished_duration_sec ?? 0}s` }
         case 'text': {
             if (message.recipient?.startsWith('canmore.')) return { content_type: type, parts: [cleanCanvasCall(content.parts.join(''))] }
-            const kind = metadata.is_thinking_preamble_message
-                ? 'preamble'
-                : author.role === 'user'
-                    ? 'question'
-                    : channel === 'final' ? 'answer' : `${author.role} text`
-            return { content_type: type, parts: content.parts.map(part => placeholder(kind, part)) }
+            const kind = textKind(message)
+            return { content_type: type, parts: content.parts.map(part => cleanText(kind, part)) }
         }
         case 'multimodal_text': {
             const kind = author.role === 'user' ? 'question' : `${author.role} text`
             const parts = content.parts.flatMap((part) => {
-                if (typeof part === 'string') return [placeholder(kind, part)]
+                if (typeof part === 'string') return [cleanText(kind, part)]
                 if (part.content_type !== 'image_asset_pointer') return []
                 return [{
                     content_type: part.content_type,
-                    asset_pointer: `sediment://${placeholder('file', part.asset_pointer).replace(' ', '_')}`,
+                    asset_pointer: cleanPointer(part.asset_pointer),
                     width: part.width,
                     height: part.height,
                 }]
@@ -152,16 +282,49 @@ function cleanCanvasMeta(canvas) {
     return result
 }
 
+/** Older uploads use file-service, which the exporter resolves too */
+function cleanPointer(pointer) {
+    const scheme = pointer.startsWith('file-service://') ? 'file-service' : 'sediment'
+    return `${scheme}://${placeholder('file', pointer).replace(' ', '_')}`
+}
+
+/** Code execution output, with the images it drew */
+function cleanAggregateResult(result) {
+    return {
+        code: placeholder('code', result.code ?? ''),
+        messages: (result.messages ?? []).map(msg => msg.message_type === 'image'
+            ? { message_type: 'image', image_url: cleanPointer(msg.image_url), width: msg.width, height: msg.height }
+            : { message_type: msg.message_type }),
+    }
+}
+
+function textKind(message) {
+    if (message.metadata?.is_thinking_preamble_message) return 'preamble'
+    if (message.author.role === 'user') return 'question'
+    return message.channel === 'final' ? 'answer' : `${message.author.role} text`
+}
+
 function cleanMessage(message, nodeId) {
-    const metadata = Object.fromEntries(KEEP_META.filter(key => key in (message.metadata ?? {})).map(key => [key, message.metadata[key]]))
+    // Content first, so references can reuse the placeholders of its text
+    const content = cleanContent(message)
+    const source = message.metadata ?? {}
+    const metadata = Object.fromEntries(KEEP_META.filter(key => key in source).map(key => [key, source[key]]))
     if (metadata.reasoning_title) metadata.reasoning_title = placeholder('activity', metadata.reasoning_title)
-    if (message.metadata?.canvas) metadata.canvas = cleanCanvasMeta(message.metadata.canvas)
+    if (source.canvas) metadata.canvas = cleanCanvasMeta(source.canvas)
+    if (source.content_references?.length) metadata.content_references = cleanReferences(source.content_references)
+    if (source.citations?.length) metadata.citations = cleanJson(source.citations)
+    if (source._cite_metadata) metadata._cite_metadata = cleanJson(source._cite_metadata)
+    if (source.model_dil_v2) metadata.model_dil_v2 = cleanInteractive(source.model_dil_v2, textKind(message))
+    // Each run of a scheduled task stays its own reply
+    if (source.automation_id) metadata.automation_id = placeholder('automation', source.automation_id).replace(' ', '_')
+    if (source.attachments?.length) metadata.attachments = cleanJson(source.attachments)
+    if (source.aggregate_result) metadata.aggregate_result = cleanAggregateResult(source.aggregate_result)
 
     const recipient = message.recipient === 'all' || isKnownTool(message.recipient) ? message.recipient : 'internal_tool'
     const result = {
         id: `m-${nodeId}`,
         author: { role: message.author.role },
-        content: cleanContent(message),
+        content,
         recipient,
     }
     // Tool names can be obfuscated per account
@@ -194,22 +357,50 @@ const fixture = {
 writeFileSync(output, `${JSON.stringify(fixture, null, 2)}\n`)
 
 // Report every string that is not a placeholder or a known value, for a last manual check.
-const allowed = /^(?:question|answer|preamble|summary|thought|activity|code|output|user text|assistant text|tool text|canvas|canvas title|canvas call|pattern|comment|memory) \d+$|^Thought for \d+s$|^sediment:\/\/file_\d+$|^textdoc_\d+$|^m?-?n\d+$/
+const allowed = /^(?:question|answer|preamble|summary|thought|activity|code|output|user text|assistant text|tool text|canvas|canvas title|canvas call|pattern|comment|memory|ref text|title|query) \d+$|^Thought for \d+s$|^(?:sediment|file-service):\/\/file_\d+$|^https:\/\/example\.com\/url-\d+$|^(?:textdoc|component|automation)_\d+$|^m?-?n\d+$/
 const known = new Set(['fixture', 'Fixture', 'all', 'internal_tool', 'unknown', 'final', 'commentary', 'user', 'assistant', 'tool', 'system', ...KNOWN_TOOLS])
 const leftovers = new Set()
-const skipKeys = ['content_type', 'model_slug', 'language', 'textdoc_type', 'create_source', 'error_type', 'type']
-function check(key, value) {
-    if (typeof value !== 'string' || !value || skipKeys.includes(key)) return value
-    // A Canvas call is JSON in a string, so check the strings inside it
-    if (value.startsWith('{"')) {
+const skipKeys = new Set(['model_slug', 'language', 'create_source', 'error_type', ...ENUM_KEYS])
+/** Check each text run and marker field on its own */
+function checkText(text) {
+    let last = 0
+    for (const match of text.matchAll(MarkerRegex)) {
+        checkValue(text.slice(last, match.index))
+        // Marker names, such as `cite` or `image_group`, are ChatGPT's
+        if (!/^[a-z_\d]+$/.test(match[1])) checkValue(match[1])
+        for (const field of match[2].split('\uE202').slice(1)) checkValue(field)
+        last = match.index + match[0].length
+    }
+    if (last > 0) checkValue(text.slice(last))
+    return last > 0
+}
+function checkValue(raw) {
+    // Text runs keep the whitespace around them
+    const value = raw.trim()
+    if (!value) return
+    if (value.startsWith('{') || value.startsWith('[')) {
         try {
             JSON.stringify(JSON.parse(value), check)
-            return value
+            return
         }
         catch {}
     }
+    if (checkText(value)) return
+    if (hasLinks(value)) {
+        for (const part of value.split(MarkdownLinkRegex)) {
+            if (!LinkPunctuationRegex.test(part)) checkValue(part)
+        }
+        return
+    }
+    if (!allowed.test(value) && !known.has(value) && !isKnownTool(value) && !RefIdRegex.test(value)) leftovers.add(value)
+}
+function check(key, value) {
+    // Keys can hold content too, like the series of a chart
+    if (key && !/^[\w$-]+$/.test(key)) checkValue(key)
+    if (typeof value !== 'string' || !value || skipKeys.has(key)) return value
     if (key === 'pattern' && /^[\s.*+?^$()[\]{}|\\sS]*$/.test(value)) return value
-    if (!allowed.test(value) && !known.has(value) && !isKnownTool(value)) leftovers.add(value)
+    // A Canvas call is JSON in a string, so this checks the strings inside it
+    checkValue(value)
     return value
 }
 JSON.stringify(fixture, check)
