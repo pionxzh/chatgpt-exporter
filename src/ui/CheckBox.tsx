@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
-import './CheckBox.css'
 import { IconCheckBox, IconCheckBoxChecked } from './Icons'
+import './CheckBox.css'
 
 export interface CheckBoxProps {
     className?: string

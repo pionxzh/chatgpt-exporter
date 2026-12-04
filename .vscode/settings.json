@@ -1,7 +1,7 @@
 {
-  "eslint.experimental.useFlatConfig": true,
   "editor.codeActionsOnSave": {
     "source.fixAll": "never",
+    "source.fixAll.oxc": "explicit",
     "source.fixAll.eslint": "explicit",
     "source.organizeImports": "never"
   },
@@ -11,13 +11,8 @@
     "typescript",
     "javascriptreact",
     "typescriptreact",
-    "vue",
-    "html",
-    "markdown",
     "json",
-    "jsonc",
-    "json5",
-    "yaml"
+    "jsonc"
   ],
   "search.exclude": {
     "**/node_modules": true,

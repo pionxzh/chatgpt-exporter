@@ -39,7 +39,7 @@ function main() {
     watchTemporaryChatId()
 
     onloadSafe(() => {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log('[Exporter] Loaded')
 
         const styleEl = document.createElement('style')
@@ -51,7 +51,7 @@ function main() {
         const injectNavMenu = ({ target, insert }: NavMenuMount) => {
             if (injectionMap.has(target)) return
 
-            // eslint-disable-next-line no-console
+            // oxlint-disable-next-line no-console
             console.log('[Exporter] Injecting nav', target)
 
             const container = getMenuContainer()

@@ -889,7 +889,7 @@ function logRateLimitHeaders(response: Response) {
         if (val != null) found[h] = val
     }
     if (Object.keys(found).length > 0) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.info('[Exporter] Rate-limit headers:', found)
     }
 }

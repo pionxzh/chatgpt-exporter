@@ -270,7 +270,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
                                         </p>
                                         {exportMetaList.map((meta, i) => (
                                             // Rows have no stable id; keying by index keeps the input focused while typing.
-                                            // eslint-disable-next-line react/no-array-index-key
+                                            // oxlint-disable-next-line react/no-array-index-key
                                             <div className="ce-meta-row" key={i}>
                                                 <input
                                                     className="ce-input"

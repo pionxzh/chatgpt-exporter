@@ -14,7 +14,7 @@ This project uses [PNPM](https://pnpm.js.org/) for package management. Please ma
 
 ## ✅ Linting and Type Checking
 
-This project uses [ESLint](https://eslint.org/) and [TypeScript](https://www.typescriptlang.org/) for linting and type checking, respectively. Please make sure your code passes both before submitting a PR.
+This project uses [Oxlint](https://oxc.rs/docs/guide/usage/linter) for lint rules, [ESLint](https://eslint.org/) for formatting and [TypeScript](https://www.typescriptlang.org/) for type checking. Please make sure your code passes both before submitting a PR.
 
 ```bash
 pnpm run lint

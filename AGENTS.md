@@ -8,6 +8,11 @@ Project conventions that the code does not make obvious. See `CONTRIBUTING.md` f
 - `node --test` does not work here. Use vitest, mock browser-only modules with `vi.mock` and stub `location` with `vi.stubGlobal`.
 - To check a change on the live chatgpt.com, use the browser-test skill in `.agents/skills/browser-test/`.
 
+## Lint
+
+- `pnpm lint` runs oxlint for the rules, then ESLint for formatting only. Add rules to `.oxlintrc.json`. `eslint.config.js` holds style, import grouping and JSON rules, and no rules that oxlint has.
+- Silence an oxlint rule with `oxlint-disable`, not `eslint-disable`. ESLint reports an `eslint-disable` for a rule it does not load as unused.
+
 ## Real conversations
 
 Never commit a real conversation, and do not quote one in docs, tests, comments or commit messages. Write neutral text of your own instead.

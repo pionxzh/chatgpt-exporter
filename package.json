@@ -24,8 +24,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "tsc --noEmit && vitest run",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "oxlint --deny-warnings && eslint .",
+    "lint:fix": "oxlint --fix && eslint . --fix",
     "prepare": "husky"
   },
   "dependencies": {
@@ -51,18 +51,22 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
-    "@eslint-react/eslint-plugin": "^1.53.1",
-    "@pionxzh/eslint-config": "^2.0.2",
     "@preact/preset-vite": "^2.10.6",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/mdast": "^3.0.15",
     "@types/node": "^24.13.6",
     "@types/unist": "^2.0.10",
-    "eslint": "^9.39.5",
-    "eslint-plugin-react-hooks": "^4.6.2",
-    "eslint-plugin-react-refresh": "^0.4.26",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-antfu": "^3.3.1",
+    "eslint-plugin-jsonc": "^3.4.2",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
+    "jsonc-eslint-parser": "^3.3.2",
     "lint-staged": "^17.5.1",
+    "oxlint": "1.96.0",
     "react": "^18.3.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
@@ -70,6 +74,10 @@
     "vitest": "^5.1.2"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx}": "pnpm exec eslint"
+    "*.{js,mjs,cjs,jsx,ts,tsx}": [
+      "oxlint --deny-warnings --no-error-on-unmatched-pattern",
+      "eslint"
+    ],
+    "*.json": "eslint"
   }
 }

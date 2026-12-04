@@ -968,7 +968,7 @@ async function renderPng(screenshotEl: HTMLElement, effect: Effect, backgroundCo
             console.error('Failed to take screenshot', error)
         }
 
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(`ChatGPT Exporter:takeScreenshot with height=${height} width=${width} targetHeight=${targetHeight} targetWidth=${targetWidth}`)
 
         /**
