@@ -1156,7 +1156,20 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         disabled={processing}
                         onCheckedChange={setSaveToFolder}
                     />
-                    <p className="ce-folder-option-description">{t('Save to Folder Description')}</p>
+                    {/* Shown on hover and on focus, so a tap on touch screens opens it too */}
+                    <span className="ce-help">
+                        <button
+                            type="button"
+                            className="ce-help-trigger"
+                            aria-label={t('Save to Folder')}
+                            aria-describedby="ce-folder-option-help"
+                        >
+                            ?
+                        </button>
+                        <span id="ce-folder-option-help" role="tooltip" className="ce-help-tooltip">
+                            {t('Save to Folder Description')}
+                        </span>
+                    </span>
                 </div>
             )}
             {totalBatches > 1 && !processing && !toFolder && (

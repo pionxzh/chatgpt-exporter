@@ -405,13 +405,64 @@
 }
 
 .ce-folder-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 10px;
 }
 
-.ce-folder-option-description {
-    margin-top: 2px;
-    font-size: 0.75rem;
+.ce-help {
+    position: relative;
+    display: inline-flex;
+}
+
+.ce-help-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--ce-text-tertiary);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
     color: var(--ce-text-tertiary);
+    cursor: help;
+}
+
+.ce-help-trigger:hover,
+.ce-help-trigger:focus-visible {
+    border-color: var(--ce-text-secondary);
+    color: var(--ce-text-secondary);
+}
+
+/* Opens upward: the option sits at the bottom of the dialog, which clips. */
+.ce-help-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: -8px;
+    z-index: 1;
+    width: max-content;
+    max-width: 320px;
+    padding: 8px 10px;
+    border: 1px solid var(--ce-control-border);
+    border-radius: 6px;
+    background-color: var(--ce-menu-surface);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--ce-text-primary);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 120ms;
+    pointer-events: none;
+}
+
+.ce-help:hover .ce-help-tooltip,
+.ce-help-trigger:focus + .ce-help-tooltip {
+    visibility: visible;
+    opacity: 1;
 }
 
 .ce-progress-header {
