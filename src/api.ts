@@ -494,6 +494,7 @@ const conversationApi = (id: string) => urlcat(apiUrl, '/conversation/:id', { id
 const shareConversationApi = (id: string) => urlcat(apiUrl, '/share/:id', { id })
 const conversationsApi = (offset: number, limit: number) => urlcat(apiUrl, '/conversations', { offset, limit })
 const fileDownloadApi = (id: string) => urlcat(apiUrl, '/files/download/:id', { id, post_id: '', inline: false })
+const interpreterDownloadApi = (id: string, messageId: string, path: string) => urlcat(apiUrl, '/conversation/:id/interpreter/download', { id, message_id: messageId, sandbox_path: path })
 const projectsApi = (cursor: number | null) => urlcat(apiUrl, '/gizmos/snorlax/sidebar', { conversations_per_gizmo: 0, cursor })
 const projectConversationsApi = (gizmo: string, cursor: string | number, limit: number) => urlcat(apiUrl, '/gizmos/:gizmo/conversations', { gizmo, cursor, limit })
 const accountsCheckApi = urlcat(apiUrl, '/accounts/check/v4-2023-04-27')
@@ -532,29 +533,110 @@ export async function getCurrentChatId(): Promise<string> {
  */
 const ImagePointerRegex = /^(?:sediment|file-service):\/\/(.+)$/
 
-async function fetchImageFromPointer(uri: string) {
-    const pointer = ImagePointerRegex.exec(uri)?.[1]
-    if (!pointer) return null
+/**
+ * Files that code interpreter wrote. Replies link them as
+ * `sandbox:/mnt/data/<name>`. ChatGPT copies them to file storage, so they
+ * stay downloadable after the sandbox is gone.
+ */
+const SandboxLinkRegex = /^sandbox:(\/mnt\/data\/.+)$/
 
-    const cached = await getCachedImage(uri)
+export interface DownloadedFile {
+    blob: Blob
+    /** The name ChatGPT stored, which generated files often lack */
+    fileName: string | null
+    /** The `file_...` id in file storage, the same for every link to one file */
+    fileId: string | null
+    contentType: string | null
+}
+
+/**
+ * Downloads a file through one of the endpoints that return a signed
+ * `download_url`. Throws when the file is gone or the download fails.
+ *
+ * A wrong sandbox path fails with `ace_pod_expired` or a 500, so neither
+ * proves that the file expired.
+ */
+async function downloadApiFile(url: string): Promise<DownloadedFile> {
+    const details = await fetchApi<ApiFileDownload>(url)
+    if (details.status === 'error') {
+        throw new Error(details.error_message || details.error_code)
+    }
+
+    const response = await fetch(details.download_url)
+    if (!response.ok) throw new Error(`Download failed with status ${response.status}`)
+
+    let fileId: string | null = null
+    try {
+        fileId = new URL(details.download_url, baseUrl).searchParams.get('id')
+    }
+    catch {}
+
+    return {
+        blob: await response.blob(),
+        fileName: details.file_name,
+        fileId,
+        contentType: response.headers.get('content-type'),
+    }
+}
+
+/** Downloads a file the user uploaded, by the id in `metadata.attachments` */
+export function fetchAttachmentFile(fileId: string): Promise<DownloadedFile> {
+    return downloadApiFile(fileDownloadApi(fileId))
+}
+
+/**
+ * Downloads a file a reply links as `sandbox:/mnt/data/<name>`. The same
+ * path can hold another file in a later reply, so the reply's id is needed.
+ */
+export function fetchSandboxFile(conversationId: string, messageId: string, link: string): Promise<DownloadedFile> {
+    const path = SandboxLinkRegex.exec(link)?.[1]
+    if (!path) return Promise.reject(new Error(`Not a sandbox link: ${link}`))
+    return downloadApiFile(interpreterDownloadApi(conversationId, messageId, decodeLinkPath(path)))
+}
+
+/** Replies usually percent-encode spaces and other characters in the path */
+function decodeLinkPath(path: string): string {
+    try {
+        return decodeURIComponent(path)
+    }
+    catch {
+        return path
+    }
+}
+
+export function isSandboxLink(src: string): boolean {
+    return SandboxLinkRegex.test(src)
+}
+
+function getConversationId(conversation: ApiConversation): string | undefined {
+    return (conversation as Partial<ApiConversationWithId>).id ?? conversation.conversation_id
+}
+
+async function fetchImage(src: string, conversationId: string | undefined, messageId: string | undefined) {
+    const pointer = ImagePointerRegex.exec(src)?.[1]
+    const isSandbox = isSandboxLink(src)
+    if (!pointer && !isSandbox) return null
+    if (isSandbox && (!conversationId || !messageId)) return null
+
+    const cacheKey = isSandbox ? `${conversationId}/${messageId}/${src}` : src
+    const cached = await getCachedImage(cacheKey)
     if (cached) return cached
 
-    const imageDetails = await fetchApi<ApiFileDownload>(fileDownloadApi(pointer))
-    if (imageDetails.status === 'error') {
-        console.error('Failed to fetch image asset', imageDetails.error_code, imageDetails.error_message)
+    let file: DownloadedFile
+    try {
+        file = pointer
+            ? await fetchAttachmentFile(pointer)
+            : await fetchSandboxFile(conversationId!, messageId!, src)
+    }
+    catch (error) {
+        console.error('Failed to fetch image asset', error)
         return null
     }
 
-    const image = await fetch(imageDetails.download_url)
-    if (!image.ok) {
-        console.error('Failed to download image asset', image.status)
-        return null
-    }
-    const blob = await image.blob()
-    const mimeType = await sniffImageType(blob) ?? image.headers.get('content-type') ?? 'application/octet-stream'
-    const base64 = await blobToDataURL(blob)
+    const mimeType = await sniffImageType(file.blob) ?? file.contentType ?? 'application/octet-stream'
+    const base64 = await blobToDataURL(file.blob)
     const dataUrl = base64.replace(/^data:.*?;/, `data:${mimeType};`)
-    await setCachedImage(uri, dataUrl)
+    await setCachedImage(cacheKey, dataUrl)
     return dataUrl
 }
 
@@ -590,11 +672,43 @@ export async function withImageAssets<T extends ApiConversation>(conversation: T
 
 /**
  * Image sources a conversation carries: uploaded and generated images in
- * multimodal parts, and images from code execution output.
+ * multimodal parts, images from code execution output, and images that a
+ * reply's Markdown shows from the code interpreter sandbox.
  */
-interface ImageSource {
+export interface ImageSource {
     src: string
+    /** For a `sandbox:` link, the reply that links it */
+    messageId?: string
     replace: (src: string) => void
+}
+
+/**
+ * `![alt](url)` or `![alt](url "title")`, where url is a sandbox file, or
+ * the data uri that replaced one. Like Markdown, the url can hold balanced
+ * parentheses, as in `report (1).png`.
+ */
+const MarkdownImageRegex = /!\[[^\]\n]*\]\((sandbox:\/mnt\/data\/(?:[^()\s]|\([^()\s]*\))+|data:image\/[\w.+-]+;base64,[\w+/=]+)(?:\s+"[^"\n]*")?\)/g
+
+function replaceMarkdownImageUrl(text: string, url: string, newUrl: string): string {
+    return text.replace(MarkdownImageRegex, (match, matchedUrl: string) => {
+        if (matchedUrl !== url) return match
+        // The alt text cannot hold `](`, so the url starts right after it
+        const start = match.indexOf('](') + 2
+        return match.slice(0, start) + newUrl + match.slice(start + url.length)
+    })
+}
+
+/** Only replies link sandbox files. A prompt can quote such a link as text. */
+function collectMarkdownImages(message: ConversationNodeMessage, parts: unknown[]): ImageSource[] {
+    if (message.author.role !== 'assistant') return []
+    return parts.flatMap((part, index): ImageSource[] => {
+        if (typeof part !== 'string') return []
+        return Array.from(part.matchAll(MarkdownImageRegex), ([, url]) => ({
+            src: url,
+            messageId: isSandboxLink(url) ? message.id : undefined,
+            replace: (src) => { parts[index] = replaceMarkdownImageUrl(parts[index] as string, url, src) },
+        }))
+    })
 }
 
 function collectImageSources(conversation: ApiConversation): ImageSource[] {
@@ -609,12 +723,18 @@ function collectImageSources(conversation: ApiConversation): ImageSource[] {
         const message = node.message
         if (!message) return []
 
+        if (message.content.content_type === 'text') {
+            const parts = Array.isArray(message.content.parts) ? message.content.parts : []
+            return collectMarkdownImages(message, parts)
+        }
+
         if (message.content.content_type === 'multimodal_text') {
             const parts = Array.isArray(message.content.parts) ? message.content.parts : []
-            return parts.filter(isImagePart).map(part => ({
+            const imageParts = parts.filter(isImagePart).map((part): ImageSource => ({
                 src: part.asset_pointer,
                 replace: (src) => { part.asset_pointer = src },
             }))
+            return [...imageParts, ...collectMarkdownImages(message, parts)]
         }
 
         if (message.content.content_type === 'execution_output') {
@@ -634,45 +754,50 @@ function collectImageSources(conversation: ApiConversation): ImageSource[] {
 const IMAGE_SOURCE_CONCURRENCY = 4
 
 /**
+ * Runs `task` on every item, a few at a time
+ */
+export async function runConcurrently<T>(items: T[], concurrency: number, task: (item: T) => Promise<void>): Promise<void> {
+    let nextIndex = 0
+    const worker = async () => {
+        while (nextIndex < items.length) {
+            await task(items[nextIndex++])
+        }
+    }
+    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker))
+}
+
+/**
  * Replaces every image source in place with what `resolve` returns for it.
  * A source is kept when `resolve` returns null or throws.
  */
 export async function replaceImageSources(
     conversation: ApiConversation,
-    resolve: (src: string) => Promise<string | null>,
+    resolve: (src: string, source: ImageSource) => Promise<string | null>,
 ): Promise<void> {
-    const imagesBySrc = new Map<string, ImageSource[]>()
+    // A sandbox path can hold another file in a later reply
+    const keyOf = (image: ImageSource) => image.messageId ? `${image.messageId}\n${image.src}` : image.src
+    const imagesByKey = new Map<string, ImageSource[]>()
     for (const image of collectImageSources(conversation)) {
-        const images = imagesBySrc.get(image.src)
+        const images = imagesByKey.get(keyOf(image))
         if (images) images.push(image)
-        else imagesBySrc.set(image.src, [image])
+        else imagesByKey.set(keyOf(image), [image])
     }
 
-    const queue = Array.from(imagesBySrc.entries())
-    let nextIndex = 0
-
-    const worker = async () => {
-        while (nextIndex < queue.length) {
-            const [src, images] = queue[nextIndex++]
-            try {
-                const newSrc = await resolve(src)
-                if (newSrc) images.forEach(image => image.replace(newSrc))
-            }
-            catch (error) {
-                console.error('Failed to fetch image asset', error)
-            }
+    await runConcurrently(Array.from(imagesByKey.values()), IMAGE_SOURCE_CONCURRENCY, async (images) => {
+        try {
+            const newSrc = await resolve(images[0].src, images[0])
+            if (newSrc) images.forEach(image => image.replace(newSrc))
         }
-    }
-
-    await Promise.all(Array.from(
-        { length: Math.min(IMAGE_SOURCE_CONCURRENCY, queue.length) },
-        worker,
-    ))
+        catch (error) {
+            console.error('Failed to fetch image asset', error)
+        }
+    })
 }
 
 /** avoid errors in parsing multimodal parts we don't understand */
 function replaceImageAssets(conversation: ApiConversation): Promise<void> {
-    return replaceImageSources(conversation, fetchImageFromPointer)
+    const conversationId = getConversationId(conversation)
+    return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId))
 }
 
 export async function fetchConversation(chatId: string): Promise<ApiConversationWithId> {

@@ -253,14 +253,28 @@ const dropRawHtml: HtmlExtension = {
     },
 }
 
+/** `![alt](data:image/...)`, what a sandbox image becomes after `withImageAssets` */
+const InlineImageRegex = /(!\[[^\]\n]*\]\()(data:image\/[\w.+-]+;base64,[\w+/=]+)/g
+const InlineImagePlaceholderRegex = /src="ce-inline-image-(\d+)"/g
+
 /**
  * Compiles markdown straight to HTML, without building a syntax tree.
- * URLs with protocols other than http(s), mailto, irc and xmpp are dropped.
+ * URLs with protocols other than http(s), mailto, irc and xmpp are dropped,
+ * except data uri images, which an `<img>` cannot run.
  */
 export function toHtml(markdown: string): string {
-    return micromark(markdown, {
+    const images: string[] = []
+    const text = markdown.replace(InlineImageRegex, (_, prefix: string, url: string) => {
+        return `${prefix}ce-inline-image-${images.push(url) - 1}`
+    })
+    const html = micromark(text, {
         extensions: [gfm()],
         htmlExtensions: [gfmHtml(), dropRawHtml],
+    })
+    if (images.length === 0) return html
+    return html.replace(InlineImagePlaceholderRegex, (match, index: string) => {
+        const url = images[Number(index)]
+        return url ? `src="${url}"` : match
     })
 }
 
