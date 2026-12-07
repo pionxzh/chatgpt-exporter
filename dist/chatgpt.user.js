@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.40.3
+// @version            2.41.0
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -44,12 +44,14 @@
 	var __getProtoOf$1 = Object.getPrototypeOf;
 	var __hasOwnProp$1 = Object.prototype.hasOwnProperty;
 	var __copyProps$1 = (to, from, except, desc) => {
-		if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames$1(from), i = 0, n = keys.length, key; i < n; i++) {
-			key = keys[i];
-			if (!__hasOwnProp$1.call(to, key) && key !== except) __defProp$1(to, key, {
-				get: ((k) => from[k]).bind(null, key),
-				enumerable: !(desc = __getOwnPropDesc$1(from, key)) || desc.enumerable
-			});
+		if (from && typeof from === "object" || typeof from === "function") {
+			for (let key of __getOwnPropNames$1(from)) if (!__hasOwnProp$1.call(to, key) && key !== except) {
+				desc = __getOwnPropDesc$1(from, key);
+				__defProp$1(to, key, {
+					get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+					enumerable: !desc || desc.enumerable
+				});
+			}
 		}
 		return to;
 	};
@@ -84,23 +86,25 @@
 	var __getOwnPropNames = Object.getOwnPropertyNames;
 	var __getProtoOf = Object.getPrototypeOf;
 	var __hasOwnProp = Object.prototype.hasOwnProperty;
-	var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
-	var __exportAll = (all, no_symbols) => {
-		let target = {};
+	var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
 		for (var name in all) __defProp(target, name, {
 			get: all[name],
 			enumerable: true
 		});
-		if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
-		return target;
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 	var __copyProps = (to, from, except, desc) => {
-		if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-			key = keys[i];
-			if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-				get: ((k) => from[k]).bind(null, key),
-				enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-			});
+		if (from && typeof from === "object" || typeof from === "function") {
+			for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+				desc = __getOwnPropDesc(from, key);
+				__defProp(to, key, {
+					get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+					enumerable: !desc || desc.enumerable
+				});
+			}
 		}
 		return to;
 	};
@@ -379,12 +383,13 @@
 	}, b$1.prototype.render = k$1, i$1 = [], r$1 = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, f$1 = function(n, l) {
 		return n.__v.__b - l.__v.__b;
 	}, x.__r = 0, e$1 = 0;
-	var require_sentinel_umd = __commonJSMin(((exports, module) => {
+	var require_sentinel_umd = __commonJSMin(((exports, module, this$2) => {
+		var define;
 		(function(root, factory) {
 			if (typeof define === "function" && define.amd) define([], factory);
 			else if (typeof exports === "object") module.exports = factory();
 			else root.sentinel = factory();
-		})(exports, function() {
+		})(this$2, function() {
 			var isArray = Array.isArray, selectorToAnimationMap = {}, animationCallbacks = {}, styleEl, styleSheet, cssRules;
 			return {
 				on: function(cssSelectors, callback) {
@@ -442,8 +447,8 @@
 			};
 		});
 	}));
-	var require_dist = __commonJSMin(((exports) => {
-		var __assign = exports && exports.__assign || function() {
+	var require_dist = __commonJSMin(((exports, module, this$1) => {
+		var __assign = this$1 && this$1.__assign || function() {
 			__assign = Object.assign || function(t) {
 				for (var s, i = 1, n = arguments.length; i < n; i++) {
 					s = arguments[i];
@@ -470,8 +475,8 @@
 		}
 		exports.default = urlcat;
 		function urlcatImpl(pathTemplate, params, baseUrl) {
-			var _a = path(pathTemplate, params), renderedPath = _a.renderedPath, remainingParams = _a.remainingParams;
-			var pathAndQuery = join(renderedPath, "?", query(removeNullOrUndef(remainingParams)));
+			var _a = path(pathTemplate, params);
+			var pathAndQuery = join(_a.renderedPath, "?", query(removeNullOrUndef(_a.remainingParams)));
 			return baseUrl ? join(baseUrl, "/", pathAndQuery) : pathAndQuery;
 		}
 		function query(params) {
@@ -540,6 +545,7 @@
 	var KEY_SOURCES_ENABLED = "exporter:enable_sources";
 	var KEY_PROMPT_HEADINGS_ENABLED = "exporter:enable_prompt_headings";
 	var KEY_IMAGE_MODE = "exporter:image_mode";
+	var KEY_FILES_ENABLED = "exporter:enable_files";
 	var KEY_EXPORT_ALL_LIMIT = "exporter:export_all_limit";
 	var KEY_EXPORTED_UPDATE_TIMES = "exporter:exported_update_times";
 	var KEY_EXPORTED_UPDATE_TIMES_BY_FORMAT = "exporter:exported_update_times_by_format";
@@ -1216,8 +1222,7 @@
 			mediaStack[mediaStack.length - 1].title = resume();
 		}
 		function onexitdefinition() {
-			const media = mediaStack[mediaStack.length - 1];
-			const id = normalizeIdentifier(media.labelId);
+			const id = normalizeIdentifier(mediaStack[mediaStack.length - 1].labelId);
 			resume();
 			if (!hasOwnProperty.call(definitions, id)) definitions[id] = mediaStack[mediaStack.length - 1];
 			mediaStack.pop();
@@ -8777,10 +8782,20 @@
 		htmlFlowData() {},
 		htmlTextData() {}
 	} };
+	var InlineImageRegex = /(!\[[^\]\n]*\]\()(data:image\/[\w.+-]+;base64,[\w+/=]+)/g;
+	var InlineImagePlaceholderRegex = /src="ce-inline-image-(\d+)"/g;
 	function toHtml(markdown) {
-		return micromark(markdown, {
+		const images = [];
+		const html = micromark(markdown.replace(InlineImageRegex, (_, prefix, url) => {
+			return `${prefix}ce-inline-image-${images.push(url) - 1}`;
+		}), {
 			extensions: [gfm()],
 			htmlExtensions: [gfmHtml(), dropRawHtml]
+		});
+		if (images.length === 0) return html;
+		return html.replace(InlineImagePlaceholderRegex, (match, index) => {
+			const url = images[Number(index)];
+			return url ? `src="${url}"` : match;
 		});
 	}
 	function flatMap(tree, fn) {
@@ -9138,6 +9153,11 @@
 		post_id: "",
 		inline: false
 	});
+	var interpreterDownloadApi = (id, messageId, path) => urlcat(apiUrl, "/conversation/:id/interpreter/download", {
+		id,
+		message_id: messageId,
+		sandbox_path: path
+	});
 	var projectsApi = (cursor) => urlcat(apiUrl, "/gizmos/snorlax/sidebar", {
 		conversations_per_gizmo: 0,
 		cursor
@@ -9166,25 +9186,62 @@
 		throw new Error("No chat id found.");
 	}
 	var ImagePointerRegex = /^(?:sediment|file-service):\/\/(.+)$/;
-	async function fetchImageFromPointer(uri) {
-		const pointer = ImagePointerRegex.exec(uri)?.[1];
-		if (!pointer) return null;
-		const cached = await getCachedImage(uri);
+	var SandboxLinkRegex = /^sandbox:(\/mnt\/data\/.+)$/;
+	async function downloadApiFile(url) {
+		const details = await fetchApi(url);
+		if (details.status === "error") throw new Error(details.error_message || details.error_code);
+		const response = await fetch(details.download_url);
+		if (!response.ok) throw new Error(`Download failed with status ${response.status}`);
+		let fileId = null;
+		try {
+			fileId = new URL(details.download_url, baseUrl).searchParams.get("id");
+		} catch {}
+		return {
+			blob: await response.blob(),
+			fileName: details.file_name,
+			fileId,
+			contentType: response.headers.get("content-type")
+		};
+	}
+	function fetchAttachmentFile(fileId) {
+		return downloadApiFile(fileDownloadApi(fileId));
+	}
+	function fetchSandboxFile(conversationId, messageId, link) {
+		const path = SandboxLinkRegex.exec(link)?.[1];
+		if (!path) return Promise.reject(new Error(`Not a sandbox link: ${link}`));
+		return downloadApiFile(interpreterDownloadApi(conversationId, messageId, decodeLinkPath(path)));
+	}
+	function decodeLinkPath(path) {
+		try {
+			return decodeURIComponent(path);
+		} catch {
+			return path;
+		}
+	}
+	function isSandboxLink(src) {
+		return SandboxLinkRegex.test(src);
+	}
+	function getConversationId(conversation) {
+		return conversation.id ?? conversation.conversation_id;
+	}
+	async function fetchImage(src, conversationId, messageId) {
+		const pointer = ImagePointerRegex.exec(src)?.[1];
+		const isSandbox = isSandboxLink(src);
+		if (!pointer && !isSandbox) return null;
+		if (isSandbox && (!conversationId || !messageId)) return null;
+		const cacheKey = isSandbox ? `${conversationId}/${messageId}/${src}` : src;
+		const cached = await getCachedImage(cacheKey);
 		if (cached) return cached;
-		const imageDetails = await fetchApi(fileDownloadApi(pointer));
-		if (imageDetails.status === "error") {
-			console.error("Failed to fetch image asset", imageDetails.error_code, imageDetails.error_message);
+		let file;
+		try {
+			file = pointer ? await fetchAttachmentFile(pointer) : await fetchSandboxFile(conversationId, messageId, src);
+		} catch (error) {
+			console.error("Failed to fetch image asset", error);
 			return null;
 		}
-		const image = await fetch(imageDetails.download_url);
-		if (!image.ok) {
-			console.error("Failed to download image asset", image.status);
-			return null;
-		}
-		const blob = await image.blob();
-		const mimeType = await sniffImageType(blob) ?? image.headers.get("content-type") ?? "application/octet-stream";
-		const dataUrl = (await blobToDataURL(blob)).replace(/^data:.*?;/, `data:${mimeType};`);
-		await setCachedImage(uri, dataUrl);
+		const mimeType = await sniffImageType(file.blob) ?? file.contentType ?? "application/octet-stream";
+		const dataUrl = (await blobToDataURL(file.blob)).replace(/^data:.*?;/, `data:${mimeType};`);
+		await setCachedImage(cacheKey, dataUrl);
 		return dataUrl;
 	}
 	var ImageSignatures = [
@@ -9229,6 +9286,27 @@
 		await replaceImageAssets(copy);
 		return copy;
 	}
+	var MarkdownImageRegex = /!\[[^\]\n]*\]\((sandbox:\/mnt\/data\/(?:[^()\s]|\([^()\s]*\))+|data:image\/[\w.+-]+;base64,[\w+/=]+)(?:\s+"[^"\n]*")?\)/g;
+	function replaceMarkdownImageUrl(text, url, newUrl) {
+		return text.replace(MarkdownImageRegex, (match, matchedUrl) => {
+			if (matchedUrl !== url) return match;
+			const start = match.indexOf("](") + 2;
+			return match.slice(0, start) + newUrl + match.slice(start + url.length);
+		});
+	}
+	function collectMarkdownImages(message, parts) {
+		if (message.author.role !== "assistant") return [];
+		return parts.flatMap((part, index) => {
+			if (typeof part !== "string") return [];
+			return Array.from(part.matchAll(MarkdownImageRegex), ([, url]) => ({
+				src: url,
+				messageId: isSandboxLink(url) ? message.id : void 0,
+				replace: (src) => {
+					parts[index] = replaceMarkdownImageUrl(parts[index], url, src);
+				}
+			}));
+		});
+	}
 	function collectImageSources(conversation) {
 		const isImagePart = (part) => {
 			return typeof part === "object" && part !== null && part.content_type === "image_asset_pointer" && typeof part.asset_pointer === "string";
@@ -9236,12 +9314,16 @@
 		return Object.values(conversation.mapping).flatMap((node) => {
 			const message = node.message;
 			if (!message) return [];
-			if (message.content.content_type === "multimodal_text") return (Array.isArray(message.content.parts) ? message.content.parts : []).filter(isImagePart).map((part) => ({
-				src: part.asset_pointer,
-				replace: (src) => {
-					part.asset_pointer = src;
-				}
-			}));
+			if (message.content.content_type === "text") return collectMarkdownImages(message, Array.isArray(message.content.parts) ? message.content.parts : []);
+			if (message.content.content_type === "multimodal_text") {
+				const parts = Array.isArray(message.content.parts) ? message.content.parts : [];
+				return [...parts.filter(isImagePart).map((part) => ({
+					src: part.asset_pointer,
+					replace: (src) => {
+						part.asset_pointer = src;
+					}
+				})), ...collectMarkdownImages(message, parts)];
+			}
 			if (message.content.content_type === "execution_output") return (message.metadata?.aggregate_result?.messages ?? []).filter((msg) => msg.message_type === "image").map((msg) => ({
 				src: msg.image_url,
 				replace: (src) => {
@@ -9252,30 +9334,33 @@
 		});
 	}
 	var IMAGE_SOURCE_CONCURRENCY = 4;
-	async function replaceImageSources(conversation, resolve) {
-		const imagesBySrc = new Map();
-		for (const image of collectImageSources(conversation)) {
-			const images = imagesBySrc.get(image.src);
-			if (images) images.push(image);
-			else imagesBySrc.set(image.src, [image]);
-		}
-		const queue = Array.from(imagesBySrc.entries());
+	async function runConcurrently(items, concurrency, task) {
 		let nextIndex = 0;
 		const worker = async () => {
-			while (nextIndex < queue.length) {
-				const [src, images] = queue[nextIndex++];
-				try {
-					const newSrc = await resolve(src);
-					if (newSrc) images.forEach((image) => image.replace(newSrc));
-				} catch (error) {
-					console.error("Failed to fetch image asset", error);
-				}
-			}
+			while (nextIndex < items.length) await task(items[nextIndex++]);
 		};
-		await Promise.all(Array.from({ length: Math.min(IMAGE_SOURCE_CONCURRENCY, queue.length) }, worker));
+		await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+	}
+	async function replaceImageSources(conversation, resolve) {
+		const keyOf = (image) => image.messageId ? `${image.messageId}\n${image.src}` : image.src;
+		const imagesByKey = new Map();
+		for (const image of collectImageSources(conversation)) {
+			const images = imagesByKey.get(keyOf(image));
+			if (images) images.push(image);
+			else imagesByKey.set(keyOf(image), [image]);
+		}
+		await runConcurrently(Array.from(imagesByKey.values()), IMAGE_SOURCE_CONCURRENCY, async (images) => {
+			try {
+				const newSrc = await resolve(images[0].src, images[0]);
+				if (newSrc) images.forEach((image) => image.replace(newSrc));
+			} catch (error) {
+				console.error("Failed to fetch image asset", error);
+			}
+		});
 	}
 	function replaceImageAssets(conversation) {
-		return replaceImageSources(conversation, fetchImageFromPointer);
+		const conversationId = getConversationId(conversation);
+		return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId));
 	}
 	async function fetchConversation(chatId) {
 		if (chatId.startsWith("__share__")) {
@@ -9493,8 +9578,11 @@
 		}
 		return null;
 	}
+	function getFileAttachments(message) {
+		return (message.metadata?.attachments ?? []).filter((attachment) => attachment.name && !attachment.mime_type?.startsWith("image/"));
+	}
 	function getFileAttachmentNames(message) {
-		return (message.metadata?.attachments ?? []).filter((attachment) => attachment.name && !attachment.mime_type?.startsWith("image/")).map((attachment) => attachment.name);
+		return getFileAttachments(message).map((attachment) => attachment.name);
 	}
 	function shouldSkipMessageInExport(message) {
 		if (!message || !message.content) return true;
@@ -9506,6 +9594,7 @@
 		if (message.author.role === "assistant" && message.content.content_type === "text" && !message.content.parts.join("").trim()) return true;
 		if (message.author.role === "tool") {
 			if (message.author.name === "file_search") return true;
+			if (message.metadata?.command === "context_stuff") return true;
 			const hasExecutionImages = message.content.content_type === "execution_output" && !!message.metadata?.aggregate_result?.messages?.some((msg) => msg.message_type === "image");
 			const hasMultimodalImage = message.content.content_type === "multimodal_text" && message.content.parts.some((part) => {
 				return typeof part !== "string" && part.content_type === "image_asset_pointer";
@@ -10156,6 +10245,8 @@
 		"Images Embed": "Embed in the file (base64)",
 		"Images Omit": "Leave out images",
 		"Images Files": "Save as separate files (.zip)",
+		"Export Files": "Save Files",
+		"Export Files Description": "Save the files you uploaded and the files ChatGPT generated, such as PDF or DOCX, into a files folder in Markdown and JSON (ZIP) exports.",
 		Sources: "Sources",
 		"Canvas Created": "Canvas: {{title}}",
 		"Canvas Updated": "Canvas: {{title}} (edited)",
@@ -10190,6 +10281,10 @@
 		"Export Report Title Label": "Title",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Reason",
+		"Export Report File Label": "File",
+		"Export Report Files Skipped": "Files not saved: {{n}}",
+		"Export Report Files Skipped Records": "Files not saved:",
+		"Files Not Saved": "Some files could not be saved. The export keeps their original links.\n\n{{list}}",
 		"Download Failures JSON": "Download Failures (JSON)",
 		"Download Failures TXT": "Download Failures (TXT)",
 		"List Rate Limited Wait": "Rate limited by the API · wait {{n}}s and try again",
@@ -10252,6 +10347,8 @@
 		"Images Embed": "Incrustar en el archivo (base64)",
 		"Images Omit": "Omitir imágenes",
 		"Images Files": "Guardar como archivos separados (.zip)",
+		"Export Files": "Guardar archivos",
+		"Export Files Description": "Guarda los archivos que subiste y los que generó ChatGPT, como PDF o DOCX, en una carpeta files en las exportaciones Markdown y JSON (ZIP).",
 		Sources: "Fuentes",
 		"Canvas Created": "Lienzo: {{title}}",
 		"Canvas Updated": "Lienzo: {{title}} (editado)",
@@ -10286,6 +10383,10 @@
 		"Export Report Title Label": "Título",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Motivo",
+		"Export Report File Label": "Archivo",
+		"Export Report Files Skipped": "Archivos no guardados: {{n}}",
+		"Export Report Files Skipped Records": "Archivos no guardados:",
+		"Files Not Saved": "No se pudieron guardar algunos archivos. La exportación conserva sus enlaces originales.\n\n{{list}}",
 		"Download Failures JSON": "Descargar fallos (JSON)",
 		"Download Failures TXT": "Descargar fallos (TXT)",
 		"List Rate Limited Wait": "Límite de solicitudes de la API · espera {{n}} s y vuelve a intentarlo",
@@ -10348,6 +10449,8 @@
 		"Images Embed": "Intégrer dans le fichier (base64)",
 		"Images Omit": "Omettre les images",
 		"Images Files": "Enregistrer en fichiers séparés (.zip)",
+		"Export Files": "Enregistrer les fichiers",
+		"Export Files Description": "Enregistre les fichiers que vous avez envoyés et ceux générés par ChatGPT, comme des PDF ou DOCX, dans un dossier files des exports Markdown et JSON (ZIP).",
 		Sources: "Sources",
 		"Canvas Created": "Canevas : {{title}}",
 		"Canvas Updated": "Canevas : {{title}} (modifié)",
@@ -10382,6 +10485,10 @@
 		"Export Report Title Label": "Titre",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Raison",
+		"Export Report File Label": "Fichier",
+		"Export Report Files Skipped": "Fichiers non enregistrés : {{n}}",
+		"Export Report Files Skipped Records": "Fichiers non enregistrés :",
+		"Files Not Saved": "Certains fichiers n'ont pas pu être enregistrés. L'export garde leurs liens d'origine.\n\n{{list}}",
 		"Download Failures JSON": "Télécharger les échecs (JSON)",
 		"Download Failures TXT": "Télécharger les échecs (TXT)",
 		"List Rate Limited Wait": "Limite de requêtes de l'API atteinte · attendez {{n}} s et réessayez",
@@ -10444,6 +10551,8 @@
 		"Images Embed": "Sematkan di file (base64)",
 		"Images Omit": "Hilangkan gambar",
 		"Images Files": "Simpan sebagai file terpisah (.zip)",
+		"Export Files": "Simpan File",
+		"Export Files Description": "Simpan file yang Anda unggah dan file yang dibuat ChatGPT, seperti PDF atau DOCX, ke folder files dalam ekspor Markdown dan JSON (ZIP).",
 		Sources: "Sumber",
 		"Canvas Created": "Kanvas: {{title}}",
 		"Canvas Updated": "Kanvas: {{title}} (diedit)",
@@ -10478,6 +10587,10 @@
 		"Export Report Title Label": "Judul",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Alasan",
+		"Export Report File Label": "File",
+		"Export Report Files Skipped": "File tidak disimpan: {{n}}",
+		"Export Report Files Skipped Records": "File yang tidak disimpan:",
+		"Files Not Saved": "Beberapa file tidak dapat disimpan. Ekspor tetap menyimpan tautan aslinya.\n\n{{list}}",
 		"Download Failures JSON": "Unduh daftar gagal (JSON)",
 		"Download Failures TXT": "Unduh daftar gagal (TXT)",
 		"List Rate Limited Wait": "Dibatasi oleh API · tunggu {{n}} dtk lalu coba lagi",
@@ -10540,6 +10653,8 @@
 		"Images Embed": "ファイルに埋め込む (base64)",
 		"Images Omit": "画像を省略",
 		"Images Files": "別ファイルとして保存 (.zip)",
+		"Export Files": "ファイルを保存",
+		"Export Files Description": "アップロードしたファイルと ChatGPT が生成したファイル (PDF や DOCX など) を、Markdown と JSON (ZIP) のエクスポートの files フォルダに保存します。",
 		Sources: "出典",
 		"Canvas Created": "キャンバス：{{title}}",
 		"Canvas Updated": "キャンバス：{{title}}（編集済み）",
@@ -10574,6 +10689,10 @@
 		"Export Report Title Label": "タイトル",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "理由",
+		"Export Report File Label": "ファイル",
+		"Export Report Files Skipped": "保存できなかったファイル: {{n}}",
+		"Export Report Files Skipped Records": "保存できなかったファイル:",
+		"Files Not Saved": "一部のファイルを保存できませんでした。エクスポートには元のリンクが残ります。\n\n{{list}}",
 		"Download Failures JSON": "失敗一覧をダウンロード (JSON)",
 		"Download Failures TXT": "失敗一覧をダウンロード (TXT)",
 		"List Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒後に再試行してください",
@@ -10636,6 +10755,8 @@
 		"Images Embed": "Встроить в файл (base64)",
 		"Images Omit": "Не включать изображения",
 		"Images Files": "Сохранить отдельными файлами (.zip)",
+		"Export Files": "Сохранять файлы",
+		"Export Files Description": "Сохранять загруженные вами файлы и файлы, созданные ChatGPT, например PDF или DOCX, в папку files при экспорте в Markdown и JSON (ZIP).",
 		Sources: "Источники",
 		"Canvas Created": "Холст: {{title}}",
 		"Canvas Updated": "Холст: {{title}} (изменён)",
@@ -10670,6 +10791,10 @@
 		"Export Report Title Label": "Название",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Причина",
+		"Export Report File Label": "Файл",
+		"Export Report Files Skipped": "Не сохранено файлов: {{n}}",
+		"Export Report Files Skipped Records": "Несохранённые файлы:",
+		"Files Not Saved": "Некоторые файлы не удалось сохранить. В экспорте остаются их исходные ссылки.\n\n{{list}}",
 		"Download Failures JSON": "Скачать список ошибок (JSON)",
 		"Download Failures TXT": "Скачать список ошибок (TXT)",
 		"List Rate Limited Wait": "Слишком много запросов к API · подождите {{n}} с и попробуйте снова",
@@ -10732,6 +10857,8 @@
 		"Images Embed": "Dosyaya göm (base64)",
 		"Images Omit": "Görselleri çıkar",
 		"Images Files": "Ayrı dosyalar olarak kaydet (.zip)",
+		"Export Files": "Dosyaları Kaydet",
+		"Export Files Description": "Yüklediğiniz dosyaları ve ChatGPT'nin oluşturduğu PDF veya DOCX gibi dosyaları, Markdown ve JSON (ZIP) dışa aktarımlarında files klasörüne kaydeder.",
 		Sources: "Kaynaklar",
 		"Canvas Created": "Tuval: {{title}}",
 		"Canvas Updated": "Tuval: {{title}} (düzenlendi)",
@@ -10766,6 +10893,10 @@
 		"Export Report Title Label": "Başlık",
 		"Export Report Id Label": "ID",
 		"Export Report Reason Label": "Neden",
+		"Export Report File Label": "Dosya",
+		"Export Report Files Skipped": "Kaydedilemeyen dosyalar: {{n}}",
+		"Export Report Files Skipped Records": "Kaydedilemeyen dosyalar:",
+		"Files Not Saved": "Bazı dosyalar kaydedilemedi. Dışa aktarım, orijinal bağlantılarını korur.\n\n{{list}}",
 		"Download Failures JSON": "Başarısızları indir (JSON)",
 		"Download Failures TXT": "Başarısızları indir (TXT)",
 		"List Rate Limited Wait": "API istek sınırına ulaşıldı · {{n}} sn bekleyip tekrar deneyin",
@@ -10828,6 +10959,8 @@
 		"Images Embed": "嵌入文件 (base64)",
 		"Images Omit": "省略图片",
 		"Images Files": "另存为单独文件 (.zip)",
+		"Export Files": "保存文件",
+		"Export Files Description": "在 Markdown 和 JSON (ZIP) 导出中，把你上传的文件和 ChatGPT 生成的文件（如 PDF、DOCX）保存到 files 文件夹。",
 		Sources: "来源",
 		"Canvas Created": "画布：{{title}}",
 		"Canvas Updated": "画布：{{title}}（已编辑）",
@@ -10862,6 +10995,10 @@
 		"Export Report Title Label": "对话标题",
 		"Export Report Id Label": "对话 ID",
 		"Export Report Reason Label": "失败原因",
+		"Export Report File Label": "文件",
+		"Export Report Files Skipped": "未保存的文件：{{n}}",
+		"Export Report Files Skipped Records": "未保存的文件：",
+		"Files Not Saved": "部分文件无法保存，导出中保留它们的原始链接。\n\n{{list}}",
 		"Download Failures JSON": "下载失败记录 (JSON)",
 		"Download Failures TXT": "下载失败记录 (TXT)",
 		"List Rate Limited Wait": "请求过于频繁 · 请等待 {{n}} 秒后重试",
@@ -10924,6 +11061,8 @@
 		"Images Embed": "嵌入檔案 (base64)",
 		"Images Omit": "省略圖片",
 		"Images Files": "另存為獨立檔案 (.zip)",
+		"Export Files": "儲存檔案",
+		"Export Files Description": "在 Markdown 和 JSON (ZIP) 匯出中，把你上傳的檔案和 ChatGPT 產生的檔案（如 PDF、DOCX）存到 files 資料夾。",
 		Sources: "來源",
 		"Canvas Created": "畫布：{{title}}",
 		"Canvas Updated": "畫布：{{title}}（已編輯）",
@@ -10958,6 +11097,10 @@
 		"Export Report Title Label": "對話標題",
 		"Export Report Id Label": "對話 ID",
 		"Export Report Reason Label": "失敗原因",
+		"Export Report File Label": "檔案",
+		"Export Report Files Skipped": "未儲存的檔案：{{n}}",
+		"Export Report Files Skipped Records": "未儲存的檔案：",
+		"Files Not Saved": "部分檔案無法儲存，匯出中保留它們的原始連結。\n\n{{list}}",
 		"Download Failures JSON": "下載失敗記錄 (JSON)",
 		"Download Failures TXT": "下載失敗記錄 (TXT)",
 		"List Rate Limited Wait": "請求太頻繁 · 請等 {{n}} 秒後再試",
@@ -11222,10 +11365,9 @@
 			if (ref.type === "file" && replacement) fileReplacements.add(replacement);
 		}
 		output = output.replaceAll(WritingDirectiveRegex, (_, attributes, content) => {
-			const subject = /(?:^|\s)subject="([^"]*)"/.exec(attributes)?.[1];
 			return formatWritingBlock({
 				content,
-				subject
+				subject: /(?:^|\s)subject="([^"]*)"/.exec(attributes)?.[1]
 			}, outputType);
 		});
 		for (const replacement of fileReplacements) {
@@ -11627,6 +11769,101 @@
 		}
 		return `${sanitizeFileName(truncateName(sanitizeFileName(fill(_title)), 150 - extension.length, 240 - nameSize(extension).bytes)) || "Untitled"}${extension}`;
 	}
+	var FILES_DIR = "files";
+	var FILE_CONCURRENCY = 4;
+	function getFilesEnabled() {
+		return ScriptStorage.get("exporter:enable_files") ?? false;
+	}
+	var SandboxFileLinkRegex = /(?<!!)\[[^\]\n]*\]\((sandbox:\/mnt\/data\/(?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"\n]*")?\)/g;
+	function toMarkdownUrl(path) {
+		return path.split("/").map((segment) => encodeURIComponent(segment).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
+	}
+	function replaceSandboxLink(text, link, url) {
+		return text.replace(SandboxFileLinkRegex, (match, matchedLink) => {
+			if (matchedLink !== link) return match;
+			const start = match.indexOf("](") + 2;
+			return match.slice(0, start) + url + match.slice(start + link.length);
+		});
+	}
+	function getStringParts(message) {
+		const { content } = message;
+		if (content.content_type !== "text" && content.content_type !== "multimodal_text") return [];
+		return Array.isArray(content.parts) ? content.parts : [];
+	}
+	function collectFileSources(conversation, conversationId) {
+		const byKey = new Map();
+		const add = (key, source) => {
+			const sources = byKey.get(key);
+			if (sources) sources.push(source);
+			else byKey.set(key, [source]);
+		};
+		for (const node of Object.values(conversation.mapping)) {
+			const message = node.message;
+			if (!message?.content) continue;
+			for (const attachment of getFileAttachments(message)) add(attachment.id, {
+				download: () => fetchAttachmentFile(attachment.id),
+				fallbackName: attachment.name,
+				fallbackId: attachment.id,
+				replace: (path) => {
+					attachment.export_path = path;
+				}
+			});
+			if (message.author.role !== "assistant" || !conversationId) continue;
+			const parts = getStringParts(message);
+			parts.forEach((part, index) => {
+				if (typeof part !== "string") return;
+				for (const [, link] of part.matchAll(SandboxFileLinkRegex)) add(`${message.id}\n${link}`, {
+					download: () => fetchSandboxFile(conversationId, message.id, link),
+					fallbackName: link.split("/").pop() || "file",
+					fallbackId: message.id,
+					replace: (path) => {
+						parts[index] = replaceSandboxLink(parts[index], link, toMarkdownUrl(path));
+					}
+				});
+			});
+		}
+		return Array.from(byKey.values()).map((sources) => ({
+			...sources[0],
+			replace: (path) => sources.forEach((source) => source.replace(path))
+		}));
+	}
+	function decodeName(name) {
+		try {
+			return decodeURIComponent(name);
+		} catch {
+			return name;
+		}
+	}
+	async function saveConversationFiles(conversation, files, skipped = []) {
+		const copy = structuredClone(conversation);
+		const conversationId = copy.id ?? copy.conversation_id;
+		await runConcurrently(collectFileSources(copy, conversationId), FILE_CONCURRENCY, async (source) => {
+			try {
+				const file = await source.download();
+				const name = sanitizeFileName(file.fileName || decodeName(source.fallbackName)) || "file";
+				const path = `${FILES_DIR}/${sanitizeFileName(file.fileId || source.fallbackId) || "file"}/${name}`;
+				files.set(path, file.blob);
+				source.replace(path);
+			} catch (error) {
+				console.warn(`[Exporter] Could not save "${source.fallbackName}"`, error);
+				skipped.push({
+					conversationId: conversationId ?? "",
+					title: copy.title || "Untitled",
+					fileName: decodeName(source.fallbackName),
+					reason: error instanceof Error && error.message ? error.message : String(error)
+				});
+			}
+		});
+		return copy;
+	}
+	function formatSkippedFiles(skipped) {
+		return skipped.map((file) => `- ${file.fileName}: ${file.reason}`).join("\n");
+	}
+	function addConversationFilesToZip(zip, files) {
+		files.forEach((blob, path) => {
+			zip.file(path, blob.arrayBuffer());
+		});
+	}
 	var ASSETS_DIR = "assets";
 	var IMAGE_EXTENSIONS = {
 		"image/jpeg": "jpg",
@@ -11668,7 +11905,8 @@
 		return {
 			usedFileNames: new Set(),
 			writtenConversationIds: new Set(),
-			writtenAssets: new Set()
+			writtenAssets: new Set(),
+			writtenFiles: new Set()
 		};
 	}
 	function getDirectoryPicker() {
@@ -11747,24 +11985,32 @@
 	async function runBatchExport({ conversations, extWithDot, zipName, target = { kind: "zip" }, buildConversation }) {
 		const succeeded = [];
 		const failed = [];
+		const skippedFiles = [];
 		let abortedByFatalError;
 		const isFolder = target.kind === "folder";
 		const session = isFolder ? target.session ?? createFolderExportSession() : null;
 		const usedNames = session ? session.usedFileNames : new Set();
 		const writtenIds = session ? session.writtenConversationIds : new Set();
 		const writtenAssets = session ? session.writtenAssets : new Set();
+		const writtenFiles = session ? session.writtenFiles : new Set();
 		const zip = isFolder ? null : new jszip.default();
 		const zipAssets = new Map();
+		const zipFiles = new Map();
 		for (const conversation of conversations) {
 			if (conversation.id && writtenIds.has(conversation.id)) continue;
 			try {
-				const { fileName, content, assets } = await buildConversation(conversation);
+				const { fileName, content, assets, files, skippedFiles: skipped } = await buildConversation(conversation);
 				const uniqueFileName = ensureUniqueFileName(fileName, usedNames, extWithDot);
 				if (isFolder) {
 					if (assets && assets.size > 0) for (const [assetName, base64] of assets.entries()) {
 						if (writtenAssets.has(assetName)) continue;
 						await writeFileToFolder(target.directory, `assets/${assetName}`, base64ToBlob(base64));
 						writtenAssets.add(assetName);
+					}
+					for (const [path, blob] of files ?? []) {
+						if (writtenFiles.has(path)) continue;
+						await writeFileToFolder(target.directory, path, blob);
+						writtenFiles.add(path);
 					}
 					const fallbackName = conversation.id ? `${conversation.id}${extWithDot}` : void 0;
 					await writeFileToFolder(target.directory, uniqueFileName, content, fallbackName);
@@ -11773,9 +12019,11 @@
 					if (assets && assets.size > 0) assets.forEach((base64, assetName) => {
 						zipAssets.set(assetName, base64);
 					});
+					files?.forEach((blob, path) => zipFiles.set(path, blob));
 				}
 				if (conversation.id) writtenIds.add(conversation.id);
 				succeeded.push(conversation);
+				if (skipped) skippedFiles.push(...skipped);
 			} catch (error) {
 				const reason = formatExportError(error);
 				console.error(`[Exporter] Failed to export conversation "${conversation.title || "Untitled"}" (${conversation.id}):`, error);
@@ -11792,12 +12040,14 @@
 		}
 		if (!isFolder && succeeded.length > 0) {
 			addImageFilesToZip(zip, zipAssets);
+			addConversationFilesToZip(zip, zipFiles);
 			await downloadZip(zip, zipName);
 		}
 		return {
 			succeeded,
 			failed,
-			abortedByFatalError
+			abortedByFatalError,
+			skippedFiles
 		};
 	}
 	function standardizeLineBreaks(text) {
@@ -12083,7 +12333,7 @@
 	var crcTable = new Uint32Array(256);
 	for (let index = 0; index < crcTable.length; index++) {
 		let value = index;
-		for (let bit = 0; bit < 8; bit++) value = value & 1 ? 3988292384 ^ value >>> 1 : value >>> 1;
+		for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ value >>> 1 : value >>> 1;
 		crcTable[index] = value >>> 0;
 	}
 	function writeUint32(target, offset, value) {
@@ -12097,9 +12347,9 @@
 		writeUint32(chunk, 0, data.length);
 		chunk.set(type, 4);
 		chunk.set(data, 8);
-		let crc = 4294967295;
+		let crc = 0xffffffff;
 		for (let index = 4; index < 8 + data.length; index++) crc = crcTable[(crc ^ chunk[index]) & 255] ^ crc >>> 8;
-		writeUint32(chunk, 8 + data.length, (crc ^ 4294967295) >>> 0);
+		writeUint32(chunk, 8 + data.length, (crc ^ 0xffffffff) >>> 0);
 		return chunk;
 	}
 	function pngHeader(width, height) {
@@ -13019,6 +13269,7 @@
 	}
 	async function exportAllToJson(fileNameFormat, apiConversations, _metaList, projectName, partIndex, totalParts, target) {
 		const extractImages = getImageMode() === "files";
+		const filesEnabled = getFilesEnabled();
 		return runBatchExport({
 			conversations: apiConversations,
 			extWithDot: ".json",
@@ -13029,7 +13280,10 @@
 			target,
 			buildConversation: async (rawConversation) => {
 				const assets = new Map();
-				const prepared = extractImages ? await extractImageFiles(rawConversation, assets) : rawConversation;
+				const files = new Map();
+				const skippedFiles = [];
+				let prepared = extractImages ? await extractImageFiles(rawConversation, assets) : rawConversation;
+				if (filesEnabled) prepared = await saveConversationFiles(prepared, files, skippedFiles);
 				return {
 					fileName: getFileNameWithFormat(fileNameFormat, "json", {
 						title: prepared.title || "ChatGPT Conversation",
@@ -13038,7 +13292,9 @@
 						updateTime: prepared.update_time
 					}),
 					content: conversationToJson(prepared),
-					assets
+					assets,
+					files,
+					skippedFiles
 				};
 			}
 		});
@@ -13063,6 +13319,9 @@
 		const assets = new Map();
 		let rawConversation = await loadImages(await fetchConversation(chatId), imageMode);
 		if (imageMode === "files") rawConversation = await extractImageFiles(rawConversation, assets);
+		const files = new Map();
+		const skippedFiles = [];
+		if (getFilesEnabled()) rawConversation = await saveConversationFiles(rawConversation, files, skippedFiles);
 		const enableThinking = ScriptStorage.get("exporter:enable_thinking") ?? false;
 		const conversation = processConversation(rawConversation, {
 			enableThinking,
@@ -13075,19 +13334,21 @@
 			createTime: conversation.createTime,
 			updateTime: conversation.updateTime
 		});
-		if (assets.size === 0) {
-			downloadFile(fileName, "text/markdown", markdown);
-			return true;
+		if (assets.size === 0 && files.size === 0) downloadFile(fileName, "text/markdown", markdown);
+		else {
+			const zip = new jszip.default();
+			zip.file(fileName, markdown);
+			addImageFilesToZip(zip, assets);
+			addConversationFilesToZip(zip, files);
+			downloadFile(fileName.replace(/\.md$/, ".zip"), "application/zip", await generateZip(zip));
 		}
-		const zip = new jszip.default();
-		zip.file(fileName, markdown);
-		addImageFilesToZip(zip, assets);
-		downloadFile(fileName.replace(/\.md$/, ".zip"), "application/zip", await generateZip(zip));
+		if (skippedFiles.length > 0) alert(i18n.t("Files Not Saved", { list: formatSkippedFiles(skippedFiles) }));
 		return true;
 	}
 	async function exportAllToMarkdown(fileNameFormat, apiConversations, metaList, projectName, partIndex, totalParts, target) {
 		const enableThinking = ScriptStorage.get("exporter:enable_thinking") ?? false;
 		const imageMode = getImageMode();
+		const filesEnabled = getFilesEnabled();
 		return runBatchExport({
 			conversations: apiConversations,
 			extWithDot: ".md",
@@ -13098,7 +13359,11 @@
 			target,
 			buildConversation: async (rawConversation) => {
 				const assets = new Map();
-				const conversation = processConversation(imageMode === "files" ? await extractImageFiles(rawConversation, assets) : rawConversation, {
+				const files = new Map();
+				const skippedFiles = [];
+				let prepared = imageMode === "files" ? await extractImageFiles(rawConversation, assets) : rawConversation;
+				if (filesEnabled) prepared = await saveConversationFiles(prepared, files, skippedFiles);
+				const conversation = processConversation(prepared, {
 					enableThinking,
 					canvasLabels: i18n.t
 				});
@@ -13110,7 +13375,9 @@
 						updateTime: conversation.updateTime
 					}),
 					content: conversationToMarkdown(conversation, metaList, imageMode),
-					assets
+					assets,
+					files,
+					skippedFiles
 				};
 			}
 		});
@@ -13176,7 +13443,7 @@
 			else if (enablePromptHeadings) postSteps.push((input) => nestHeadingsInSource(input, 2));
 			const postProcess = (input) => postSteps.reduce((acc, fn) => fn(acc), input);
 			const content = transformContent$1(message.content, message.metadata, postProcess, renderImage);
-			const attachments = getFileAttachmentNames(message).map((name) => `- 📎 ${name}`).join("\n");
+			const attachments = getFileAttachments(message).map(({ name, export_path }) => export_path ? `- 📎 [${escapeMarkdownText$1(name)}](${toMarkdownUrl(export_path)})` : `- 📎 ${name}`).join("\n");
 			const attachmentsBlock = attachments ? `\n\n${attachments}` : "";
 			return `${header}${timestampHtml}${thinkingBlock}${content}${attachmentsBlock}`;
 		}).filter(Boolean).join("\n\n")}`;
@@ -13679,7 +13946,6 @@
 			this.eventEmitter.emit("done", this.results);
 		}
 	};
-	_css(".ce-checkbox {\n    position: relative;\n    display: flex;\n    font-size: 16px;\n    vertical-align: middle;\n}\n\n.ce-checkbox * {\n    cursor: pointer;\n}\n\n.ce-checkbox[disabled] {\n    opacity: 0.7;\n}\n\n.ce-checkbox[disabled] * {\n    cursor: not-allowed;\n}\n\n.ce-checkbox input {\n    position: absolute;\n    opacity: 0;\n    width: 100%;\n    height: 100%;\n    top: 0;\n    left: 0;\n    margin: 0;\n    padding: 0;\n}\n\n.ce-checkbox-icon {\n    display: inline-flex;\n    align-items: center;\n    position: relative;\n    vertical-align: middle;\n    font-size: 1.5rem;\n}\n\n.ce-checkbox input:checked ~ svg {\n    color: var(--ce-accent);\n}\n\n.ce-checkbox-label {\n    margin-left: 0.5rem;\n    font-size: 1rem;\n    line-height: 1.5;\n}\n");
 	function FileCode() {
 		return o("svg", {
 			xmlns: "http://www.w3.org/2000/svg",
@@ -13921,6 +14187,7 @@
 			]
 		});
 	}
+	_css(".ce-checkbox {\n    position: relative;\n    display: flex;\n    font-size: 16px;\n    vertical-align: middle;\n}\n\n.ce-checkbox * {\n    cursor: pointer;\n}\n\n.ce-checkbox[disabled] {\n    opacity: 0.7;\n}\n\n.ce-checkbox[disabled] * {\n    cursor: not-allowed;\n}\n\n.ce-checkbox input {\n    position: absolute;\n    opacity: 0;\n    width: 100%;\n    height: 100%;\n    top: 0;\n    left: 0;\n    margin: 0;\n    padding: 0;\n}\n\n.ce-checkbox-icon {\n    display: inline-flex;\n    align-items: center;\n    position: relative;\n    vertical-align: middle;\n    font-size: 1.5rem;\n}\n\n.ce-checkbox input:checked ~ svg {\n    color: var(--ce-accent);\n}\n\n.ce-checkbox-label {\n    margin-left: 0.5rem;\n    font-size: 1rem;\n    line-height: 1.5;\n}\n");
 	var CheckBox = ({ className, checked = false, disabled, label, onCheckedChange }) => {
 		const [isChecked, setChecked] = h(checked);
 		const onChange = (e) => {
@@ -13981,6 +14248,8 @@
 		setEnablePromptHeadings: (_) => {},
 		imageMode: defaultImageMode,
 		setImageMode: (_) => {},
+		enableFiles: false,
+		setEnableFiles: (_) => {},
 		exportAllLimit: defaultExportAllLimit,
 		setExportAllLimit: (_) => {},
 		resetDefault: () => {}
@@ -13997,6 +14266,7 @@
 		const [enableSources, setEnableSources] = useGMStorage(KEY_SOURCES_ENABLED, true);
 		const [enablePromptHeadings, setEnablePromptHeadings] = useGMStorage(KEY_PROMPT_HEADINGS_ENABLED, false);
 		const [imageMode, setImageMode] = useGMStorage(KEY_IMAGE_MODE, defaultImageMode);
+		const [enableFiles, setEnableFiles] = useGMStorage(KEY_FILES_ENABLED, false);
 		const [exportAllLimit, setExportAllLimit] = useGMStorage(KEY_EXPORT_ALL_LIMIT, defaultExportAllLimit);
 		const resetDefault = T$1(() => {
 			setFormat(defaultFormat);
@@ -14007,6 +14277,7 @@
 			setEnableSources(true);
 			setEnablePromptHeadings(false);
 			setImageMode(defaultImageMode);
+			setEnableFiles(false);
 			setExportAllLimit(defaultExportAllLimit);
 		}, [
 			setFormat,
@@ -14017,6 +14288,7 @@
 			setEnableSources,
 			setEnablePromptHeadings,
 			setImageMode,
+			setEnableFiles,
 			setExportAllLimit
 		]);
 		const value = F$1(() => ({
@@ -14042,6 +14314,8 @@
 			setEnablePromptHeadings,
 			imageMode,
 			setImageMode,
+			enableFiles,
+			setEnableFiles,
 			exportAllLimit,
 			setExportAllLimit,
 			resetDefault
@@ -14068,6 +14342,8 @@
 			setEnablePromptHeadings,
 			imageMode,
 			setImageMode,
+			enableFiles,
+			setEnableFiles,
 			exportAllLimit,
 			setExportAllLimit,
 			resetDefault
@@ -14101,11 +14377,16 @@
 			"",
 			i18n.t("Export Report Total", { n: report.total }),
 			i18n.t("Export Report Succeeded", { n: report.succeeded }),
-			i18n.t("Export Report Failed", { n: report.failed.length })
+			i18n.t("Export Report Failed", { n: report.failed.length }),
+			...report.skippedFiles.length > 0 ? [i18n.t("Export Report Files Skipped", { n: report.skippedFiles.length })] : []
 		];
 		if (report.failed.length > 0) {
 			lines.push("", i18n.t("Export Report Failed Records"));
 			for (const item of report.failed) lines.push(`- ${i18n.t("Export Report Title Label")}: ${item.title}`, `  ${i18n.t("Export Report Id Label")}: ${item.id || "—"}`, `  ${i18n.t("Export Report Reason Label")}: ${item.reason}`);
+		}
+		if (report.skippedFiles.length > 0) {
+			lines.push("", i18n.t("Export Report Files Skipped Records"));
+			for (const item of report.skippedFiles) lines.push(`- ${i18n.t("Export Report File Label")}: ${item.fileName}`, `  ${i18n.t("Export Report Title Label")}: ${item.title}`, `  ${i18n.t("Export Report Id Label")}: ${item.conversationId || "—"}`, `  ${i18n.t("Export Report Reason Label")}: ${item.reason}`);
 		}
 		return lines.join("\n");
 	}
@@ -14120,7 +14401,8 @@
 				failedCount: report.failed.length,
 				...report.abortedReason ? { abortedReason: report.abortedReason } : {},
 				...report.cancelled ? { cancelled: true } : {},
-				failures: report.failed
+				failures: report.failed,
+				...report.skippedFiles.length > 0 ? { skippedFiles: report.skippedFiles } : {}
 			};
 			downloadFile(`chatgpt-export-failures-${stamp}.json`, "application/json", JSON.stringify(payload, null, 2));
 			return;
@@ -14174,8 +14456,7 @@
 					className: "ce-select",
 					value: selected ?? "",
 					onChange: (e) => {
-						const val = e.currentTarget.value;
-						setSelected(val || null);
+						setSelected(e.currentTarget.value || null);
 					},
 					children: [o("option", {
 						value: "",
@@ -14488,7 +14769,8 @@
 		const exportStatsRef = _$1({
 			total: 0,
 			succeeded: 0,
-			failed: []
+			failed: [],
+			skippedFiles: []
 		});
 		const [exportReport, setExportReport] = h(null);
 		const fetchGenRef = _$1(0);
@@ -14620,13 +14902,14 @@
 				total: stats.total,
 				succeeded: stats.succeeded,
 				failed: [...stats.failed],
+				skippedFiles: [...stats.skippedFiles],
 				abortedReason: stats.abortedReason,
 				cancelled,
 				format: exportType,
 				completedAt: new Date().toISOString()
 			};
 			setExportReport(report);
-			if (report.failed.length > 0 || report.abortedReason) console.warn("[Exporter] Export finished with issues:", report);
+			if (report.failed.length > 0 || report.skippedFiles.length > 0 || report.abortedReason) console.warn("[Exporter] Export finished with issues:", report);
 		}, [exportType]);
 		p(() => {
 			const off = requestQueue.on("done", async (results) => {
@@ -14646,6 +14929,7 @@
 				const batchResult = await exportBatch(results, partIndex, totalBatches);
 				exportStatsRef.current.succeeded += batchResult.succeeded.length;
 				exportStatsRef.current.failed.push(...batchResult.failed);
+				exportStatsRef.current.skippedFiles.push(...batchResult.skippedFiles ?? []);
 				if (batchResult.abortedByFatalError) {
 					exportStatsRef.current.abortedReason = batchResult.abortedByFatalError;
 					finishExport();
@@ -14720,7 +15004,8 @@
 			exportStatsRef.current = {
 				total: selected.length,
 				succeeded: 0,
-				failed: []
+				failed: [],
+				skippedFiles: []
 			};
 			const chunks = chunkArray(selected, 100);
 			pendingBatchesRef.current = chunks;
@@ -14750,7 +15035,8 @@
 			exportStatsRef.current = {
 				total: results.length,
 				succeeded: 0,
-				failed: []
+				failed: [],
+				skippedFiles: []
 			};
 			const chunks = chunkArray(results, 100);
 			setProcessing(true);
@@ -14772,6 +15058,7 @@
 				const batchResult = await exportBatch(chunks[i], i + 1, chunks.length);
 				exportStatsRef.current.succeeded += batchResult.succeeded.length;
 				exportStatsRef.current.failed.push(...batchResult.failed);
+				exportStatsRef.current.skippedFiles.push(...batchResult.skippedFiles ?? []);
 				processedCount += chunks[i].length;
 				setProgress({
 					total: results.length,
@@ -15111,9 +15398,20 @@
 					checked: saveToFolder,
 					disabled: processing,
 					onCheckedChange: setSaveToFolder
-				}), o("p", {
-					className: "ce-folder-option-description",
-					children: t("Save to Folder Description")
+				}), o("span", {
+					className: "ce-help",
+					children: [o("button", {
+						type: "button",
+						className: "ce-help-trigger",
+						"aria-label": t("Save to Folder"),
+						"aria-describedby": "ce-folder-option-help",
+						children: "?"
+					}), o("span", {
+						id: "ce-folder-option-help",
+						role: "tooltip",
+						className: "ce-help-tooltip",
+						children: t("Save to Folder Description")
+					})]
 				})]
 			}),
 			totalBatches > 1 && !processing && !toFolder && o("p", {
@@ -15175,54 +15473,78 @@
 						children: [
 							o("span", { children: t("Export Report Total", { n: exportReport.total }) }),
 							o("span", { children: t("Export Report Succeeded", { n: exportReport.succeeded }) }),
-							o("span", { children: t("Export Report Failed", { n: exportReport.failed.length }) })
+							o("span", { children: t("Export Report Failed", { n: exportReport.failed.length }) }),
+							exportReport.skippedFiles.length > 0 && o("span", { children: t("Export Report Files Skipped", { n: exportReport.skippedFiles.length }) })
 						]
 					}),
 					exportReport.failed.length === 0 && !exportReport.abortedReason && !exportReport.cancelled && o("div", {
 						className: "ce-export-report-ok",
 						children: t("Export Report All Succeeded", { n: exportReport.succeeded })
 					}),
-					exportReport.failed.length > 0 && o(k$1, { children: [
-						o("div", {
-							className: "ce-export-report-failures-title",
-							children: t("Export Report Failed Records")
-						}),
-						o("ul", {
-							className: "ce-export-report-list",
-							children: exportReport.failed.map((item) => o("li", {
-								className: "ce-export-report-item",
-								children: [
-									o("div", { children: [
-										t("Export Report Title Label"),
-										": ",
-										item.title
-									] }),
-									o("div", { children: [
-										t("Export Report Id Label"),
-										": ",
-										item.id || "—"
-									] }),
-									o("div", { children: [
-										t("Export Report Reason Label"),
-										": ",
-										item.reason
-									] })
-								]
-							}, `${item.id}|${item.title}|${item.reason}`))
-						}),
-						o("div", {
-							className: "ce-export-report-actions",
-							children: [o("button", {
-								className: "ce-button ce-button-neutral",
-								onClick: () => downloadFailureReport(exportReport, "json"),
-								children: t("Download Failures JSON")
-							}), o("button", {
-								className: "ce-button ce-button-neutral",
-								onClick: () => downloadFailureReport(exportReport, "txt"),
-								children: t("Download Failures TXT")
-							})]
-						})
-					] })
+					exportReport.failed.length > 0 && o(k$1, { children: [o("div", {
+						className: "ce-export-report-failures-title",
+						children: t("Export Report Failed Records")
+					}), o("ul", {
+						className: "ce-export-report-list",
+						children: exportReport.failed.map((item) => o("li", {
+							className: "ce-export-report-item",
+							children: [
+								o("div", { children: [
+									t("Export Report Title Label"),
+									": ",
+									item.title
+								] }),
+								o("div", { children: [
+									t("Export Report Id Label"),
+									": ",
+									item.id || "—"
+								] }),
+								o("div", { children: [
+									t("Export Report Reason Label"),
+									": ",
+									item.reason
+								] })
+							]
+						}, `${item.id}|${item.title}|${item.reason}`))
+					})] }),
+					exportReport.skippedFiles.length > 0 && o(k$1, { children: [o("div", {
+						className: "ce-export-report-failures-title",
+						children: t("Export Report Files Skipped Records")
+					}), o("ul", {
+						className: "ce-export-report-list",
+						children: exportReport.skippedFiles.map((item) => o("li", {
+							className: "ce-export-report-item",
+							children: [
+								o("div", { children: [
+									t("Export Report File Label"),
+									": ",
+									item.fileName
+								] }),
+								o("div", { children: [
+									t("Export Report Title Label"),
+									": ",
+									item.title
+								] }),
+								o("div", { children: [
+									t("Export Report Reason Label"),
+									": ",
+									item.reason
+								] })
+							]
+						}, `${item.conversationId}|${item.fileName}|${item.reason}`))
+					})] }),
+					(exportReport.failed.length > 0 || exportReport.skippedFiles.length > 0) && o("div", {
+						className: "ce-export-report-actions",
+						children: [o("button", {
+							className: "ce-button ce-button-neutral",
+							onClick: () => downloadFailureReport(exportReport, "json"),
+							children: t("Download Failures JSON")
+						}), o("button", {
+							className: "ce-button ce-button-neutral",
+							onClick: () => downloadFailureReport(exportReport, "txt"),
+							children: t("Download Failures TXT")
+						})]
+					})
 				]
 			}),
 			processing ? o("button", {
@@ -15471,7 +15793,7 @@
 		});
 	}
 	var SettingDialog = ({ open, onOpenChange }) => {
-		const { format, setFormat, enableTimestamp, setEnableTimestamp, timeStamp24H, setTimeStamp24H, enableTimestampHTML, setEnableTimestampHTML, enableTimestampMarkdown, setEnableTimestampMarkdown, enableMeta, setEnableMeta, exportMetaList, setExportMetaList, enableThinking, setEnableThinking, enableSources, setEnableSources, enablePromptHeadings, setEnablePromptHeadings, imageMode, setImageMode, exportAllLimit, setExportAllLimit } = useSettingContext();
+		const { format, setFormat, enableTimestamp, setEnableTimestamp, timeStamp24H, setTimeStamp24H, enableTimestampHTML, setEnableTimestampHTML, enableTimestampMarkdown, setEnableTimestampMarkdown, enableMeta, setEnableMeta, exportMetaList, setExportMetaList, enableThinking, setEnableThinking, enableSources, setEnableSources, enablePromptHeadings, setEnablePromptHeadings, imageMode, setImageMode, enableFiles, setEnableFiles, exportAllLimit, setExportAllLimit } = useSettingContext();
 		const { t, i18n } = useTranslation();
 		const _title = useTitle();
 		const date = dateStr();
@@ -15663,6 +15985,23 @@
 										]
 									}) })
 								] })
+							}),
+							o("div", {
+								className: "ce-setting-card",
+								children: [o("div", { children: [o("dt", {
+									className: "ce-setting-title",
+									children: t("Export Files")
+								}), o("dd", {
+									className: "ce-setting-desc",
+									children: t("Export Files Description")
+								})] }), o("div", {
+									className: "ce-setting-control",
+									children: o(Toggle, {
+										label: "",
+										checked: enableFiles,
+										onCheckedUpdate: setEnableFiles
+									})
+								})]
 							}),
 							o("div", {
 								className: "ce-setting-card",
@@ -15880,7 +16219,7 @@
 	};
 	_css("/*\n * The exporter owns all of its styles. The only things it takes from\n * ChatGPT are the theme variables below, each with a fallback so the UI\n * still works when ChatGPT renames or drops one, and the light/dark switch.\n */\n\nhtml {\n    --ce-text-primary: var(--color-text-primary, #0d0d0d);\n    --ce-text-secondary: var(--color-text-secondary, #5d5d5d);\n    --ce-text-tertiary: var(--color-text-tertiary, #8f8f8f);\n    --ce-border: var(--color-token-border-default, #0000001a);\n    --ce-border-light: var(--color-token-border-light, #0000000d);\n    --ce-hover: var(--color-token-list-hover-background, #0000000d);\n    /* ChatGPT's switches use this, and it follows the accent in Appearance. */\n    --ce-accent: var(--color-chart-blue, #3a83f7);\n    --ce-danger: var(--color-text-danger, #fa423e);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #ececec);\n\n    --ce-control-border: #6f6e77;\n    --ce-menu-surface: #ffffff;\n    --ce-menu-border: #0d0d0d26;\n    --ce-dialog-surface: #f3f3f3;\n    --ce-dialog-surface-plain: #ffffff;\n    --ce-card-surface: #ffffff;\n    --ce-input-surface: #fafafa;\n    --ce-track: rgb(229 231 235);\n    --ce-list-header-surface: #f9fafb;\n}\n\n:is(.dark, [data-theme=\"dark\"]) {\n    --ce-text-primary: var(--color-text-primary, #ededed);\n    --ce-text-secondary: var(--color-text-secondary, #cdcdcd);\n    --ce-text-tertiary: var(--color-text-tertiary, #afafaf);\n    --ce-border: var(--color-token-border-default, #ffffff26);\n    --ce-border-light: var(--color-token-border-light, #ffffff0d);\n    --ce-hover: var(--color-token-list-hover-background, #ffffff1a);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #212121);\n    --ce-danger: var(--color-text-danger, #ff6764);\n\n    --ce-menu-surface: #2a2a2a;\n    --ce-menu-border: var(--color-token-border-default, #ffffff26);\n    --ce-dialog-surface: #2a2a2a;\n    --ce-dialog-surface-plain: #2a2a2a;\n    --ce-card-surface: rgb(255 255 255 / 5%);\n    --ce-input-surface: #2f2f2f;\n    --ce-track: rgb(255 255 255 / 10%);\n    --ce-list-header-surface: #1f2937;\n}\n\n/*\n * Reset everything under our roots, so ChatGPT's base styles neither help\n * nor break us. :where() keeps it at zero specificity, so any of our own\n * class rules win over it.\n */\n:where(.ce-root, .ce-root *, .ce-root ::before, .ce-root ::after) {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    border: 0 solid;\n}\n\n:where(.ce-root :is(button, input, select, textarea)) {\n    font: inherit;\n    color: inherit;\n}\n\n/* A background drops the native look of a range input, so leave it alone. */\n:where(.ce-root :is(button, input:not([type=\"range\"]), select, textarea)) {\n    background-color: transparent;\n}\n\n:where(.ce-root :is(button, select, [role=\"button\"])) {\n    cursor: pointer;\n}\n\n:where(.ce-root :is(ul, ol)) {\n    list-style: none;\n}\n\n:where(.ce-root svg) {\n    display: block;\n    flex-shrink: 0;\n}\n\n:where(.ce-root [hidden]) {\n    display: none;\n}\n\n.ce-icon {\n    width: 1rem;\n    height: 1rem;\n}\n\n.ce-icon-sm {\n    width: 0.75rem;\n    height: 0.75rem;\n}\n\n.ce-icon-md {\n    width: 1.25rem;\n    height: 1.25rem;\n}\n\n.ce-icon-lg {\n    width: 1.5rem;\n    height: 1.5rem;\n}\n\n.ce-hstack {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.ce-mt-2 {\n    margin-top: 0.5rem;\n}\n\n.ce-truncate {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n@keyframes ce-fade-in {\n    from {\n        opacity: 0;\n    }\n    to {\n        opacity: 1;\n    }\n}\n\n@keyframes ce-slide-up {\n    from {\n        transform: translateY(100%);\n    }\n    to {\n        transform: translateY(0);\n    }\n}\n\n@keyframes ce-pointer-fade-in {\n    from {\n        opacity: 0;\n        pointer-events: none;\n    }\n    to {\n        opacity: 1;\n        pointer-events: auto;\n    }\n}\n\n@keyframes ce-rotate {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ce-circular-dash {\n    0% {\n        stroke-dasharray: 1px, 200px;\n        stroke-dashoffset: 0;\n    }\n    50% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -15px;\n    }\n    100% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -125px;\n    }\n}\n");
 	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
-	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    right: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding: 0 2rem 0 0.5rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-left: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding: 2px 2rem 2px 0.5rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: left;\n    padding-left: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-left: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    margin-top: 10px;\n}\n\n.ce-folder-option-description {\n    margin-top: 2px;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n.ce-export-report {\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n");
+	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    right: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding: 0 2rem 0 0.5rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-left: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding: 2px 2rem 2px 0.5rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: left;\n    padding-left: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-left: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    margin-top: 10px;\n}\n\n.ce-help {\n    position: relative;\n    display: inline-flex;\n}\n\n.ce-help-trigger {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 16px;\n    height: 16px;\n    border: 1px solid var(--ce-text-tertiary);\n    border-radius: 50%;\n    font-size: 11px;\n    font-weight: 600;\n    line-height: 1;\n    color: var(--ce-text-tertiary);\n    cursor: help;\n}\n\n.ce-help-trigger:hover,\n.ce-help-trigger:focus-visible {\n    border-color: var(--ce-text-secondary);\n    color: var(--ce-text-secondary);\n}\n\n/* Opens upward: the option sits at the bottom of the dialog, which clips. */\n.ce-help-tooltip {\n    position: absolute;\n    bottom: calc(100% + 6px);\n    left: -8px;\n    z-index: 1;\n    width: max-content;\n    max-width: 320px;\n    padding: 8px 10px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-menu-surface);\n    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);\n    font-size: 0.75rem;\n    line-height: 1.45;\n    color: var(--ce-text-primary);\n    visibility: hidden;\n    opacity: 0;\n    transition: opacity 120ms;\n    pointer-events: none;\n}\n\n.ce-help:hover .ce-help-tooltip,\n.ce-help-trigger:focus + .ce-help-tooltip {\n    visibility: visible;\n    opacity: 1;\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n/* Shrinks and scrolls on its own, so a long report does not push the\n   options below it out of the dialog, which clips instead of scrolling. */\n.ce-export-report {\n    flex-shrink: 1;\n    min-height: 96px;\n    overflow-y: auto;\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n");
 	function useCollapsedSidebar(container, isMobile) {
 		const [isCollapsed, setIsCollapsed] = h(false);
 		p(() => {
