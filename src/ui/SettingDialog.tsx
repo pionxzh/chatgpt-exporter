@@ -39,6 +39,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
         enableSources, setEnableSources,
         enablePromptHeadings, setEnablePromptHeadings,
         imageMode, setImageMode,
+        enableFiles, setEnableFiles,
         exportAllLimit, setExportAllLimit,
         /* eslint-enable antfu/consistent-list-newline */
     } = useSettingContext()
@@ -167,6 +168,19 @@ export const SettingDialog: FC<SettingDialogProps> = ({
                                     <option value="files">{t('Images Files')}</option>
                                 </select>
                             </dd>
+                        </div>
+                    </div>
+                    <div className="ce-setting-card">
+                        <div>
+                            <dt className="ce-setting-title">
+                                {t('Export Files')}
+                            </dt>
+                            <dd className="ce-setting-desc">
+                                {t('Export Files Description')}
+                            </dd>
+                        </div>
+                        <div className="ce-setting-control">
+                            <Toggle label="" checked={enableFiles} onCheckedUpdate={setEnableFiles} />
                         </div>
                     </div>
                     <div className="ce-setting-card">

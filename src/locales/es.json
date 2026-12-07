@@ -54,6 +54,8 @@
   "Images Embed": "Incrustar en el archivo (base64)",
   "Images Omit": "Omitir imágenes",
   "Images Files": "Guardar como archivos separados (.zip)",
+  "Export Files": "Guardar archivos",
+  "Export Files Description": "Guarda los archivos que subiste y los que generó ChatGPT, como PDF o DOCX, en una carpeta files en las exportaciones Markdown y JSON (ZIP).",
   "Sources": "Fuentes",
   "Canvas Created": "Lienzo: {{title}}",
   "Canvas Updated": "Lienzo: {{title}} (editado)",

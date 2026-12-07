@@ -54,6 +54,8 @@
   "Images Embed": "Встроить в файл (base64)",
   "Images Omit": "Не включать изображения",
   "Images Files": "Сохранить отдельными файлами (.zip)",
+  "Export Files": "Сохранять файлы",
+  "Export Files Description": "Сохранять загруженные вами файлы и файлы, созданные ChatGPT, например PDF или DOCX, в папку files при экспорте в Markdown и JSON (ZIP).",
   "Sources": "Источники",
   "Canvas Created": "Холст: {{title}}",
   "Canvas Updated": "Холст: {{title}} (изменён)",

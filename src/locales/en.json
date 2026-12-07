@@ -54,6 +54,8 @@
   "Images Embed": "Embed in the file (base64)",
   "Images Omit": "Leave out images",
   "Images Files": "Save as separate files (.zip)",
+  "Export Files": "Save Files",
+  "Export Files Description": "Save the files you uploaded and the files ChatGPT generated, such as PDF or DOCX, into a files folder in Markdown and JSON (ZIP) exports.",
   "Sources": "Sources",
   "Canvas Created": "Canvas: {{title}}",
   "Canvas Updated": "Canvas: {{title}} (edited)",

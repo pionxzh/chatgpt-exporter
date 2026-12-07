@@ -54,6 +54,8 @@
   "Images Embed": "Dosyaya göm (base64)",
   "Images Omit": "Görselleri çıkar",
   "Images Files": "Ayrı dosyalar olarak kaydet (.zip)",
+  "Export Files": "Dosyaları Kaydet",
+  "Export Files Description": "Yüklediğiniz dosyaları ve ChatGPT'nin oluşturduğu PDF veya DOCX gibi dosyaları, Markdown ve JSON (ZIP) dışa aktarımlarında files klasörüne kaydeder.",
   "Sources": "Kaynaklar",
   "Canvas Created": "Tuval: {{title}}",
   "Canvas Updated": "Tuval: {{title}} (düzenlendi)",

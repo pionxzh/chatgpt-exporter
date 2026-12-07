@@ -3,7 +3,9 @@ import { unsafeWindow } from 'vite-plugin-monkey/dist/client'
 import type { ApiConversationWithId } from '../api'
 import { downloadFile } from './download'
 import { ensureUniqueFileName } from './filename'
+import { addConversationFilesToZip } from './conversationFiles'
 import { addImageFilesToZip } from './imageFiles'
+import type { ConversationFiles } from './conversationFiles'
 
 export interface ExportFailure {
     id: string
@@ -24,6 +26,8 @@ export interface FolderExportSession {
     writtenConversationIds: Set<string>
     /** Content-hashed asset names already written in the current export run */
     writtenAssets: Set<string>
+    /** `files/<file id>/<name>` paths already written in the current export run */
+    writtenFiles: Set<string>
 }
 
 export function createFolderExportSession(): FolderExportSession {
@@ -31,6 +35,7 @@ export function createFolderExportSession(): FolderExportSession {
         usedFileNames: new Set(),
         writtenConversationIds: new Set(),
         writtenAssets: new Set(),
+        writtenFiles: new Set(),
     }
 }
 
@@ -170,6 +175,7 @@ export interface BuiltConversationFile {
     fileName: string
     content: string
     assets?: Map<string, string>
+    files?: ConversationFiles
 }
 
 export interface RunBatchExportOptions {
@@ -202,9 +208,11 @@ export async function runBatchExport({
     const usedNames = session ? session.usedFileNames : new Set<string>()
     const writtenIds = session ? session.writtenConversationIds : new Set<string>()
     const writtenAssets = session ? session.writtenAssets : new Set<string>()
+    const writtenFiles = session ? session.writtenFiles : new Set<string>()
 
     const zip = isFolder ? null : new JSZip()
     const zipAssets = new Map<string, string>()
+    const zipFiles: ConversationFiles = new Map()
 
     for (const conversation of conversations) {
         // Avoid rewriting a conversation already successfully written in this export run
@@ -213,7 +221,7 @@ export async function runBatchExport({
         }
 
         try {
-            const { fileName, content, assets } = await buildConversation(conversation)
+            const { fileName, content, assets, files } = await buildConversation(conversation)
             const uniqueFileName = ensureUniqueFileName(fileName, usedNames, extWithDot)
 
             if (isFolder) {
@@ -223,6 +231,11 @@ export async function runBatchExport({
                         await writeFileToFolder(target.directory, `assets/${assetName}`, base64ToBlob(base64))
                         writtenAssets.add(assetName)
                     }
+                }
+                for (const [path, blob] of files ?? []) {
+                    if (writtenFiles.has(path)) continue
+                    await writeFileToFolder(target.directory, path, blob)
+                    writtenFiles.add(path)
                 }
                 const fallbackName = conversation.id ? `${conversation.id}${extWithDot}` : undefined
                 await writeFileToFolder(target.directory, uniqueFileName, content, fallbackName)
@@ -234,6 +247,7 @@ export async function runBatchExport({
                         zipAssets.set(assetName, base64)
                     })
                 }
+                files?.forEach((blob, path) => zipFiles.set(path, blob))
             }
 
             if (conversation.id) writtenIds.add(conversation.id)
@@ -257,6 +271,7 @@ export async function runBatchExport({
 
     if (!isFolder && succeeded.length > 0) {
         addImageFilesToZip(zip!, zipAssets)
+        addConversationFilesToZip(zip!, zipFiles)
         await downloadZip(zip!, zipName)
     }
 

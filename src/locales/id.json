@@ -54,6 +54,8 @@
   "Images Embed": "Sematkan di file (base64)",
   "Images Omit": "Hilangkan gambar",
   "Images Files": "Simpan sebagai file terpisah (.zip)",
+  "Export Files": "Simpan File",
+  "Export Files Description": "Simpan file yang Anda unggah dan file yang dibuat ChatGPT, seperti PDF atau DOCX, ke folder files dalam ekspor Markdown dan JSON (ZIP).",
   "Sources": "Sumber",
   "Canvas Created": "Kanvas: {{title}}",
   "Canvas Updated": "Kanvas: {{title}} (diedit)",

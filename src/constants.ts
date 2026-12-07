@@ -18,6 +18,7 @@ export const KEY_THINKING_ENABLED = 'exporter:enable_thinking'
 export const KEY_SOURCES_ENABLED = 'exporter:enable_sources'
 export const KEY_PROMPT_HEADINGS_ENABLED = 'exporter:enable_prompt_headings'
 export const KEY_IMAGE_MODE = 'exporter:image_mode'
+export const KEY_FILES_ENABLED = 'exporter:enable_files'
 export const KEY_EXPORT_ALL_LIMIT = 'exporter:export_all_limit'
 /** Records from before exports were tracked per format. Read only, as a starting point. */
 export const KEY_EXPORTED_UPDATE_TIMES = 'exporter:exported_update_times'

@@ -54,6 +54,8 @@
   "Images Embed": "ファイルに埋め込む (base64)",
   "Images Omit": "画像を省略",
   "Images Files": "別ファイルとして保存 (.zip)",
+  "Export Files": "ファイルを保存",
+  "Export Files Description": "アップロードしたファイルと ChatGPT が生成したファイル (PDF や DOCX など) を、Markdown と JSON (ZIP) のエクスポートの files フォルダに保存します。",
   "Sources": "出典",
   "Canvas Created": "キャンバス：{{title}}",
   "Canvas Updated": "キャンバス：{{title}}（編集済み）",

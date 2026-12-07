@@ -5,7 +5,9 @@ import { checkIfTemporaryChatIsExportable } from '../temporaryChat'
 import { convertToOoba, convertToTavern } from '../utils/conversion'
 import { buildJsonBatchFileName, buildZipFileName, downloadFile, getFileNameWithFormat } from '../utils/download'
 import { runBatchExport } from '../utils/exportTarget'
+import { getFilesEnabled, saveConversationFiles } from '../utils/conversationFiles'
 import { extractImageFiles, getImageMode } from '../utils/imageFiles'
+import type { ConversationFiles } from '../utils/conversationFiles'
 import type { ApiConversationWithId } from '../api'
 import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta } from '../ui/SettingContext'
@@ -121,6 +123,7 @@ export async function exportAllToOfficialJson(_fileNameFormat: string, apiConver
 
 export async function exportAllToJson(fileNameFormat: string, apiConversations: ApiConversationWithId[], _metaList?: ExportMeta[], projectName?: string, partIndex?: number, totalParts?: number, target?: ExportTarget): Promise<BatchExportResult> {
     const extractImages = getImageMode() === 'files'
+    const filesEnabled = getFilesEnabled()
     const partInfo: PartInfo | undefined = (partIndex != null && totalParts != null)
         ? { part: partIndex, total: totalParts }
         : undefined
@@ -132,9 +135,11 @@ export async function exportAllToJson(fileNameFormat: string, apiConversations: 
         target,
         buildConversation: async (rawConversation) => {
             const assets = new Map<string, string>()
-            const prepared = extractImages
+            const files: ConversationFiles = new Map()
+            let prepared = extractImages
                 ? await extractImageFiles(rawConversation, assets)
                 : rawConversation
+            if (filesEnabled) prepared = await saveConversationFiles(prepared, files)
             const fileName = getFileNameWithFormat(fileNameFormat, 'json', {
                 title: prepared.title || 'ChatGPT Conversation',
                 chatId: prepared.id,
@@ -145,6 +150,7 @@ export async function exportAllToJson(fileNameFormat: string, apiConversations: 
                 fileName,
                 content: conversationToJson(prepared),
                 assets,
+                files,
             }
         },
     })

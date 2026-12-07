@@ -54,6 +54,8 @@
   "Images Embed": "嵌入文件 (base64)",
   "Images Omit": "省略图片",
   "Images Files": "另存为单独文件 (.zip)",
+  "Export Files": "保存文件",
+  "Export Files Description": "在 Markdown 和 JSON (ZIP) 导出中，把你上传的文件和 ChatGPT 生成的文件（如 PDF、DOCX）保存到 files 文件夹。",
   "Sources": "来源",
   "Canvas Created": "画布：{{title}}",
   "Canvas Updated": "画布：{{title}}（已编辑）",

@@ -112,11 +112,13 @@ interface CiteMetadata {
     }>
 }
 
-interface MessageAttachment {
+export interface MessageAttachment {
     id: string
     name: string
     mime_type?: string
     size?: number
+    /** Not from ChatGPT: where the export saved the file, see `src/utils/conversationFiles.ts` */
+    export_path?: string
 }
 
 interface MessageMeta {
@@ -1144,14 +1146,17 @@ export interface ConversationResult {
 }
 
 /**
- * Names of the files uploaded with a message. Their content lives in hidden
- * tool messages, which exports skip. Images are left out, they already show
- * as image parts of the message.
+ * Files uploaded with a message. Their content lives in hidden tool
+ * messages, which exports skip. Images are left out, they already show as
+ * image parts of the message.
  */
-export function getFileAttachmentNames(message: ConversationNodeMessage): string[] {
+export function getFileAttachments(message: ConversationNodeMessage): MessageAttachment[] {
     return (message.metadata?.attachments ?? [])
         .filter(attachment => attachment.name && !attachment.mime_type?.startsWith('image/'))
-        .map(attachment => attachment.name)
+}
+
+export function getFileAttachmentNames(message: ConversationNodeMessage): string[] {
+    return getFileAttachments(message).map(attachment => attachment.name)
 }
 
 export function shouldSkipMessageInExport(message?: ConversationNodeMessage): boolean {
