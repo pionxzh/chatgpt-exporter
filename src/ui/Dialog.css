@@ -455,7 +455,12 @@
     background-color: #f59e0b;
 }
 
+/* Shrinks and scrolls on its own, so a long report does not push the
+   options below it out of the dialog, which clips instead of scrolling. */
 .ce-export-report {
+    flex-shrink: 1;
+    min-height: 96px;
+    overflow-y: auto;
     margin-top: 12px;
     padding: 12px 14px;
     border: 1px solid var(--ce-control-border);
