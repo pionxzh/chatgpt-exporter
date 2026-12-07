@@ -141,7 +141,8 @@ interface MessageMeta {
         update_time: number
     }
     args?: unknown
-    command?: 'click' | 'search' | 'quote' | 'quote_lines' | 'scroll' & (string & {})
+    /** `context_stuff` marks a tool message that holds the text of an uploaded file */
+    command?: 'click' | 'search' | 'quote' | 'quote_lines' | 'scroll' | 'context_stuff' & (string & {})
     finish_details?: {
         // stop: string
         stop_tokens?: number[]
@@ -1185,6 +1186,10 @@ export function shouldSkipMessageInExport(message?: ConversationNodeMessage): bo
     // Skip tool's intermediate message.
     if (message.author.role === 'tool') {
         if (message.author.name === 'file_search') return true
+        // The text ChatGPT read from an uploaded file, for the model only. A
+        // PDF also comes with an image of each page, which would otherwise
+        // pass the image check below.
+        if (message.metadata?.command === 'context_stuff') return true
 
         const hasExecutionImages = message.content.content_type === 'execution_output'
             && !!message.metadata?.aggregate_result?.messages?.some(msg => msg.message_type === 'image')
