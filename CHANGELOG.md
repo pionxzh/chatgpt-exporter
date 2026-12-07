@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.41.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.3...userscript-v2.41.0) (2026-12-07)
+
+
+### Features
+
+* move the Save to Folder note into a help tooltip ([585d1cd](https://github.com/pionxzh/chatgpt-exporter/commit/585d1cdd28a7d3b8a4c5336140e258d5c8243a6b))
+* report files that could not be saved ([#433](https://github.com/pionxzh/chatgpt-exporter/issues/433)) ([b2aa163](https://github.com/pionxzh/chatgpt-exporter/commit/b2aa1633576a86a0f96a8d61898a4c15a4696b35))
+* save uploaded and generated files in exports ([#433](https://github.com/pionxzh/chatgpt-exporter/issues/433)) ([58374f4](https://github.com/pionxzh/chatgpt-exporter/commit/58374f410d7b376f1e08a72fd4e4080f3f594b5c))
+
+
+### Bug Fixes
+
+* keep the export report inside the Export All dialog ([7a82b16](https://github.com/pionxzh/chatgpt-exporter/commit/7a82b16366d89bfe0e32d3e3e06c26f359694122))
+* leave out the text ChatGPT reads from an uploaded PDF ([ea743bc](https://github.com/pionxzh/chatgpt-exporter/commit/ea743bcab9ef48f10756cfab36677630af3f4493))
+* show images that code interpreter generated ([#433](https://github.com/pionxzh/chatgpt-exporter/issues/433)) ([b7af77f](https://github.com/pionxzh/chatgpt-exporter/commit/b7af77f879fe675f388d7ba20234d1d9953a64cc))
+
 ## [2.40.3](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.2...userscript-v2.40.3) (2026-12-03)
 
 
