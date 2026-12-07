@@ -6,7 +6,7 @@ import { checkIfConversationStarted } from '../page'
 import { checkIfTemporaryChatIsExportable } from '../temporaryChat'
 import { transformContentReferences } from '../utils/citations'
 import { buildZipFileName, downloadFile, getFileNameWithFormat } from '../utils/download'
-import { addConversationFilesToZip, getFilesEnabled, saveConversationFiles, toMarkdownUrl } from '../utils/conversationFiles'
+import { addConversationFilesToZip, formatSkippedFiles, getFilesEnabled, saveConversationFiles, toMarkdownUrl } from '../utils/conversationFiles'
 import { runBatchExport } from '../utils/exportTarget'
 import { addImageFilesToZip, extractImageFiles, getImageMode } from '../utils/imageFiles'
 import { protectMath } from '../utils/latex'
@@ -15,7 +15,7 @@ import { ScriptStorage } from '../utils/storage'
 import { standardizeLineBreaks } from '../utils/text'
 import { transformAuthor } from '../utils/author'
 import type { ApiConversation, ApiConversationWithId, Citation, ConversationNodeMessage, ConversationResult, ThinkingContent } from '../api'
-import type { ConversationFiles } from '../utils/conversationFiles'
+import type { ConversationFiles, SkippedFile } from '../utils/conversationFiles'
 import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta, ImageMode } from '../ui/SettingContext'
 import type { PartInfo } from '../utils/download'
@@ -43,7 +43,8 @@ export async function exportToMarkdown(fileNameFormat: string, metaList: ExportM
     let rawConversation = await loadImages(await fetchConversation(chatId), imageMode)
     if (imageMode === 'files') rawConversation = await extractImageFiles(rawConversation, assets)
     const files: ConversationFiles = new Map()
-    if (getFilesEnabled()) rawConversation = await saveConversationFiles(rawConversation, files)
+    const skippedFiles: SkippedFile[] = []
+    if (getFilesEnabled()) rawConversation = await saveConversationFiles(rawConversation, files, skippedFiles)
     const enableThinking = ScriptStorage.get<boolean>(KEY_THINKING_ENABLED) ?? false
     const conversation = processConversation(rawConversation, { enableThinking, canvasLabels: i18n.t })
     const markdown = standardizeLineBreaks(conversationToMarkdown(conversation, metaList, imageMode))
@@ -52,14 +53,18 @@ export async function exportToMarkdown(fileNameFormat: string, metaList: ExportM
     // A conversation without images or files stays a plain Markdown file
     if (assets.size === 0 && files.size === 0) {
         downloadFile(fileName, 'text/markdown', markdown)
-        return true
+    }
+    else {
+        const zip = new JSZip()
+        zip.file(fileName, markdown)
+        addImageFilesToZip(zip, assets)
+        addConversationFilesToZip(zip, files)
+        downloadFile(fileName.replace(/\.md$/, '.zip'), 'application/zip', await generateZip(zip))
     }
 
-    const zip = new JSZip()
-    zip.file(fileName, markdown)
-    addImageFilesToZip(zip, assets)
-    addConversationFilesToZip(zip, files)
-    downloadFile(fileName.replace(/\.md$/, '.zip'), 'application/zip', await generateZip(zip))
+    if (skippedFiles.length > 0) {
+        alert(i18n.t('Files Not Saved', { list: formatSkippedFiles(skippedFiles) }))
+    }
 
     return true
 }
@@ -80,10 +85,11 @@ export async function exportAllToMarkdown(fileNameFormat: string, apiConversatio
         buildConversation: async (rawConversation) => {
             const assets = new Map<string, string>()
             const files: ConversationFiles = new Map()
+            const skippedFiles: SkippedFile[] = []
             let prepared = imageMode === 'files'
                 ? await extractImageFiles(rawConversation, assets)
                 : rawConversation
-            if (filesEnabled) prepared = await saveConversationFiles(prepared, files)
+            if (filesEnabled) prepared = await saveConversationFiles(prepared, files, skippedFiles)
             const conversation = processConversation(prepared, { enableThinking, canvasLabels: i18n.t })
             const fileName = getFileNameWithFormat(fileNameFormat, 'md', {
                 title: conversation.title,
@@ -96,6 +102,7 @@ export async function exportAllToMarkdown(fileNameFormat: string, apiConversatio
                 content: conversationToMarkdown(conversation, metaList, imageMode),
                 assets,
                 files,
+                skippedFiles,
             }
         },
     })

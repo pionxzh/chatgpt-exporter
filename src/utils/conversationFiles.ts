@@ -11,6 +11,14 @@ const FILE_CONCURRENCY = 4
 /** Files saved next to an export, keyed by their path in it */
 export type ConversationFiles = Map<string, Blob>
 
+/** A file the export could not download. The export itself goes on. */
+export interface SkippedFile {
+    conversationId: string
+    title: string
+    fileName: string
+    reason: string
+}
+
 export function getFilesEnabled(): boolean {
     return ScriptStorage.get<boolean>(KEY_FILES_ENABLED) ?? false
 }
@@ -115,9 +123,10 @@ function decodeName(name: string): string {
  *
  * Uploads get `export_path` on their attachment. Sandbox links in replies
  * are rewritten to the relative path. A file that cannot be downloaded keeps
- * its original reference and is logged.
+ * its original reference and goes into `skipped`, so the export can tell
+ * the user.
  */
-export async function saveConversationFiles<T extends ApiConversation>(conversation: T, files: ConversationFiles): Promise<T> {
+export async function saveConversationFiles<T extends ApiConversation>(conversation: T, files: ConversationFiles, skipped: SkippedFile[] = []): Promise<T> {
     const copy = structuredClone(conversation)
     const conversationId = (copy as Partial<ApiConversationWithId>).id ?? copy.conversation_id
     const sources = collectFileSources(copy, conversationId)
@@ -133,10 +142,21 @@ export async function saveConversationFiles<T extends ApiConversation>(conversat
         }
         catch (error) {
             console.warn(`[Exporter] Could not save "${source.fallbackName}"`, error)
+            skipped.push({
+                conversationId: conversationId ?? '',
+                title: copy.title || 'Untitled',
+                fileName: decodeName(source.fallbackName),
+                reason: error instanceof Error && error.message ? error.message : String(error),
+            })
         }
     })
 
     return copy
+}
+
+/** Lines for an alert that lists the files a single export left out */
+export function formatSkippedFiles(skipped: SkippedFile[]): string {
+    return skipped.map(file => `- ${file.fileName}: ${file.reason}`).join('\n')
 }
 
 export function addConversationFilesToZip(zip: JSZip, files: ConversationFiles) {

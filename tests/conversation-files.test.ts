@@ -1,6 +1,7 @@
 import JSZip from 'jszip'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApiConversationWithId } from '../src/api'
+import type { SkippedFile } from '../src/utils/conversationFiles'
 
 const downloadFile = vi.hoisted(() => vi.fn())
 const settings = vi.hoisted(() => ({ filesEnabled: false }))
@@ -178,11 +179,18 @@ describe('saveConversationFiles', () => {
         const raw = conversation(['[gone](sandbox:/mnt/data/gone.pdf)'])
         raw.mapping.m0.message!.metadata.attachments![0].id = 'file_deleted'
 
-        const result = await saveConversationFiles(raw, files)
+        const skipped: SkippedFile[] = []
+
+        const result = await saveConversationFiles(raw, files, skipped)
 
         expect(files.size).toBe(0)
         expect(partOf(result, 'm1')).toBe('[gone](sandbox:/mnt/data/gone.pdf)')
         expect(result.mapping.m0.message!.metadata.attachments![0].export_path).toBeUndefined()
+        expect(skipped).toEqual(expect.arrayContaining([
+            { conversationId: 'chat', title: 'chat', fileName: 'notes.pdf', reason: 'file_not_found' },
+            { conversationId: 'chat', title: 'chat', fileName: 'gone.pdf', reason: 'ace_pod_expired' },
+        ]))
+        expect(skipped).toHaveLength(2)
     })
 })
 
@@ -214,6 +222,15 @@ describe('exports with files', () => {
         expect(await zip.file('files/file_upload/notes.pdf')?.async('string')).toBe('pdf bytes')
         const json = JSON.parse(await zip.file('chat.json')!.async('string'))
         expect(json.mapping.m0.message.metadata.attachments[0].export_path).toBe('files/file_upload/notes.pdf')
+    })
+
+    it('reports the files it could not save with the batch result', async () => {
+        const result = await exportAllToJson('{title}', [conversation(['[gone](sandbox:/mnt/data/gone.pdf)'])])
+
+        expect(result.succeeded).toHaveLength(1)
+        expect(result.skippedFiles).toEqual([
+            { conversationId: 'chat', title: 'chat', fileName: 'gone.pdf', reason: 'ace_pod_expired' },
+        ])
     })
 
     it('downloads nothing when the setting is off', async () => {

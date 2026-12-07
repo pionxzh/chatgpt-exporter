@@ -16,6 +16,7 @@ import { RequestQueue } from '../utils/queue'
 import { sleep, timestamp } from '../utils/utils'
 import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo } from '../api'
 import type { ExportStatus } from '../utils/exportHistory'
+import type { SkippedFile } from '../utils/conversationFiles'
 import type { BatchExportResult, ExportFailure, ExportTarget } from '../utils/exportTarget'
 import type { FC } from '../type'
 import { CheckBox } from './CheckBox'
@@ -53,6 +54,8 @@ interface ExportReport {
     total: number
     succeeded: number
     failed: ExportFailure[]
+    /** Files of exported conversations that could not be downloaded */
+    skippedFiles: SkippedFile[]
     abortedReason?: string
     cancelled?: boolean
     format: string
@@ -73,6 +76,7 @@ function buildFailureReportTxt(report: ExportReport): string {
         i18n.t('Export Report Total', { n: report.total }),
         i18n.t('Export Report Succeeded', { n: report.succeeded }),
         i18n.t('Export Report Failed', { n: report.failed.length }),
+        ...(report.skippedFiles.length > 0 ? [i18n.t('Export Report Files Skipped', { n: report.skippedFiles.length })] : []),
     ]
     if (report.failed.length > 0) {
         lines.push('', i18n.t('Export Report Failed Records'))
@@ -80,6 +84,17 @@ function buildFailureReportTxt(report: ExportReport): string {
             lines.push(
                 `- ${i18n.t('Export Report Title Label')}: ${item.title}`,
                 `  ${i18n.t('Export Report Id Label')}: ${item.id || '—'}`,
+                `  ${i18n.t('Export Report Reason Label')}: ${item.reason}`,
+            )
+        }
+    }
+    if (report.skippedFiles.length > 0) {
+        lines.push('', i18n.t('Export Report Files Skipped Records'))
+        for (const item of report.skippedFiles) {
+            lines.push(
+                `- ${i18n.t('Export Report File Label')}: ${item.fileName}`,
+                `  ${i18n.t('Export Report Title Label')}: ${item.title}`,
+                `  ${i18n.t('Export Report Id Label')}: ${item.conversationId || '—'}`,
                 `  ${i18n.t('Export Report Reason Label')}: ${item.reason}`,
             )
         }
@@ -99,6 +114,7 @@ function downloadFailureReport(report: ExportReport, format: 'json' | 'txt') {
             ...(report.abortedReason ? { abortedReason: report.abortedReason } : {}),
             ...(report.cancelled ? { cancelled: true } : {}),
             failures: report.failed,
+            ...(report.skippedFiles.length > 0 ? { skippedFiles: report.skippedFiles } : {}),
         }
         downloadFile(`chatgpt-export-failures-${stamp}.json`, 'application/json', JSON.stringify(payload, null, 2))
         return
@@ -507,10 +523,11 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     /** Set to true when the user clicks Cancel — prevents the 'done' handler from starting the next batch */
     const cancelledRef = useRef(false)
     /** Export counters and failure details accumulated across every batch of the current export */
-    const exportStatsRef = useRef<{ total: number, succeeded: number, failed: ExportFailure[], abortedReason?: string }>({
+    const exportStatsRef = useRef<{ total: number, succeeded: number, failed: ExportFailure[], skippedFiles: SkippedFile[], abortedReason?: string }>({
         total: 0,
         succeeded: 0,
         failed: [],
+        skippedFiles: [],
     })
     const [exportReport, setExportReport] = useState<ExportReport | null>(null)
     /** Incremented on each new fetch; callbacks check this to discard stale results after remount */
@@ -638,13 +655,14 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             total: stats.total,
             succeeded: stats.succeeded,
             failed: [...stats.failed],
+            skippedFiles: [...stats.skippedFiles],
             abortedReason: stats.abortedReason,
             cancelled,
             format: exportType,
             completedAt: new Date().toISOString(),
         }
         setExportReport(report)
-        if (report.failed.length > 0 || report.abortedReason) {
+        if (report.failed.length > 0 || report.skippedFiles.length > 0 || report.abortedReason) {
             console.warn('[Exporter] Export finished with issues:', report)
         }
     }, [exportType])
@@ -670,6 +688,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             const batchResult = await exportBatch(results, partIndex, totalBatches)
             exportStatsRef.current.succeeded += batchResult.succeeded.length
             exportStatsRef.current.failed.push(...batchResult.failed)
+            exportStatsRef.current.skippedFiles.push(...batchResult.skippedFiles ?? [])
 
             if (batchResult.abortedByFatalError) {
                 exportStatsRef.current.abortedReason = batchResult.abortedByFatalError
@@ -738,6 +757,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             total: selected.length,
             succeeded: 0,
             failed: [],
+            skippedFiles: [],
         }
         const chunks = chunkArray(selected, EXPORT_OPERATION_BATCH)
         pendingBatchesRef.current = chunks
@@ -765,6 +785,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             total: results.length,
             succeeded: 0,
             failed: [],
+            skippedFiles: [],
         }
         const chunks = chunkArray(results, EXPORT_OPERATION_BATCH)
         setProcessing(true)
@@ -786,6 +807,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             const batchResult = await exportBatch(chunks[i], i + 1, chunks.length)
             exportStatsRef.current.succeeded += batchResult.succeeded.length
             exportStatsRef.current.failed.push(...batchResult.failed)
+            exportStatsRef.current.skippedFiles.push(...batchResult.skippedFiles ?? [])
             processedCount += chunks[i].length
             setProgress({
                 total: results.length,
@@ -1193,6 +1215,9 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         <span>{t('Export Report Total', { n: exportReport.total })}</span>
                         <span>{t('Export Report Succeeded', { n: exportReport.succeeded })}</span>
                         <span>{t('Export Report Failed', { n: exportReport.failed.length })}</span>
+                        {exportReport.skippedFiles.length > 0 && (
+                            <span>{t('Export Report Files Skipped', { n: exportReport.skippedFiles.length })}</span>
+                        )}
                     </div>
                     {exportReport.failed.length === 0 && !exportReport.abortedReason && !exportReport.cancelled && (
                         <div className="ce-export-report-ok">
@@ -1213,21 +1238,39 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                                     </li>
                                 ))}
                             </ul>
-                            <div className="ce-export-report-actions">
-                                <button
-                                    className="ce-button ce-button-neutral"
-                                    onClick={() => downloadFailureReport(exportReport, 'json')}
-                                >
-                                    {t('Download Failures JSON')}
-                                </button>
-                                <button
-                                    className="ce-button ce-button-neutral"
-                                    onClick={() => downloadFailureReport(exportReport, 'txt')}
-                                >
-                                    {t('Download Failures TXT')}
-                                </button>
-                            </div>
                         </>
+                    )}
+                    {exportReport.skippedFiles.length > 0 && (
+                        <>
+                            <div className="ce-export-report-failures-title">
+                                {t('Export Report Files Skipped Records')}
+                            </div>
+                            <ul className="ce-export-report-list">
+                                {exportReport.skippedFiles.map(item => (
+                                    <li className="ce-export-report-item" key={`${item.conversationId}|${item.fileName}|${item.reason}`}>
+                                        <div>{t('Export Report File Label')}: {item.fileName}</div>
+                                        <div>{t('Export Report Title Label')}: {item.title}</div>
+                                        <div>{t('Export Report Reason Label')}: {item.reason}</div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
+                    {(exportReport.failed.length > 0 || exportReport.skippedFiles.length > 0) && (
+                        <div className="ce-export-report-actions">
+                            <button
+                                className="ce-button ce-button-neutral"
+                                onClick={() => downloadFailureReport(exportReport, 'json')}
+                            >
+                                {t('Download Failures JSON')}
+                            </button>
+                            <button
+                                className="ce-button ce-button-neutral"
+                                onClick={() => downloadFailureReport(exportReport, 'txt')}
+                            >
+                                {t('Download Failures TXT')}
+                            </button>
+                        </div>
                     )}
                 </div>
             )}

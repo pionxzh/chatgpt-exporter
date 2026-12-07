@@ -7,7 +7,7 @@ import { buildJsonBatchFileName, buildZipFileName, downloadFile, getFileNameWith
 import { runBatchExport } from '../utils/exportTarget'
 import { getFilesEnabled, saveConversationFiles } from '../utils/conversationFiles'
 import { extractImageFiles, getImageMode } from '../utils/imageFiles'
-import type { ConversationFiles } from '../utils/conversationFiles'
+import type { ConversationFiles, SkippedFile } from '../utils/conversationFiles'
 import type { ApiConversationWithId } from '../api'
 import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta } from '../ui/SettingContext'
@@ -136,10 +136,11 @@ export async function exportAllToJson(fileNameFormat: string, apiConversations: 
         buildConversation: async (rawConversation) => {
             const assets = new Map<string, string>()
             const files: ConversationFiles = new Map()
+            const skippedFiles: SkippedFile[] = []
             let prepared = extractImages
                 ? await extractImageFiles(rawConversation, assets)
                 : rawConversation
-            if (filesEnabled) prepared = await saveConversationFiles(prepared, files)
+            if (filesEnabled) prepared = await saveConversationFiles(prepared, files, skippedFiles)
             const fileName = getFileNameWithFormat(fileNameFormat, 'json', {
                 title: prepared.title || 'ChatGPT Conversation',
                 chatId: prepared.id,
@@ -151,6 +152,7 @@ export async function exportAllToJson(fileNameFormat: string, apiConversations: 
                 content: conversationToJson(prepared),
                 assets,
                 files,
+                skippedFiles,
             }
         },
     })

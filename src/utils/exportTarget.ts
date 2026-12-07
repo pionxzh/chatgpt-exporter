@@ -5,7 +5,7 @@ import { downloadFile } from './download'
 import { ensureUniqueFileName } from './filename'
 import { addConversationFilesToZip } from './conversationFiles'
 import { addImageFilesToZip } from './imageFiles'
-import type { ConversationFiles } from './conversationFiles'
+import type { ConversationFiles, SkippedFile } from './conversationFiles'
 
 export interface ExportFailure {
     id: string
@@ -17,6 +17,8 @@ export interface BatchExportResult {
     succeeded: ApiConversationWithId[]
     failed: ExportFailure[]
     abortedByFatalError?: string
+    /** Files of exported conversations that could not be downloaded */
+    skippedFiles?: SkippedFile[]
 }
 
 export interface FolderExportSession {
@@ -176,6 +178,7 @@ export interface BuiltConversationFile {
     content: string
     assets?: Map<string, string>
     files?: ConversationFiles
+    skippedFiles?: SkippedFile[]
 }
 
 export interface RunBatchExportOptions {
@@ -201,6 +204,7 @@ export async function runBatchExport({
 }: RunBatchExportOptions): Promise<BatchExportResult> {
     const succeeded: ApiConversationWithId[] = []
     const failed: ExportFailure[] = []
+    const skippedFiles: SkippedFile[] = []
     let abortedByFatalError: string | undefined
 
     const isFolder = target.kind === 'folder'
@@ -221,7 +225,7 @@ export async function runBatchExport({
         }
 
         try {
-            const { fileName, content, assets, files } = await buildConversation(conversation)
+            const { fileName, content, assets, files, skippedFiles: skipped } = await buildConversation(conversation)
             const uniqueFileName = ensureUniqueFileName(fileName, usedNames, extWithDot)
 
             if (isFolder) {
@@ -252,6 +256,7 @@ export async function runBatchExport({
 
             if (conversation.id) writtenIds.add(conversation.id)
             succeeded.push(conversation)
+            if (skipped) skippedFiles.push(...skipped)
         }
         catch (error) {
             const reason = formatExportError(error)
@@ -275,5 +280,5 @@ export async function runBatchExport({
         await downloadZip(zip!, zipName)
     }
 
-    return { succeeded, failed, abortedByFatalError }
+    return { succeeded, failed, abortedByFatalError, skippedFiles }
 }
