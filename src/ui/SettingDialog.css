@@ -50,6 +50,8 @@
 
 .ce-preview {
     user-select: all;
+    /* A preview of the file name, in the direction of its own text. */
+    unicode-bidi: plaintext;
     text-decoration: underline;
     text-underline-offset: 4px;
 }

@@ -614,3 +614,11 @@
         transform: translate(-50%, -50%) scale(1);
     }
 }
+
+/* What the user types takes its own direction, so a Latin file name stays
+   left to right in the Arabic UI. dir="auto" would do the same, but it
+   turns an empty field left to right and moves the placeholder with it. */
+.ce-input,
+.ce-select-search {
+    unicode-bidi: plaintext;
+}
