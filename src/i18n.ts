@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'preact/compat'
 import { KEY_LANGUAGE, KEY_OAI_LOCALE } from './constants'
+import ar from './locales/ar.json'
 import en_US from './locales/en.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
@@ -54,6 +55,12 @@ const RU = {
     resource: ru,
 }
 
+const AR = {
+    name: 'العربية',
+    code: 'ar',
+    resource: ar,
+}
+
 const TR_TR = {
     name: 'Türkçe',
     code: 'tr-TR',
@@ -79,6 +86,7 @@ export const LOCALES: Locale[] = [
     ID_ID,
     JA_JP,
     RU,
+    AR,
     TR_TR,
     ZH_Hans,
     ZH_Hant,
@@ -108,6 +116,10 @@ const LanguageMapping: Record<string, string> = {
 
     'ru': RU.code,
     'ru-RU': RU.code,
+
+    'ar': AR.code,
+    'ar-SA': AR.code,
+    'ar-EG': AR.code,
 
     'tr': TR_TR.code,
     'tr-TR': TR_TR.code,
