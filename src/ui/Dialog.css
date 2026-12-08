@@ -126,7 +126,7 @@
 .ce-close-button {
     position: absolute;
     top: 10px;
-    right: 10px;
+    inset-inline-end: 10px;
 }
 
 .ce-input {
@@ -149,7 +149,8 @@
 .ce-select {
     appearance: none;
     height: 2rem;
-    padding: 0 2rem 0 0.5rem;
+    padding-block: 0;
+    padding-inline: 0.5rem 2rem;
     width: auto;
     min-width: 7.5rem;
     border-radius: 4px;
@@ -161,6 +162,11 @@
     background-position: right 0.5rem center;
     background-size: 1rem;
     box-shadow: 0 0 0 1px var(--ce-control-border);
+}
+
+/* background-position has no logical keywords. */
+.ce-select:dir(rtl) {
+    background-position: left 0.5rem center;
 }
 
 .ce-select:disabled {
@@ -224,7 +230,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-left: auto;
+    margin-inline-start: auto;
     min-width: 0;
 }
 
@@ -243,7 +249,8 @@
     flex-shrink: 0;
     height: auto;
     font-size: 0.75rem;
-    padding: 2px 2rem 2px 0.5rem;
+    padding-block: 2px;
+    padding-inline: 0.5rem 2rem;
     width: 8.5rem;
     text-overflow: ellipsis;
 }
@@ -316,7 +323,7 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     min-width: 6.5rem;
-    text-align: right;
+    text-align: end;
 }
 .ce-select-item-meta-active {
     color: var(--ce-text-secondary);
@@ -345,15 +352,15 @@
     padding: 5px 4px;
     white-space: nowrap;
     min-width: 6.5rem;
-    text-align: right;
+    text-align: end;
 }
 .ce-list-header-cell:hover {
     color: var(--ce-text-primary);
 }
 .ce-list-header-cell-title {
     flex: 1;
-    text-align: left;
-    padding-left: 28px; /* align with checkbox label */
+    text-align: start;
+    padding-inline-start: 28px; /* align with checkbox label */
 }
 .ce-list-header-cell-active {
     color: var(--ce-accent);
@@ -394,13 +401,13 @@
     flex-shrink: 0;
     gap: 8px;
     max-width: 100%;
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 .ce-batch-note {
     margin-top: 6px;
     font-size: 0.75rem;
-    text-align: right;
+    text-align: end;
     color: var(--ce-text-tertiary);
 }
 
@@ -441,7 +448,7 @@
 .ce-help-tooltip {
     position: absolute;
     bottom: calc(100% + 6px);
-    left: -8px;
+    inset-inline-start: -8px;
     z-index: 1;
     width: max-content;
     max-width: 320px;

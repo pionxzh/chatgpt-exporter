@@ -7,6 +7,8 @@ export interface CheckBoxProps {
     checked?: boolean
     disabled?: boolean
     label: string
+    /** `auto` for text written by the user, whose direction may differ from the UI. */
+    labelDir?: 'auto'
     onCheckedChange?: (checked: boolean) => void
 }
 
@@ -15,6 +17,7 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
     checked = false,
     disabled,
     label,
+    labelDir,
     onCheckedChange,
 }) => {
     const [isChecked, setChecked] = useState(checked)
@@ -37,7 +40,7 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
                 />
                 {isChecked ? <IconCheckBoxChecked /> : <IconCheckBox />}
             </span>
-            <span className="ce-checkbox-label">{label}</span>
+            <span className="ce-checkbox-label" dir={labelDir}>{label}</span>
         </label>
     )
 }

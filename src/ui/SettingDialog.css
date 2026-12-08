@@ -26,7 +26,7 @@
 
 .ce-setting-control {
     position: absolute;
-    right: 16px;
+    inset-inline-end: 16px;
 }
 
 .ce-setting-select {
@@ -71,7 +71,7 @@
 
 .ce-range-value {
     width: 3rem;
-    text-align: right;
+    text-align: end;
     font-weight: 500;
     color: var(--ce-text-primary);
 }
@@ -86,8 +86,14 @@
     margin: 0 8px;
 }
 
+/* Point from the name to the value, which sits to its left. */
+.ce-meta-arrow:dir(rtl) {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
 .ce-meta-remove {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     padding: 4px;
     border-radius: 9999px;
     color: var(--ce-text-secondary);
@@ -97,7 +103,7 @@
 .ce-meta-add-row {
     display: flex;
     margin-top: 8px;
-    padding-right: 32px;
+    padding-inline-end: 32px;
 }
 
 .ce-meta-add {

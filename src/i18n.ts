@@ -16,6 +16,8 @@ interface Locale {
     name: string
     code: string
     aliases?: string[]
+    /** Text direction of the language. Left to right when not set. */
+    dir?: 'rtl'
     resource: Record<string, string>
 }
 
@@ -25,9 +27,10 @@ const EN_US = {
     resource: en_US,
 }
 
-const AR = {
+const AR: Locale = {
     name: 'العربية',
     code: 'ar',
+    dir: 'rtl',
     resource: ar,
 }
 
@@ -211,6 +214,10 @@ const i18n = {
     changeLanguage,
     get language() {
         return language
+    },
+    /** `rtl` or `ltr`, for the `dir` attribute of the UI we render. */
+    get dir() {
+        return LOCALES.find(locale => locale.code === language)?.dir ?? 'ltr'
     },
 }
 

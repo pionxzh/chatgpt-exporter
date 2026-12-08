@@ -411,6 +411,9 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                         >
                             <CheckBox
                                 label={c.title}
+                                // A title can be in another script than the UI. Without this a
+                                // Latin title in the Arabic UI loses its start to the ellipsis.
+                                labelDir="auto"
                                 disabled={disabled}
                                 checked={isSelected}
                                 onCheckedChange={(checked) => {
