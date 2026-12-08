@@ -141,10 +141,15 @@ function formatConvDate(time: number | string | undefined): string {
     if (Number.isNaN(ms) || ms === 0) return '—'
     const d = new Date(ms)
     const diffDays = Math.floor((Date.now() - ms) / 86_400_000)
-    if (diffDays === 0) return 'Today'
-    if (diffDays === 1) return 'Yesterday'
+    // In the exporter's language, like the rest of the dialog.
+    const locale = i18n.language
+    if (diffDays === 0 || diffDays === 1) {
+        // "today" and "yesterday", capitalized as a label
+        const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(diffDays === 0 ? 0 : -1, 'day')
+        return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
+    }
     // Always show the year so "Jun 17" vs "Jun 17, 2025" confusion is impossible
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 /** Text search supporting * and ? wildcards. Falls back to substring. */
@@ -315,7 +320,7 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                         className="ce-select ce-toolbar-status"
                         disabled={disabled || filtered.length === 0}
                         value=""
-                        title="Select conversations by export status"
+                        title={t('Select by Export Status')}
                         onChange={(e) => {
                             const val = e.currentTarget.value
                             if (val) selectByExportStatus(val as ExportStatus)
@@ -350,7 +355,7 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                         }
                     }}
                 >
-                    Title {sortField === 'title' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                    {t('List Column Title')} {sortField === 'title' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                 </button>
                 <button
                     className={`ce-list-header-cell${sortField === 'create_time' ? ' ce-list-header-cell-active' : ''}`}
@@ -364,7 +369,7 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                         }
                     }}
                 >
-                    Created {sortField === 'create_time' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                    {t('List Column Created')} {sortField === 'create_time' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                 </button>
                 <button
                     className={`ce-list-header-cell${sortField === 'update_time' ? ' ce-list-header-cell-active' : ''}`}
@@ -378,7 +383,7 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                         }
                     }}
                 >
-                    Updated {sortField === 'update_time' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                    {t('List Column Updated')} {sortField === 'update_time' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                 </button>
             </div>
 
@@ -420,16 +425,16 @@ const ConversationSelect: FC<ConversationSelectProps> = ({
                                     setSelected(checked ? [...selected, c] : selected.filter(x => x.id !== c.id))
                                 }}
                             />
-                            {c.is_starred && <span className="ce-starred" title="Starred">★</span>}
+                            {c.is_starred && <span className="ce-starred" title={t('Starred')}>★</span>}
                             <span
                                 className={`ce-select-item-meta${sortField === 'create_time' ? ' ce-select-item-meta-active' : ''}`}
-                                title={`Created: ${c.create_time ?? '—'}`}
+                                title={t('Created Time', { time: c.create_time ?? '—' })}
                             >
                                 {formatConvDate(c.create_time)}
                             </span>
                             <span
                                 className={`ce-select-item-meta${sortField === 'update_time' ? ' ce-select-item-meta-active' : ''}`}
-                                title={`Updated: ${c.update_time ?? '—'}`}
+                                title={t('Updated Time', { time: c.update_time ?? '—' })}
                             >
                                 {formatConvDate(c.update_time)}
                             </span>
@@ -1044,13 +1049,13 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     }, [])
 
     const probeLabel = probeStatus === 'testing'
-        ? '⏳ Testing…'
+        ? `⏳ ${t('Test API Testing')}`
         : probeStatus === 'ok'
-            ? '✅ API ready'
+            ? `✅ ${t('Test API Ready')}`
             : probeStatus === 'rate_limited'
-                ? `🚫 Rate limited${probeRetryAfterSecs != null ? ` · wait ${probeRetryAfterSecs}s` : ''}`
+                ? `🚫 ${probeRetryAfterSecs != null ? t('Test API Rate Limited Wait', { n: probeRetryAfterSecs }) : t('Test API Rate Limited')}`
                 : probeStatus === 'error'
-                    ? '⚠️ Error'
+                    ? `⚠️ ${t('Error')}`
                     : null
 
     return (
@@ -1064,15 +1069,15 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                             style={{ fontSize: '0.72rem', padding: '2px 8px', whiteSpace: 'nowrap' }}
                             disabled={probeStatus === 'testing' || processing}
                             title={Object.keys(probeHeaders).length > 0
-                                ? `Rate-limit headers: ${JSON.stringify(probeHeaders)}`
-                                : 'Check if the API is currently rate-limiting requests'}
+                                ? t('Test API Headers', { headers: JSON.stringify(probeHeaders) })
+                                : t('Test API Description')}
                             onClick={runProbe}
                         >
-                            {probeLabel ?? 'Test API'}
+                            {probeLabel ?? t('Test API')}
                         </button>
                     )}
                     {exportSource === 'API' && (
-                        <button className="ce-icon-button" aria-label="Upload" onClick={() => fileInputRef.current?.click()}>
+                        <button className="ce-icon-button" aria-label={t('Export from official export file')} onClick={() => fileInputRef.current?.click()}>
                             <IconUpload className="ce-icon" />
                         </button>
                     )}
@@ -1177,7 +1182,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             )}
             {totalBatches > 1 && !processing && !toFolder && (
                 <p className="ce-batch-note">
-                    {`${totalBatches} downloads \u00B7 100 conversations each`}
+                    {t('Batch Note', { n: totalBatches, size: EXPORT_OPERATION_BATCH })}
                 </p>
             )}
             {processing && (
@@ -1185,7 +1190,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                     <div className="ce-progress-header">
                         <span className="ce-progress-name">
                             {progress.currentStatus === 'rate_limited'
-                                ? `⏳ Rate limited — waiting ${progress.rateLimitWaitSecs ?? '…'}s`
+                                ? `⏳ ${t('Export Rate Limited Wait', { n: progress.rateLimitWaitSecs ?? '…' })}`
                                 : progress.currentName}
                         </span>
                         <span className="ce-progress-count">
@@ -1196,7 +1201,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         <button
                             className="ce-button ce-button-red"
                             style={{ fontSize: '0.75rem', padding: '3px 10px', height: 'auto' }}
-                            title="Stop the export — any batches already downloaded are kept"
+                            title={t('Stop Export Hint')}
                             onClick={cancelExport}
                         >
                             {t('Cancel')}
@@ -1216,7 +1221,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         <span className="ce-export-report-title">{reportTitle(exportReport)}</span>
                         <button
                             className="ce-icon-button"
-                            aria-label="Close"
+                            aria-label={t('Close')}
                             onClick={() => setExportReport(null)}
                         >
                             <IconCross />
@@ -1294,15 +1299,15 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 ? (
                         <button
                             className="ce-icon-button ce-close-button"
-                            aria-label="Export in progress"
-                            title="Click Cancel to stop the export"
+                            aria-label={t('Export In Progress')}
+                            title={t('Close During Export Hint')}
                             style={{ cursor: 'not-allowed', opacity: 0.25 }}
                         >
                             <IconCross />
                         </button>
                     )
                 : (
-                        <button className="ce-icon-button ce-close-button" aria-label="Close" onClick={onClose}>
+                        <button className="ce-icon-button ce-close-button" aria-label={t('Close')} onClick={onClose}>
                             <IconCross />
                         </button>
                     )}

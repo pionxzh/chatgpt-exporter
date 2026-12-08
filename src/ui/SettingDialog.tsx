@@ -307,7 +307,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
                                                 />
                                                 <button
                                                     className="ce-meta-remove"
-                                                    aria-label="Remove"
+                                                    aria-label={t('Remove')}
                                                     onClick={() => setExportMetaList(exportMetaList.filter((_, j) => j !== i))}
                                                 >
                                                     <IconTrash className="ce-icon" />
@@ -317,7 +317,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
                                         <div className="ce-meta-add-row">
                                             <button
                                                 className="ce-meta-add"
-                                                aria-label="Add"
+                                                aria-label={t('Add')}
                                                 onClick={() => setExportMetaList([...exportMetaList, { name: '', value: '' }])}
                                             >
                                                 +
@@ -337,7 +337,7 @@ export const SettingDialog: FC<SettingDialogProps> = ({
             <div className="ce-dialog-footer">
                 <button className="ce-button ce-button-green ce-button-strong" onClick={() => onOpenChange(false)}>{t('Save')}</button>
             </div>
-            <button className="ce-icon-button ce-close-button" aria-label="Close" onClick={() => onOpenChange(false)}>
+            <button className="ce-icon-button ce-close-button" aria-label={t('Close')} onClick={() => onOpenChange(false)}>
                 <IconCross />
             </button>
         </Dialog>
