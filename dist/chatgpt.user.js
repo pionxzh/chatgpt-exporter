@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.41.0
+// @version            2.42.0
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -10189,6 +10189,130 @@
 			});
 		}, [n]), e;
 	}
+	var ar_default = {
+		title: "ChatGPT Exporter",
+		ExportHelper: "تصدير",
+		Setting: "الإعدادات",
+		Language: "اللغة",
+		"Copy Text": "نسخ النص",
+		"Copied!": "تم النسخ!",
+		Screenshot: "لقطة شاشة",
+		Markdown: "Markdown",
+		HTML: "HTML",
+		JSON: "JSON",
+		Archive: "أرشفة",
+		Save: "حفظ",
+		Delete: "حذف",
+		Cancel: "إلغاء",
+		"Select All": "تحديد الكل",
+		"Select...": "تحديد...",
+		"Select Not Exported": "تحديد غير المُصدَّرة",
+		"Select Updated": "تحديد المحدَّثة",
+		"Select Not Exported or Updated": "تحديد غير المُصدَّرة أو المحدَّثة",
+		"Save to Folder": "حفظ في مجلد",
+		"Save to Folder Description": "اكتب الملفات مباشرةً في المجلد الذي تختاره، مع استبدال النسخ القديمة، بدلًا من تنزيل ملف ZIP. تتضمن أسماء الملفات معرّف المحادثة، فتحتفظ كل محادثة بملف واحد.",
+		"Export Failed": "تعذّر التصدير: {{error}}",
+		"Shift Select Hint": "نصيحة: اضغط Shift مع النقر لتحديد نطاق",
+		Export: "تصدير",
+		Error: "خطأ",
+		Loading: "جارٍ التحميل",
+		Preview: "معاينة",
+		"File Name": "اسم الملف",
+		"Export All": "تصدير الكل",
+		"Exporter Settings": "إعدادات المُصدِّر",
+		"Export Dialog Title": "تصدير المحادثات",
+		"Invalid File Format": "تنسيق الملف غير صالح",
+		"Export from official export file": "تصدير من ملف التصدير الرسمي",
+		"Export from API": "تصدير من واجهة برمجة التطبيقات (API)",
+		"Available variables": "المتغيرات المتاحة",
+		"Conversation Timestamp": "الطابع الزمني للمحادثة",
+		"Conversation Timestamp Description": "سيظهر في الصفحة.",
+		"Enable on HTML": "تفعيل في ملفات HTML",
+		"Enable on Markdown": "تفعيل في ملفات Markdown",
+		"Use 24-hour format": "استخدام تنسيق 24 ساعةً (مثال: 23:59)",
+		"Export Format": "تنسيق التصدير",
+		"Export Metadata": "تصدير البيانات الوصفية",
+		"Export Metadata Description": "إضافة البيانات الوصفية إلى ملفات Markdown و HTML المُصدَّرة.",
+		"Export Thinking Process": "تصدير عملية التفكير",
+		"Export Thinking Process Description": "تضمين عملية التفكير أو الاستدلال الخاصة بالنموذج في ملفات Markdown و HTML المُصدَّرة.",
+		"Export Sources": "تصدير المصادر",
+		"Export Sources Description": "تضمين قائمة المصادر التي تظهر في نهاية كل إجابة، في ملفات Markdown و HTML المُصدَّرة.",
+		"Prompt Headings": "عناوين الموجّهات",
+		"Prompt Headings Description": "في ملفات Markdown المُصدَّرة، يُكتب عنوان لكل موجّه بأول كلماته، فيعرض مخطط المستند موجّهاتك بدلًا من You و ChatGPT.",
+		"Prompt Heading Fallback": "الموجّه {{n}}",
+		Images: "الصور",
+		"Images Description": "طريقة حفظ الصور في ملفات Markdown و JSON (ZIP). عند تجاهلها يظهر [image] في Markdown بدلًا منها. ملفات HTML تضمّن الصور دائمًا.",
+		"Images Embed": "تضمين داخل الملف (base64)",
+		"Images Omit": "تجاهل الصور",
+		"Images Files": "حفظ كملفات منفصلة (.zip)",
+		"Export Files": "حفظ الملفات",
+		"Export Files Description": "حفظ الملفات التي رفعتها، والملفات التي أنشأها ChatGPT مثل PDF أو DOCX، داخل مجلد files في ملفات Markdown و JSON (ZIP) المُصدَّرة.",
+		Sources: "المصادر",
+		"Canvas Created": "Canvas: {{title}}",
+		"Canvas Updated": "Canvas: {{title}} (مُعدَّل)",
+		"Canvas Edit Unavailable": "تعذّر تطبيق هذا التعديل على النص السابق، لذلك يظهر النص الجديد فقط.",
+		"OpenAI Official Format": "تنسيق OpenAI الرسمي",
+		"Conversation Archive Alert": "هل أنت متأكد من أرشفة جميع المحادثات المحددة؟",
+		"Conversation Archived Message": "تمت أرشفة جميع المحادثات المحددة. يرجى تحديث الصفحة لرؤية التغييرات.",
+		"Conversation Delete Alert": "هل أنت متأكد من حذف جميع المحادثات المحددة؟",
+		"Conversation Deleted Message": "تم حذف جميع المحادثات المحددة. يرجى تحديث الصفحة لرؤية التغييرات.",
+		"Please start a conversation first": "يرجى بدء محادثة أولًا.",
+		"Temporary chat could not be captured": "تعذّر قراءة هذه المحادثة المؤقتة. ربما بدأت قبل تحميل المُصدِّر. يمكنك مع ذلك تصديرها كلقطة شاشة PNG.",
+		"Select Project": "تحديد مشروع",
+		"(no project)": "(بدون مشروع)",
+		"Export All Limit": "حد تصدير الكل",
+		"Export All Limit Description": "حدِّد أقصى عدد من المحادثات يُحمَّل. تعمل عمليات التصدير على دفعات من 100 محادثة للبقاء ضمن حدود معدل واجهة برمجة التطبيقات.",
+		"Select a source to load conversations": "حدِّد مشروعًا أعلاه لتحميل المحادثات.",
+		Search: "بحث",
+		"No results": "لا توجد نتائج",
+		"Batch progress": "الدفعة {{current}} من {{total}}",
+		"All conversations": "جميع المحادثات",
+		"Load more conversations": "تحميل {{n}} أخرى",
+		"Load more conversations remaining": "تحميل {{n}} أخرى · المتبقي {{remaining}}",
+		"Export Complete": "تم التصدير",
+		"Export Cancelled": "أُلغي التصدير",
+		"Export Stopped": "توقّف التصدير",
+		"Export Stopped Reason": "توقّف التصدير بعد هذا الخطأ: {{error}}",
+		"Export Report Total": "إجمالي المحادثات: {{n}}",
+		"Export Report Succeeded": "تم التصدير بنجاح: {{n}}",
+		"Export Report Failed": "فشل: {{n}}",
+		"Export Report All Succeeded": "تم تصدير جميع المحادثات، وعددها {{n}}، بنجاح.",
+		"Export Report Failed Records": "السجلات التي فشلت:",
+		"Export Report Title Label": "العنوان",
+		"Export Report Id Label": "المعرّف",
+		"Export Report Reason Label": "السبب",
+		"Export Report File Label": "الملف",
+		"Export Report Files Skipped": "ملفات لم تُحفظ: {{n}}",
+		"Export Report Files Skipped Records": "ملفات لم تُحفظ:",
+		"Files Not Saved": "تعذّر حفظ بعض الملفات. يحتفظ التصدير بروابطها الأصلية.\n\n{{list}}",
+		"Download Failures JSON": "أخطاء التنزيل (JSON)",
+		"Download Failures TXT": "أخطاء التنزيل (TXT)",
+		"List Rate Limited Wait": "تم تقييد الطلبات من واجهة برمجة التطبيقات · انتظر {{n}} ث ثم أعد المحاولة",
+		"List Rate Limited": "تم تقييد الطلبات من واجهة برمجة التطبيقات · أعد المحاولة بعد قليل",
+		"List Load Failed": "تعذّر تحميل المحادثات",
+		"List Column Title": "العنوان",
+		"List Column Created": "تاريخ الإنشاء",
+		"List Column Updated": "تاريخ التحديث",
+		"Created Time": "تاريخ الإنشاء: {{time}}",
+		"Updated Time": "تاريخ التحديث: {{time}}",
+		Starred: "مميّزة بنجمة",
+		"Select by Export Status": "تحديد المحادثات حسب حالة التصدير",
+		"Stop Export Hint": "إيقاف التصدير. تبقى الدفعات التي نُزِّلت.",
+		"Export In Progress": "التصدير جارٍ",
+		"Close During Export Hint": "انقر على «إلغاء» لإيقاف التصدير",
+		Close: "إغلاق",
+		Add: "إضافة",
+		Remove: "إزالة",
+		"Test API": "اختبار API",
+		"Test API Description": "التحقق مما إذا كانت واجهة برمجة التطبيقات تقيّد الطلبات حاليًا",
+		"Test API Headers": "ترويسات حد المعدل: {{headers}}",
+		"Test API Testing": "جارٍ الاختبار…",
+		"Test API Ready": "واجهة API جاهزة",
+		"Test API Rate Limited": "تم تقييد الطلبات",
+		"Test API Rate Limited Wait": "تم تقييد الطلبات · انتظر {{n}} ث",
+		"Batch Note": "عدد التنزيلات: {{n}} · {{size}} محادثة لكل تنزيل",
+		"Export Rate Limited Wait": "تم تقييد الطلبات · انتظار {{n}} ث"
+	};
 	var en_default = {
 		title: "ChatGPT Exporter",
 		ExportHelper: "Export",
@@ -10289,7 +10413,29 @@
 		"Download Failures TXT": "Download Failures (TXT)",
 		"List Rate Limited Wait": "Rate limited by the API · wait {{n}}s and try again",
 		"List Rate Limited": "Rate limited by the API · try again in a moment",
-		"List Load Failed": "Failed to load conversations"
+		"List Load Failed": "Failed to load conversations",
+		"List Column Title": "Title",
+		"List Column Created": "Created",
+		"List Column Updated": "Updated",
+		"Created Time": "Created: {{time}}",
+		"Updated Time": "Updated: {{time}}",
+		Starred: "Starred",
+		"Select by Export Status": "Select conversations by export status",
+		"Stop Export Hint": "Stop the export. Batches already downloaded are kept.",
+		"Export In Progress": "Export in progress",
+		"Close During Export Hint": "Click Cancel to stop the export",
+		Close: "Close",
+		Add: "Add",
+		Remove: "Remove",
+		"Test API": "Test API",
+		"Test API Description": "Check if the API is currently rate-limiting requests",
+		"Test API Headers": "Rate-limit headers: {{headers}}",
+		"Test API Testing": "Testing…",
+		"Test API Ready": "API ready",
+		"Test API Rate Limited": "Rate limited",
+		"Test API Rate Limited Wait": "Rate limited · wait {{n}}s",
+		"Batch Note": "{{n}} downloads · {{size}} conversations each",
+		"Export Rate Limited Wait": "Rate limited · waiting {{n}}s"
 	};
 	var es_default = {
 		title: "ChatGPT Exporter",
@@ -10391,7 +10537,29 @@
 		"Download Failures TXT": "Descargar fallos (TXT)",
 		"List Rate Limited Wait": "Límite de solicitudes de la API · espera {{n}} s y vuelve a intentarlo",
 		"List Rate Limited": "Límite de solicitudes de la API · vuelve a intentarlo en un momento",
-		"List Load Failed": "No se pudieron cargar las conversaciones"
+		"List Load Failed": "No se pudieron cargar las conversaciones",
+		"List Column Title": "Título",
+		"List Column Created": "Creado",
+		"List Column Updated": "Actualizado",
+		"Created Time": "Creado: {{time}}",
+		"Updated Time": "Actualizado: {{time}}",
+		Starred: "Destacada",
+		"Select by Export Status": "Seleccionar conversaciones por estado de exportación",
+		"Stop Export Hint": "Detener la exportación. Los lotes ya descargados se conservan.",
+		"Export In Progress": "Exportación en curso",
+		"Close During Export Hint": "Haz clic en Cancelar para detener la exportación",
+		Close: "Cerrar",
+		Add: "Añadir",
+		Remove: "Eliminar",
+		"Test API": "Probar API",
+		"Test API Description": "Comprobar si la API está limitando las solicitudes ahora",
+		"Test API Headers": "Cabeceras de límite: {{headers}}",
+		"Test API Testing": "Probando…",
+		"Test API Ready": "API lista",
+		"Test API Rate Limited": "Límite de solicitudes",
+		"Test API Rate Limited Wait": "Límite de solicitudes · espera {{n}} s",
+		"Batch Note": "{{n}} descargas · {{size}} conversaciones cada una",
+		"Export Rate Limited Wait": "Límite de solicitudes · esperando {{n}} s"
 	};
 	var fr_default = {
 		title: "Exportateur ChatGPT",
@@ -10493,7 +10661,29 @@
 		"Download Failures TXT": "Télécharger les échecs (TXT)",
 		"List Rate Limited Wait": "Limite de requêtes de l'API atteinte · attendez {{n}} s et réessayez",
 		"List Rate Limited": "Limite de requêtes de l'API atteinte · réessayez dans un instant",
-		"List Load Failed": "Impossible de charger les conversations"
+		"List Load Failed": "Impossible de charger les conversations",
+		"List Column Title": "Titre",
+		"List Column Created": "Créé",
+		"List Column Updated": "Mis à jour",
+		"Created Time": "Créé : {{time}}",
+		"Updated Time": "Mis à jour : {{time}}",
+		Starred: "Favori",
+		"Select by Export Status": "Sélectionner les conversations selon leur état d'exportation",
+		"Stop Export Hint": "Arrêter l'exportation. Les lots déjà téléchargés sont conservés.",
+		"Export In Progress": "Exportation en cours",
+		"Close During Export Hint": "Cliquez sur Annuler pour arrêter l'exportation",
+		Close: "Fermer",
+		Add: "Ajouter",
+		Remove: "Supprimer",
+		"Test API": "Tester l'API",
+		"Test API Description": "Vérifier si l'API limite actuellement les requêtes",
+		"Test API Headers": "En-têtes de limite : {{headers}}",
+		"Test API Testing": "Test en cours…",
+		"Test API Ready": "API prête",
+		"Test API Rate Limited": "Limite de requêtes atteinte",
+		"Test API Rate Limited Wait": "Limite de requêtes atteinte · attendez {{n}} s",
+		"Batch Note": "{{n}} téléchargements · {{size}} conversations chacun",
+		"Export Rate Limited Wait": "Limite de requêtes atteinte · attente de {{n}} s"
 	};
 	var id_default = {
 		title: "ChatGPT Exporter",
@@ -10595,7 +10785,29 @@
 		"Download Failures TXT": "Unduh daftar gagal (TXT)",
 		"List Rate Limited Wait": "Dibatasi oleh API · tunggu {{n}} dtk lalu coba lagi",
 		"List Rate Limited": "Dibatasi oleh API · coba lagi sebentar lagi",
-		"List Load Failed": "Gagal memuat percakapan"
+		"List Load Failed": "Gagal memuat percakapan",
+		"List Column Title": "Judul",
+		"List Column Created": "Dibuat",
+		"List Column Updated": "Diperbarui",
+		"Created Time": "Dibuat: {{time}}",
+		"Updated Time": "Diperbarui: {{time}}",
+		Starred: "Berbintang",
+		"Select by Export Status": "Pilih percakapan berdasarkan status ekspor",
+		"Stop Export Hint": "Hentikan ekspor. Batch yang sudah diunduh tetap disimpan.",
+		"Export In Progress": "Ekspor sedang berjalan",
+		"Close During Export Hint": "Klik Batal untuk menghentikan ekspor",
+		Close: "Tutup",
+		Add: "Tambah",
+		Remove: "Hapus",
+		"Test API": "Uji API",
+		"Test API Description": "Periksa apakah API sedang membatasi permintaan",
+		"Test API Headers": "Header batas: {{headers}}",
+		"Test API Testing": "Menguji…",
+		"Test API Ready": "API siap",
+		"Test API Rate Limited": "Dibatasi oleh API",
+		"Test API Rate Limited Wait": "Dibatasi oleh API · tunggu {{n}} dtk",
+		"Batch Note": "{{n}} unduhan · masing-masing {{size}} percakapan",
+		"Export Rate Limited Wait": "Dibatasi oleh API · menunggu {{n}} dtk"
 	};
 	var jp_default = {
 		title: "ChatGPTエクスポーター",
@@ -10697,7 +10909,29 @@
 		"Download Failures TXT": "失敗一覧をダウンロード (TXT)",
 		"List Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒後に再試行してください",
 		"List Rate Limited": "リクエストが多すぎます · しばらくしてから再試行してください",
-		"List Load Failed": "会話を読み込めませんでした"
+		"List Load Failed": "会話を読み込めませんでした",
+		"List Column Title": "タイトル",
+		"List Column Created": "作成日",
+		"List Column Updated": "更新日",
+		"Created Time": "作成日: {{time}}",
+		"Updated Time": "更新日: {{time}}",
+		Starred: "スター付き",
+		"Select by Export Status": "エクスポート状況で会話を選択",
+		"Stop Export Hint": "エクスポートを停止します。ダウンロード済みのバッチは残ります。",
+		"Export In Progress": "エクスポート中",
+		"Close During Export Hint": "エクスポートを止めるには「キャンセル」をクリックしてください",
+		Close: "閉じる",
+		Add: "追加",
+		Remove: "削除",
+		"Test API": "API をテスト",
+		"Test API Description": "API が現在リクエストを制限しているか確認します",
+		"Test API Headers": "レート制限ヘッダー: {{headers}}",
+		"Test API Testing": "テスト中…",
+		"Test API Ready": "API 利用可能",
+		"Test API Rate Limited": "リクエストが多すぎます",
+		"Test API Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒待機",
+		"Batch Note": "{{n}} 回のダウンロード · 各 {{size}} 件の会話",
+		"Export Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒待機中"
 	};
 	var ru_default = {
 		title: "ChatGPT Exporter",
@@ -10799,7 +11033,29 @@
 		"Download Failures TXT": "Скачать список ошибок (TXT)",
 		"List Rate Limited Wait": "Слишком много запросов к API · подождите {{n}} с и попробуйте снова",
 		"List Rate Limited": "Слишком много запросов к API · попробуйте чуть позже",
-		"List Load Failed": "Не удалось загрузить беседы"
+		"List Load Failed": "Не удалось загрузить беседы",
+		"List Column Title": "Название",
+		"List Column Created": "Создано",
+		"List Column Updated": "Обновлено",
+		"Created Time": "Создано: {{time}}",
+		"Updated Time": "Обновлено: {{time}}",
+		Starred: "Избранное",
+		"Select by Export Status": "Выбрать беседы по статусу экспорта",
+		"Stop Export Hint": "Остановить экспорт. Уже загруженные пакеты сохранятся.",
+		"Export In Progress": "Идёт экспорт",
+		"Close During Export Hint": "Нажмите «Отмена», чтобы остановить экспорт",
+		Close: "Закрыть",
+		Add: "Добавить",
+		Remove: "Удалить",
+		"Test API": "Проверить API",
+		"Test API Description": "Проверить, ограничивает ли API запросы сейчас",
+		"Test API Headers": "Заголовки лимита: {{headers}}",
+		"Test API Testing": "Проверка…",
+		"Test API Ready": "API доступен",
+		"Test API Rate Limited": "Слишком много запросов",
+		"Test API Rate Limited Wait": "Слишком много запросов · подождите {{n}} с",
+		"Batch Note": "Загрузок: {{n}} · по {{size}} бесед в каждой",
+		"Export Rate Limited Wait": "Слишком много запросов · ожидание {{n}} с"
 	};
 	var tr_default = {
 		title: "ChatGPT Exporter",
@@ -10901,7 +11157,29 @@
 		"Download Failures TXT": "Başarısızları indir (TXT)",
 		"List Rate Limited Wait": "API istek sınırına ulaşıldı · {{n}} sn bekleyip tekrar deneyin",
 		"List Rate Limited": "API istek sınırına ulaşıldı · biraz sonra tekrar deneyin",
-		"List Load Failed": "Sohbetler yüklenemedi"
+		"List Load Failed": "Sohbetler yüklenemedi",
+		"List Column Title": "Başlık",
+		"List Column Created": "Oluşturulma",
+		"List Column Updated": "Güncellenme",
+		"Created Time": "Oluşturulma: {{time}}",
+		"Updated Time": "Güncellenme: {{time}}",
+		Starred: "Yıldızlı",
+		"Select by Export Status": "Konuşmaları dışa aktarma durumuna göre seç",
+		"Stop Export Hint": "Dışa aktarmayı durdur. İndirilmiş gruplar korunur.",
+		"Export In Progress": "Dışa aktarma sürüyor",
+		"Close During Export Hint": "Dışa aktarmayı durdurmak için İptal'e tıklayın",
+		Close: "Kapat",
+		Add: "Ekle",
+		Remove: "Kaldır",
+		"Test API": "API'yi test et",
+		"Test API Description": "API'nin şu anda istekleri sınırlayıp sınırlamadığını kontrol et",
+		"Test API Headers": "Sınır başlıkları: {{headers}}",
+		"Test API Testing": "Test ediliyor…",
+		"Test API Ready": "API hazır",
+		"Test API Rate Limited": "İstek sınırına ulaşıldı",
+		"Test API Rate Limited Wait": "İstek sınırına ulaşıldı · {{n}} sn bekleyin",
+		"Batch Note": "{{n}} indirme · her birinde {{size}} konuşma",
+		"Export Rate Limited Wait": "İstek sınırına ulaşıldı · {{n}} sn bekleniyor"
 	};
 	var zh_Hans_default = {
 		title: "ChatGPT Exporter",
@@ -11003,7 +11281,29 @@
 		"Download Failures TXT": "下载失败记录 (TXT)",
 		"List Rate Limited Wait": "请求过于频繁 · 请等待 {{n}} 秒后重试",
 		"List Rate Limited": "请求过于频繁 · 请稍后重试",
-		"List Load Failed": "无法加载对话"
+		"List Load Failed": "无法加载对话",
+		"List Column Title": "标题",
+		"List Column Created": "创建时间",
+		"List Column Updated": "更新时间",
+		"Created Time": "创建时间：{{time}}",
+		"Updated Time": "更新时间：{{time}}",
+		Starred: "已加星标",
+		"Select by Export Status": "按导出状态选择对话",
+		"Stop Export Hint": "停止导出，已下载的批次会保留。",
+		"Export In Progress": "正在导出",
+		"Close During Export Hint": "点击“取消”以停止导出",
+		Close: "关闭",
+		Add: "添加",
+		Remove: "移除",
+		"Test API": "测试 API",
+		"Test API Description": "检查 API 目前是否在限制请求频率",
+		"Test API Headers": "限流 header：{{headers}}",
+		"Test API Testing": "测试中…",
+		"Test API Ready": "API 可用",
+		"Test API Rate Limited": "请求过于频繁",
+		"Test API Rate Limited Wait": "请求过于频繁 · 请等待 {{n}} 秒",
+		"Batch Note": "分 {{n}} 次下载 · 每次 {{size}} 个对话",
+		"Export Rate Limited Wait": "请求过于频繁 · 等待 {{n}} 秒"
 	};
 	var zh_Hant_default = {
 		title: "ChatGPT Exporter",
@@ -11105,7 +11405,29 @@
 		"Download Failures TXT": "下載失敗記錄 (TXT)",
 		"List Rate Limited Wait": "請求太頻繁 · 請等 {{n}} 秒後再試",
 		"List Rate Limited": "請求太頻繁 · 請稍後再試",
-		"List Load Failed": "無法載入對話"
+		"List Load Failed": "無法載入對話",
+		"List Column Title": "標題",
+		"List Column Created": "建立時間",
+		"List Column Updated": "更新時間",
+		"Created Time": "建立時間：{{time}}",
+		"Updated Time": "更新時間：{{time}}",
+		Starred: "已加星號",
+		"Select by Export Status": "依匯出狀態選取對話",
+		"Stop Export Hint": "停止匯出，已下載的批次會保留。",
+		"Export In Progress": "正在匯出",
+		"Close During Export Hint": "按「取消」停止匯出",
+		Close: "關閉",
+		Add: "新增",
+		Remove: "移除",
+		"Test API": "測試 API",
+		"Test API Description": "檢查 API 目前是否在限制請求頻率",
+		"Test API Headers": "限流 header：{{headers}}",
+		"Test API Testing": "測試中…",
+		"Test API Ready": "API 可用",
+		"Test API Rate Limited": "請求太頻繁",
+		"Test API Rate Limited Wait": "請求太頻繁 · 請等 {{n}} 秒",
+		"Batch Note": "分 {{n}} 次下載 · 每次 {{size}} 個對話",
+		"Export Rate Limited Wait": "請求太頻繁 · 等待 {{n}} 秒"
 	};
 	var GMStorage = class {
 		static supported = typeof _GM_getValue === "function" && typeof _GM_setValue === "function" && typeof _GM_deleteValue === "function";
@@ -11193,6 +11515,12 @@
 		code: "en-US",
 		resource: en_default
 	};
+	var AR = {
+		name: "العربية",
+		code: "ar",
+		dir: "rtl",
+		resource: ar_default
+	};
 	var ES = {
 		name: "Español",
 		code: "es",
@@ -11235,6 +11563,7 @@
 	};
 	var LOCALES = [
 		EN_US,
+		AR,
 		ES,
 		FR,
 		ID_ID,
@@ -11247,6 +11576,9 @@
 	var LanguageMapping = {
 		"en": EN_US.code,
 		"en-US": EN_US.code,
+		"ar": AR.code,
+		"ar-SA": AR.code,
+		"ar-EG": AR.code,
 		"es": ES.code,
 		"es-ES": ES.code,
 		"es-AR": ES.code,
@@ -11321,6 +11653,9 @@
 		changeLanguage,
 		get language() {
 			return language;
+		},
+		get dir() {
+			return LOCALES.find((locale) => locale.code === language)?.dir ?? "ltr";
 		}
 	};
 	var translators = new Map();
@@ -11338,7 +11673,7 @@
 			i18n
 		};
 	}
-	var template_default = "<!DOCTYPE html>\n<html lang=\"{{lang}}\" data-theme=\"{{theme}}\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"https://chat.openai.com/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>{{title}}</title>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css\"\n        integrity=\"sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js\"\n        integrity=\"sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css\"\n        integrity=\"sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js\"\n        integrity=\"sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js\"\n        integrity=\"sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script>\n        document.addEventListener(\"DOMContentLoaded\", function() {\n            if (window.hljs) window.hljs.highlightAll()\n            if (window.renderMathInElement) {\n                renderMathInElement(document.body, {\n                    delimiters: [\n                        { left: \"\\\\[\", right: \"\\\\]\", display: true },\n                        { left: \"\\\\(\", right: \"\\\\)\", display: false }\n                    ],\n                    throwOnError: false,\n                    ignoredClasses: [\"no-katex\"]\n                })\n            }\n        })\n    <\/script>\n\n    <style>\n        :root {\n            --page-text: #0d0d0d;\n            --page-bg: #fff;\n            --td-borders: #374151;\n            --th-borders: #4b5563;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: rgba(0,0,0,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #616c77;\n            --toggle-border: #e2e8f0;\n        }\n\n        [data-theme=\"dark\"] {\n            --page-text: #ececec;\n            --page-bg: #212121;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: hsla(0,0%,100%,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #959faa;\n            --toggle-border: #424242;\n        }\n\n        * {\n            box-sizing: border-box;\n            font-size: 16px;\n        }\n\n        ::-webkit-scrollbar {\n            height: 1rem;\n            width: .5rem\n        }\n\n        ::-webkit-scrollbar:horizontal {\n            height: .5rem;\n            width: 1rem\n        }\n\n        ::-webkit-scrollbar-track {\n            background-color: transparent;\n            border-radius: 9999px\n        }\n\n        ::-webkit-scrollbar-thumb {\n            --tw-border-opacity: 1;\n            background-color: rgba(217,217,227,.8);\n            border-color: rgba(255,255,255,var(--tw-border-opacity));\n            border-radius: 9999px;\n            border-width: 1px\n        }\n\n        ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(236,236,241,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb {\n            --tw-bg-opacity: 1;\n            background-color: rgba(86,88,105,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(172,172,190,var(--tw-bg-opacity))\n        }\n\n        @media (min-width: 768px) {\n            .scrollbar-trigger ::-webkit-scrollbar-thumb {\n                visibility:hidden\n            }\n\n            .scrollbar-trigger:hover ::-webkit-scrollbar-thumb {\n                visibility: visible\n            }\n        }\n\n        body {\n            font-family: Söhne,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif,Helvetica Neue,Arial,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;\n            font-size: 14px;\n            line-height: 1.5;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            margin: 0;\n            padding: 0;\n        }\n\n        [data-theme=\"light\"] .sun {\n            display: none;\n        }\n\n        [data-theme=\"dark\"] .moon {\n            display: none;\n        }\n\n        .toggle {\n            display: inline-flex;\n            justify-content: center;\n            align-items: center;\n            width: 32px;\n            height: 32px;\n            border-radius: 4px;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            border: 1px solid var(--toggle-border);\n            cursor: pointer;\n        }\n\n        [data-width=\"narrow\"] .width-toggle .expand {\n            display: block;\n        }\n\n        [data-width=\"wide\"] .width-toggle .narrow {\n            display: block;\n        }\n\n        .width-toggle {\n            margin-left: 8px;\n        }\n\n        .width-toggle svg {\n            display: none;\n        }\n\n        .metadata_container {\n            display: flex;\n            flex-direction: column;\n            margin-top: 8px;\n            padding-left: 1rem;\n        }\n\n        .metadata_item {\n            display: flex;\n            flex-direction: row;\n            align-items: center;\n            border-radius: 16px;\n            padding: 4px 0.5rem;\n        }\n\n        .metadata_item:hover {\n            background-color: rgba(0,0,0,.1);\n        }\n\n        .metadata_item > div:first-child {\n            flex: 0 1 100px;\n            color: var(--meta-title);\n        }\n\n        .metadata_item > div:last-child {\n            flex: 1;\n        }\n\n        a {\n            color: var(--tw-prose-links);\n            font-size: 0.8rem;\n            text-decoration-line: underline;\n            text-underline-offset: 2px;\n        }\n\n        .conversation-content > p:first-child,\n        ol:first-child {\n            margin-top: 0;\n        }\n\n        :not(pre)>code {\n            color: var(--tw-prose-code);\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace;\n            font-size: .92em;\n            background-color: rgba(0, 0, 0, .09);\n            border-radius: 6px;\n            padding: 1px 6px;\n        }\n\n        [data-theme=\"dark\"] :not(pre)>code {\n            background-color: rgba(255, 255, 255, .1);\n        }\n\n        hr {\n            width: 100%;\n            height: 0;\n            border: 1px solid var(--tw-prose-hr);\n            margin-bottom: 1em;\n            margin-top: 1em;\n        }\n\n        pre {\n            color: #ffffff;\n            background-color: #000000;\n            overflow-x: auto;\n            margin: 0 0 1rem 0;\n            padding: 1rem;\n            border-radius: 0.375rem;\n        }\n\n        /* The highlight.js theme pads and colors `code.hljs`, but only for languages it knows */\n        pre>code.hljs {\n            padding: 0;\n            background: none;\n        }\n\n        pre>code {\n            font-family: Söhne Mono, Monaco, Andale Mono, Ubuntu Mono, monospace !important;\n            font-weight: 400;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        h1, h2, h3, h4, h5, h6 {\n            color: var(--tw-prose-headings);\n            margin: 0;\n        }\n\n        h1 {\n            font-size: 2.25em;\n            font-weight: 600;\n            line-height: 1.1111111;\n            margin-bottom: 0.8888889em;\n            margin-top: 0;\n        }\n\n        h2 {\n            font-size: 1.5em;\n            font-weight: 700;\n            line-height: 1.3333333;\n            margin-bottom: 1em;\n            margin-top: 2em;\n        }\n\n        h3 {\n            font-size: 1.25em;\n            font-weight: 600;\n            line-height: 1.6;\n            margin-bottom: .6em;\n            margin-top: 1.6em;\n        }\n\n        h4 {\n            font-weight: 400;\n            line-height: 1.5;\n            margin-bottom: .5em;\n            margin-top: 1.5em\n        }\n\n        h3,h4 {\n            margin-bottom: .5rem;\n            margin-top: 1rem;\n        }\n\n        h5 {\n            font-weight: 600;\n        }\n\n        blockquote {\n            border-left: 2px solid rgba(142,142,160,1);\n            color: var(--tw-prose-quotes);\n            font-style: italic;\n            font-style: normal;\n            font-weight: 500;\n            line-height: 1rem;\n            margin: 1.6em 0;\n            padding-left: 1em;\n            quotes: \"\\201C\"\"\\201D\"\"\\2018\"\"\\2019\";\n        }\n\n        blockquote p:first-of-type:before {\n            content: open-quote;\n        }\n\n        blockquote p:last-of-type:after {\n            content: close-quote;\n        }\n\n        ol, ul {\n            padding-left: 1.1rem;\n        }\n\n        ::marker {\n            color: var(--tw-prose-counters);\n            font-weight: 400;\n        }\n\n        table {\n            width: 100%;\n            border-collapse: separate;\n            border-spacing: 0 0;\n            table-layout: auto;\n            text-align: left;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        table * {\n            box-sizing: border-box;\n            border-width: 0;\n            border-style: solid;\n            border-color: #d9d9e3;\n        }\n\n        table thead {\n            border-bottom-color: var(--th-borders);\n            border-bottom-width: 1px;\n        }\n\n        table th {\n            background-color: rgba(236,236,241,.2);\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            border-top-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table th:first-child {\n            border-top-left-radius: 0.375rem;\n        }\n\n        table th:last-child {\n            border-right-width: 1px;\n            border-top-right-radius: 0.375rem;\n        }\n\n        table tbody tr {\n            border-bottom-color: var(--td-borders);\n            border-bottom-width: 1px;\n        }\n\n        table tbody tr:last-child {\n            border-bottom-width: 0;\n        }\n\n        table tbody tr:last-child td:first-child {\n            border-bottom-left-radius: 0.375rem;\n        }\n\n        table tbody tr:last-child td:last-child {\n            border-bottom-right-radius: 0.375rem;\n        }\n\n        table td {\n            border-bottom-width: 1px;\n            border-left-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table td:last-child {\n            border-right-width: 1px;\n        }\n\n        [type=checkbox], [type=radio] {\n            accent-color: #2563eb;\n        }\n\n        .conversation {\n            margin: 0 auto;\n            padding: 1rem;\n            max-width: 64rem;\n        }\n\n        /* Narrow is the default width, so only wide overrides it */\n        [data-width=\"wide\"] .conversation {\n            /* Never narrower than the default width on small screens */\n            max-width: max(90%, 48rem);\n        }\n\n        @media (min-width: 768px) {\n            .conversation {\n                max-width: 48rem;\n            }\n        }\n\n        .conversation-header {\n            margin-bottom: 1rem;\n        }\n\n        .conversation-header h1 {\n            margin: 0;\n        }\n\n        .conversation-header h1 a {\n            font-size: 1.5rem;\n        }\n\n        .conversation-header .conversation-export {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-header p {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-item {\n            display: flex;\n            position: relative;\n            padding: 1rem;\n            border-left: 1px solid rgba(0,0,0,.1);\n            border-right: 1px solid rgba(0,0,0,.1);\n            border-bottom: 1px solid rgba(0,0,0,.1);\n        }\n\n        .conversation-item:first-of-type {\n            border-top: 1px solid rgba(0,0,0,.1);\n        }\n\n        .author {\n            display: flex;\n            flex: 0 0 30px;\n            justify-content: center;\n            align-items: center;\n            width: 30px;\n            height: 30px;\n            border-radius: 0.125rem;\n            margin-right: 1rem;\n            overflow: hidden;\n        }\n\n        .author svg {\n            color: #fff;\n            width: 22px;\n            height: 22px;\n        }\n\n        .author img {\n            content: url(\"{{avatar}}\");\n            width: 100%;\n            height: 100%;\n        }\n\n        .author.assistant {\n            background-color: rgb(16, 163, 127);\n        }\n\n        .conversation-content-wrapper {\n            display: flex;\n            position: relative;\n            overflow: hidden;\n            flex: 1 1 auto;\n            flex-direction: column;\n        }\n\n        .thinking {\n            font-size: 0.875rem;\n            line-height: 1.5;\n            margin-bottom: 0.75rem;\n            border: 1px solid #d1d5db;\n            border-radius: 0.5rem;\n            padding: 0.5rem 0.75rem;\n        }\n\n        .thinking summary {\n            cursor: pointer;\n            font-weight: 500;\n            color: #6b7280;\n        }\n\n        .thinking p {\n            margin: 0.5rem 0;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .thinking {\n            border-color: #4b5563;\n        }\n\n        [data-theme=\"dark\"] .thinking summary,\n        [data-theme=\"dark\"] .thinking p {\n            color: #9ca3af;\n        }\n\n        .conversation-content {\n            font-size: 1rem;\n            line-height: 1.5;\n        }\n\n        .conversation-content p {\n            white-space: pre-wrap;\n            line-height: 28px;\n        }\n\n        .conversation-content img, .conversation-content video {\n            display: block;\n            max-width: 100%;\n            height: auto;\n            margin-bottom: 2em;\n            margin-top: 2em;\n        }\n\n        .attachments {\n            list-style: none;\n            margin: 0.5rem 0 0;\n            padding: 0;\n            font-size: 0.875rem;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .attachments {\n            color: #9ca3af;\n        }\n\n        .time {\n            position: absolute;\n            right: 8px;\n            bottom: 0;\n            font-size: 0.8rem;\n            color: #acacbe\n        }\n\n    </style>\n</head>\n\n<body>\n    <svg aria-hidden=\"true\" style=\"position: absolute; width: 0; height: 0; overflow: hidden;\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n        <symbol id=\"chatgpt\" viewBox=\"0 0 41 41\">\n            <path d=\"M37.5324 16.8707C37.9808 15.5241 38.1363 14.0974 37.9886 12.6859C37.8409 11.2744 37.3934 9.91076 36.676 8.68622C35.6126 6.83404 33.9882 5.3676 32.0373 4.4985C30.0864 3.62941 27.9098 3.40259 25.8215 3.85078C24.8796 2.7893 23.7219 1.94125 22.4257 1.36341C21.1295 0.785575 19.7249 0.491269 18.3058 0.500197C16.1708 0.495044 14.0893 1.16803 12.3614 2.42214C10.6335 3.67624 9.34853 5.44666 8.6917 7.47815C7.30085 7.76286 5.98686 8.3414 4.8377 9.17505C3.68854 10.0087 2.73073 11.0782 2.02839 12.312C0.956464 14.1591 0.498905 16.2988 0.721698 18.4228C0.944492 20.5467 1.83612 22.5449 3.268 24.1293C2.81966 25.4759 2.66413 26.9026 2.81182 28.3141C2.95951 29.7256 3.40701 31.0892 4.12437 32.3138C5.18791 34.1659 6.8123 35.6322 8.76321 36.5013C10.7141 37.3704 12.8907 37.5973 14.9789 37.1492C15.9208 38.2107 17.0786 39.0587 18.3747 39.6366C19.6709 40.2144 21.0755 40.5087 22.4946 40.4998C24.6307 40.5054 26.7133 39.8321 28.4418 38.5772C30.1704 37.3223 31.4556 35.5506 32.1119 33.5179C33.5027 33.2332 34.8167 32.6547 35.9659 31.821C37.115 30.9874 38.0728 29.9178 38.7752 28.684C39.8458 26.8371 40.3023 24.6979 40.0789 22.5748C39.8556 20.4517 38.9639 18.4544 37.5324 16.8707ZM22.4978 37.8849C20.7443 37.8874 19.0459 37.2733 17.6994 36.1501C17.7601 36.117 17.8666 36.0586 17.936 36.0161L25.9004 31.4156C26.1003 31.3019 26.2663 31.137 26.3813 30.9378C26.4964 30.7386 26.5563 30.5124 26.5549 30.2825V19.0542L29.9213 20.998C29.9389 21.0068 29.9541 21.0198 29.9656 21.0359C29.977 21.052 29.9842 21.0707 29.9867 21.0902V30.3889C29.9842 32.375 29.1946 34.2791 27.7909 35.6841C26.3872 37.0892 24.4838 37.8806 22.4978 37.8849ZM6.39227 31.0064C5.51397 29.4888 5.19742 27.7107 5.49804 25.9832C5.55718 26.0187 5.66048 26.0818 5.73461 26.1244L13.699 30.7248C13.8975 30.8408 14.1233 30.902 14.3532 30.902C14.583 30.902 14.8088 30.8408 15.0073 30.7248L24.731 25.1103V28.9979C24.7321 29.0177 24.7283 29.0376 24.7199 29.0556C24.7115 29.0736 24.6988 29.0893 24.6829 29.1012L16.6317 33.7497C14.9096 34.7416 12.8643 35.0097 10.9447 34.4954C9.02506 33.9811 7.38785 32.7263 6.39227 31.0064ZM4.29707 13.6194C5.17156 12.0998 6.55279 10.9364 8.19885 10.3327C8.19885 10.4013 8.19491 10.5228 8.19491 10.6071V19.808C8.19351 20.0378 8.25334 20.2638 8.36823 20.4629C8.48312 20.6619 8.64893 20.8267 8.84863 20.9404L18.5723 26.5542L15.206 28.4979C15.1894 28.5089 15.1703 28.5155 15.1505 28.5173C15.1307 28.5191 15.1107 28.516 15.0924 28.5082L7.04046 23.8557C5.32135 22.8601 4.06716 21.2235 3.55289 19.3046C3.03862 17.3858 3.30624 15.3413 4.29707 13.6194ZM31.955 20.0556L22.2312 14.4411L25.5976 12.4981C25.6142 12.4872 25.6333 12.4805 25.6531 12.4787C25.6729 12.4769 25.6928 12.4801 25.7111 12.4879L33.7631 17.1364C34.9967 17.849 36.0017 18.8982 36.6606 20.1613C37.3194 21.4244 37.6047 22.849 37.4832 24.2684C37.3617 25.6878 36.8382 27.0432 35.9743 28.1759C35.1103 29.3086 33.9415 30.1717 32.6047 30.6641C32.6047 30.5947 32.6047 30.4733 32.6047 30.3889V21.188C32.6066 20.9586 32.5474 20.7328 32.4332 20.5338C32.319 20.3348 32.154 20.1698 31.955 20.0556ZM35.3055 15.0128C35.2464 14.9765 35.1431 14.9142 35.069 14.8717L27.1045 10.2712C26.906 10.1554 26.6803 10.0943 26.4504 10.0943C26.2206 10.0943 25.9948 10.1554 25.7963 10.2712L16.0726 15.8858V11.9982C16.0715 11.9783 16.0753 11.9585 16.0837 11.9405C16.0921 11.9225 16.1048 11.9068 16.1207 11.8949L24.1719 7.25025C25.4053 6.53903 26.8158 6.19376 28.2383 6.25482C29.6608 6.31589 31.0364 6.78077 32.2044 7.59508C33.3723 8.40939 34.2842 9.53945 34.8334 10.8531C35.3826 12.1667 35.5464 13.6095 35.3055 15.0128ZM14.2424 21.9419L10.8752 19.9981C10.8576 19.9893 10.8423 19.9763 10.8309 19.9602C10.8195 19.9441 10.8122 19.9254 10.8098 19.9058V10.6071C10.8107 9.18295 11.2173 7.78848 11.9819 6.58696C12.7466 5.38544 13.8377 4.42659 15.1275 3.82264C16.4173 3.21869 17.8524 2.99464 19.2649 3.1767C20.6775 3.35876 22.0089 3.93941 23.1034 4.85067C23.0427 4.88379 22.937 4.94215 22.8668 4.98473L14.9024 9.58517C14.7025 9.69878 14.5366 9.86356 14.4215 10.0626C14.3065 10.2616 14.2466 10.4877 14.2479 10.7175L14.2424 21.9419ZM16.071 17.9991L20.4018 15.4978L24.7325 17.9975V22.9985L20.4018 25.4983L16.071 22.9985V17.9991Z\" fill=\"currentColor\"></path>\n        </symbol>\n    </svg>\n    <div class=\"conversation\">\n        <div class=\"conversation-header\">\n            <h1>\n                <a href=\"{{source}}\" target=\"_blank\" rel=\"noopener noreferrer\">{{title}}</a>\n                <button class=\"toggle\">\n                    <svg class=\"sun\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"5\"></circle><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"></line><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"></line><line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"></line><line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"></line><line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"></line><line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"></line><line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"></line><line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"></line></svg>\n                    <svg class=\"moon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"></path></svg>\n                </button>\n                <button class=\"toggle width-toggle\">\n                    <svg class=\"expand\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: block;\">\n                        <path d=\"M3 12h18M6 8l-4 4 4 4M18 8l4 4-4 4\"></path>\n                    </svg>\n                    <svg class=\"narrow\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: none;\">\n                        <path d=\"M3 12h7M14 12h7M6 16l4-4-4-4M18 16l-4-4 4-4\"></path>\n                    </svg>\n                </button>\n            </h1>\n            <div class=\"conversation-export\">\n                <p>Exported by\n                <a href=\"https://github.com/pionxzh/chatgpt-exporter.git\">ChatGPT Exporter</a>\n                at {{time}}</p>\n            </div>\n            {{details}}\n        </div>\n\n        {{content}}\n    </div>\n\n\n    <script>\n        function toggleDarkMode(mode) {\n            const html = document.querySelector('html');\n            const isDarkMode = html.getAttribute('data-theme') === 'dark';\n            const newMode = mode || (isDarkMode ? 'light' : 'dark');\n            if (newMode !== 'dark' && newMode !== 'light') return;\n            html.setAttribute('data-theme', newMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('theme', newMode);\n            window.history.replaceState({}, '', url);\n        }\n        function toggleWidthMode(mode) {\n            const body = document.querySelector('body');\n            const widthToggleButton = document.querySelector('.width-toggle');\n            const isWide = body.getAttribute('data-width') === 'wide';\n            const newWidthMode = mode || (isWide ? 'narrow' : 'wide');\n            if (newWidthMode !== 'narrow' && newWidthMode !== 'wide') return;\n            body.setAttribute('data-width', newWidthMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('width', newWidthMode);\n            window.history.replaceState({}, '', url);\n\n            // Update the icon based on the current mode\n            const narrowIcon = widthToggleButton.querySelector('.narrow');\n            const expandIcon = widthToggleButton.querySelector('.expand');\n\n            if (newWidthMode === 'wide') {\n                expandIcon.style.display = \"none\";\n                narrowIcon.style.display = \"block\";\n            } else {\n                expandIcon.style.display = \"block\";\n                narrowIcon.style.display = \"none\";\n            }\n        }\n\n        const urlParams = new URLSearchParams(window.location.search);\n        const theme = urlParams.get('theme');\n        const width = urlParams.get('width');\n\n        if (theme) toggleDarkMode(theme);\n        if (width) toggleWidthMode(width);\n\n        document.querySelector('.toggle').addEventListener('click', () => toggleDarkMode());\n        document.querySelector('.width-toggle').addEventListener('click', () => toggleWidthMode());\n    <\/script>\n</body>\n\n</html>\n";
+	var template_default = "<!DOCTYPE html>\n<html lang=\"{{lang}}\" data-theme=\"{{theme}}\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"https://chat.openai.com/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>{{title}}</title>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css\"\n        integrity=\"sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js\"\n        integrity=\"sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <link\n        rel=\"stylesheet\"\n        href=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css\"\n        integrity=\"sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG\"\n        crossorigin=\"anonymous\"\n    >\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js\"\n        integrity=\"sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script\n        defer\n        src=\"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js\"\n        integrity=\"sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz\"\n        crossorigin=\"anonymous\"\n    ><\/script>\n    <script>\n        document.addEventListener(\"DOMContentLoaded\", function() {\n            if (window.hljs) window.hljs.highlightAll()\n            if (window.renderMathInElement) {\n                renderMathInElement(document.body, {\n                    delimiters: [\n                        { left: \"\\\\[\", right: \"\\\\]\", display: true },\n                        { left: \"\\\\(\", right: \"\\\\)\", display: false }\n                    ],\n                    throwOnError: false,\n                    ignoredClasses: [\"no-katex\"]\n                })\n            }\n        })\n    <\/script>\n\n    <style>\n        :root {\n            --page-text: #0d0d0d;\n            --page-bg: #fff;\n            --td-borders: #374151;\n            --th-borders: #4b5563;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: rgba(0,0,0,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #616c77;\n            --toggle-border: #e2e8f0;\n        }\n\n        [data-theme=\"dark\"] {\n            --page-text: #ececec;\n            --page-bg: #212121;\n            --tw-prose-code: var(--page-text);\n            --tw-prose-counters: #9b9b9b;\n            --tw-prose-headings: var(--page-text);\n            --tw-prose-hr: hsla(0,0%,100%,.25);\n            --tw-prose-links: var(--page-text);\n            --tw-prose-quotes: var(--page-text);\n            --meta-title: #959faa;\n            --toggle-border: #424242;\n        }\n\n        * {\n            box-sizing: border-box;\n            font-size: 16px;\n        }\n\n        ::-webkit-scrollbar {\n            height: 1rem;\n            width: .5rem\n        }\n\n        ::-webkit-scrollbar:horizontal {\n            height: .5rem;\n            width: 1rem\n        }\n\n        ::-webkit-scrollbar-track {\n            background-color: transparent;\n            border-radius: 9999px\n        }\n\n        ::-webkit-scrollbar-thumb {\n            --tw-border-opacity: 1;\n            background-color: rgba(217,217,227,.8);\n            border-color: rgba(255,255,255,var(--tw-border-opacity));\n            border-radius: 9999px;\n            border-width: 1px\n        }\n\n        ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(236,236,241,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb {\n            --tw-bg-opacity: 1;\n            background-color: rgba(86,88,105,var(--tw-bg-opacity))\n        }\n\n        [data-theme=\"dark\"] ::-webkit-scrollbar-thumb:hover {\n            --tw-bg-opacity: 1;\n            background-color: rgba(172,172,190,var(--tw-bg-opacity))\n        }\n\n        @media (min-width: 768px) {\n            .scrollbar-trigger ::-webkit-scrollbar-thumb {\n                visibility:hidden\n            }\n\n            .scrollbar-trigger:hover ::-webkit-scrollbar-thumb {\n                visibility: visible\n            }\n        }\n\n        body {\n            font-family: Söhne,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif,Helvetica Neue,Arial,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;\n            font-size: 14px;\n            line-height: 1.5;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            margin: 0;\n            padding: 0;\n        }\n\n        [data-theme=\"light\"] .sun {\n            display: none;\n        }\n\n        [data-theme=\"dark\"] .moon {\n            display: none;\n        }\n\n        .toggle {\n            display: inline-flex;\n            justify-content: center;\n            align-items: center;\n            width: 32px;\n            height: 32px;\n            border-radius: 4px;\n            color: var(--page-text);\n            background-color: var(--page-bg);\n            border: 1px solid var(--toggle-border);\n            cursor: pointer;\n        }\n\n        [data-width=\"narrow\"] .width-toggle .expand {\n            display: block;\n        }\n\n        [data-width=\"wide\"] .width-toggle .narrow {\n            display: block;\n        }\n\n        .width-toggle {\n            margin-left: 8px;\n        }\n\n        .width-toggle svg {\n            display: none;\n        }\n\n        .metadata_container {\n            display: flex;\n            flex-direction: column;\n            margin-top: 8px;\n            padding-left: 1rem;\n        }\n\n        .metadata_item {\n            display: flex;\n            flex-direction: row;\n            align-items: center;\n            border-radius: 16px;\n            padding: 4px 0.5rem;\n        }\n\n        .metadata_item:hover {\n            background-color: rgba(0,0,0,.1);\n        }\n\n        .metadata_item > div:first-child {\n            flex: 0 1 100px;\n            color: var(--meta-title);\n        }\n\n        .metadata_item > div:last-child {\n            flex: 1;\n        }\n\n        a {\n            color: var(--tw-prose-links);\n            font-size: 0.8rem;\n            text-decoration-line: underline;\n            text-underline-offset: 2px;\n        }\n\n        .conversation-content > p:first-child,\n        ol:first-child {\n            margin-top: 0;\n        }\n\n        :not(pre)>code {\n            color: var(--tw-prose-code);\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace;\n            font-size: .92em;\n            background-color: rgba(0, 0, 0, .09);\n            border-radius: 6px;\n            padding: 1px 6px;\n        }\n\n        [data-theme=\"dark\"] :not(pre)>code {\n            background-color: rgba(255, 255, 255, .1);\n        }\n\n        hr {\n            width: 100%;\n            height: 0;\n            border: 1px solid var(--tw-prose-hr);\n            margin-bottom: 1em;\n            margin-top: 1em;\n        }\n\n        pre {\n            color: #ffffff;\n            background-color: #000000;\n            overflow-x: auto;\n            margin: 0 0 1rem 0;\n            padding: 1rem;\n            border-radius: 0.375rem;\n        }\n\n        /* The highlight.js theme pads and colors `code.hljs`, but only for languages it knows */\n        pre>code.hljs {\n            padding: 0;\n            background: none;\n        }\n\n        pre>code {\n            font-family: Söhne Mono, Monaco, Andale Mono, Ubuntu Mono, monospace !important;\n            font-weight: 400;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        h1, h2, h3, h4, h5, h6 {\n            color: var(--tw-prose-headings);\n            margin: 0;\n        }\n\n        h1 {\n            font-size: 2.25em;\n            font-weight: 600;\n            line-height: 1.1111111;\n            margin-bottom: 0.8888889em;\n            margin-top: 0;\n        }\n\n        h2 {\n            font-size: 1.5em;\n            font-weight: 700;\n            line-height: 1.3333333;\n            margin-bottom: 1em;\n            margin-top: 2em;\n        }\n\n        h3 {\n            font-size: 1.25em;\n            font-weight: 600;\n            line-height: 1.6;\n            margin-bottom: .6em;\n            margin-top: 1.6em;\n        }\n\n        h4 {\n            font-weight: 400;\n            line-height: 1.5;\n            margin-bottom: .5em;\n            margin-top: 1.5em\n        }\n\n        h3,h4 {\n            margin-bottom: .5rem;\n            margin-top: 1rem;\n        }\n\n        h5 {\n            font-weight: 600;\n        }\n\n        blockquote {\n            border-inline-start: 2px solid rgba(142,142,160,1);\n            color: var(--tw-prose-quotes);\n            font-style: italic;\n            font-style: normal;\n            font-weight: 500;\n            line-height: 1rem;\n            margin: 1.6em 0;\n            padding-inline-start: 1em;\n            quotes: \"\\201C\"\"\\201D\"\"\\2018\"\"\\2019\";\n        }\n\n        blockquote p:first-of-type:before {\n            content: open-quote;\n        }\n\n        blockquote p:last-of-type:after {\n            content: close-quote;\n        }\n\n        ol, ul {\n            padding-inline-start: 1.1rem;\n        }\n\n        ::marker {\n            color: var(--tw-prose-counters);\n            font-weight: 400;\n        }\n\n        table {\n            width: 100%;\n            border-collapse: separate;\n            border-spacing: 0 0;\n            table-layout: auto;\n            text-align: start;\n            font-size: .875em;\n            line-height: 1.7142857;\n        }\n\n        table * {\n            box-sizing: border-box;\n            border-width: 0;\n            border-style: solid;\n            border-color: #d9d9e3;\n        }\n\n        table thead {\n            border-bottom-color: var(--th-borders);\n            border-bottom-width: 1px;\n        }\n\n        table th {\n            background-color: rgba(236,236,241,.2);\n            border-bottom-width: 1px;\n            border-inline-start-width: 1px;\n            border-top-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table th:first-child {\n            border-start-start-radius: 0.375rem;\n        }\n\n        table th:last-child {\n            border-inline-end-width: 1px;\n            border-start-end-radius: 0.375rem;\n        }\n\n        table tbody tr {\n            border-bottom-color: var(--td-borders);\n            border-bottom-width: 1px;\n        }\n\n        table tbody tr:last-child {\n            border-bottom-width: 0;\n        }\n\n        table tbody tr:last-child td:first-child {\n            border-end-start-radius: 0.375rem;\n        }\n\n        table tbody tr:last-child td:last-child {\n            border-end-end-radius: 0.375rem;\n        }\n\n        table td {\n            border-bottom-width: 1px;\n            border-inline-start-width: 1px;\n            padding: 0.25rem 0.75rem;\n        }\n\n        table td:last-child {\n            border-inline-end-width: 1px;\n        }\n\n        [type=checkbox], [type=radio] {\n            accent-color: #2563eb;\n        }\n\n        .conversation {\n            margin: 0 auto;\n            padding: 1rem;\n            max-width: 64rem;\n        }\n\n        /* Narrow is the default width, so only wide overrides it */\n        [data-width=\"wide\"] .conversation {\n            /* Never narrower than the default width on small screens */\n            max-width: max(90%, 48rem);\n        }\n\n        @media (min-width: 768px) {\n            .conversation {\n                max-width: 48rem;\n            }\n        }\n\n        .conversation-header {\n            margin-bottom: 1rem;\n        }\n\n        .conversation-header h1 {\n            margin: 0;\n        }\n\n        .conversation-header h1 a {\n            font-size: 1.5rem;\n        }\n\n        .conversation-header .conversation-export {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-header p {\n            margin-top: 0.5rem;\n            font-size: 0.8rem;\n        }\n\n        .conversation-item {\n            display: flex;\n            position: relative;\n            padding: 1rem;\n            border-left: 1px solid rgba(0,0,0,.1);\n            border-right: 1px solid rgba(0,0,0,.1);\n            border-bottom: 1px solid rgba(0,0,0,.1);\n        }\n\n        .conversation-item:first-of-type {\n            border-top: 1px solid rgba(0,0,0,.1);\n        }\n\n        .author {\n            display: flex;\n            flex: 0 0 30px;\n            justify-content: center;\n            align-items: center;\n            width: 30px;\n            height: 30px;\n            border-radius: 0.125rem;\n            margin-right: 1rem;\n            overflow: hidden;\n        }\n\n        .author svg {\n            color: #fff;\n            width: 22px;\n            height: 22px;\n        }\n\n        .author img {\n            content: url(\"{{avatar}}\");\n            width: 100%;\n            height: 100%;\n        }\n\n        .author.assistant {\n            background-color: rgb(16, 163, 127);\n        }\n\n        .conversation-content-wrapper {\n            display: flex;\n            position: relative;\n            overflow: hidden;\n            flex: 1 1 auto;\n            flex-direction: column;\n        }\n\n        .thinking {\n            font-size: 0.875rem;\n            line-height: 1.5;\n            margin-bottom: 0.75rem;\n            border: 1px solid #d1d5db;\n            border-radius: 0.5rem;\n            padding: 0.5rem 0.75rem;\n        }\n\n        .thinking summary {\n            cursor: pointer;\n            font-weight: 500;\n            color: #6b7280;\n        }\n\n        .thinking p {\n            margin: 0.5rem 0;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .thinking {\n            border-color: #4b5563;\n        }\n\n        [data-theme=\"dark\"] .thinking summary,\n        [data-theme=\"dark\"] .thinking p {\n            color: #9ca3af;\n        }\n\n        .conversation-content {\n            font-size: 1rem;\n            line-height: 1.5;\n        }\n\n        .conversation-content p {\n            white-space: pre-wrap;\n            line-height: 28px;\n        }\n\n        .conversation-content img, .conversation-content video {\n            display: block;\n            max-width: 100%;\n            height: auto;\n            margin-bottom: 2em;\n            margin-top: 2em;\n        }\n\n        .attachments {\n            list-style: none;\n            margin: 0.5rem 0 0;\n            padding: 0;\n            font-size: 0.875rem;\n            color: #6b7280;\n        }\n\n        [data-theme=\"dark\"] .attachments {\n            color: #9ca3af;\n        }\n\n        .time {\n            position: absolute;\n            right: 8px;\n            bottom: 0;\n            font-size: 0.8rem;\n            color: #acacbe\n        }\n\n    </style>\n</head>\n\n<body>\n    <svg aria-hidden=\"true\" style=\"position: absolute; width: 0; height: 0; overflow: hidden;\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n        <symbol id=\"chatgpt\" viewBox=\"0 0 41 41\">\n            <path d=\"M37.5324 16.8707C37.9808 15.5241 38.1363 14.0974 37.9886 12.6859C37.8409 11.2744 37.3934 9.91076 36.676 8.68622C35.6126 6.83404 33.9882 5.3676 32.0373 4.4985C30.0864 3.62941 27.9098 3.40259 25.8215 3.85078C24.8796 2.7893 23.7219 1.94125 22.4257 1.36341C21.1295 0.785575 19.7249 0.491269 18.3058 0.500197C16.1708 0.495044 14.0893 1.16803 12.3614 2.42214C10.6335 3.67624 9.34853 5.44666 8.6917 7.47815C7.30085 7.76286 5.98686 8.3414 4.8377 9.17505C3.68854 10.0087 2.73073 11.0782 2.02839 12.312C0.956464 14.1591 0.498905 16.2988 0.721698 18.4228C0.944492 20.5467 1.83612 22.5449 3.268 24.1293C2.81966 25.4759 2.66413 26.9026 2.81182 28.3141C2.95951 29.7256 3.40701 31.0892 4.12437 32.3138C5.18791 34.1659 6.8123 35.6322 8.76321 36.5013C10.7141 37.3704 12.8907 37.5973 14.9789 37.1492C15.9208 38.2107 17.0786 39.0587 18.3747 39.6366C19.6709 40.2144 21.0755 40.5087 22.4946 40.4998C24.6307 40.5054 26.7133 39.8321 28.4418 38.5772C30.1704 37.3223 31.4556 35.5506 32.1119 33.5179C33.5027 33.2332 34.8167 32.6547 35.9659 31.821C37.115 30.9874 38.0728 29.9178 38.7752 28.684C39.8458 26.8371 40.3023 24.6979 40.0789 22.5748C39.8556 20.4517 38.9639 18.4544 37.5324 16.8707ZM22.4978 37.8849C20.7443 37.8874 19.0459 37.2733 17.6994 36.1501C17.7601 36.117 17.8666 36.0586 17.936 36.0161L25.9004 31.4156C26.1003 31.3019 26.2663 31.137 26.3813 30.9378C26.4964 30.7386 26.5563 30.5124 26.5549 30.2825V19.0542L29.9213 20.998C29.9389 21.0068 29.9541 21.0198 29.9656 21.0359C29.977 21.052 29.9842 21.0707 29.9867 21.0902V30.3889C29.9842 32.375 29.1946 34.2791 27.7909 35.6841C26.3872 37.0892 24.4838 37.8806 22.4978 37.8849ZM6.39227 31.0064C5.51397 29.4888 5.19742 27.7107 5.49804 25.9832C5.55718 26.0187 5.66048 26.0818 5.73461 26.1244L13.699 30.7248C13.8975 30.8408 14.1233 30.902 14.3532 30.902C14.583 30.902 14.8088 30.8408 15.0073 30.7248L24.731 25.1103V28.9979C24.7321 29.0177 24.7283 29.0376 24.7199 29.0556C24.7115 29.0736 24.6988 29.0893 24.6829 29.1012L16.6317 33.7497C14.9096 34.7416 12.8643 35.0097 10.9447 34.4954C9.02506 33.9811 7.38785 32.7263 6.39227 31.0064ZM4.29707 13.6194C5.17156 12.0998 6.55279 10.9364 8.19885 10.3327C8.19885 10.4013 8.19491 10.5228 8.19491 10.6071V19.808C8.19351 20.0378 8.25334 20.2638 8.36823 20.4629C8.48312 20.6619 8.64893 20.8267 8.84863 20.9404L18.5723 26.5542L15.206 28.4979C15.1894 28.5089 15.1703 28.5155 15.1505 28.5173C15.1307 28.5191 15.1107 28.516 15.0924 28.5082L7.04046 23.8557C5.32135 22.8601 4.06716 21.2235 3.55289 19.3046C3.03862 17.3858 3.30624 15.3413 4.29707 13.6194ZM31.955 20.0556L22.2312 14.4411L25.5976 12.4981C25.6142 12.4872 25.6333 12.4805 25.6531 12.4787C25.6729 12.4769 25.6928 12.4801 25.7111 12.4879L33.7631 17.1364C34.9967 17.849 36.0017 18.8982 36.6606 20.1613C37.3194 21.4244 37.6047 22.849 37.4832 24.2684C37.3617 25.6878 36.8382 27.0432 35.9743 28.1759C35.1103 29.3086 33.9415 30.1717 32.6047 30.6641C32.6047 30.5947 32.6047 30.4733 32.6047 30.3889V21.188C32.6066 20.9586 32.5474 20.7328 32.4332 20.5338C32.319 20.3348 32.154 20.1698 31.955 20.0556ZM35.3055 15.0128C35.2464 14.9765 35.1431 14.9142 35.069 14.8717L27.1045 10.2712C26.906 10.1554 26.6803 10.0943 26.4504 10.0943C26.2206 10.0943 25.9948 10.1554 25.7963 10.2712L16.0726 15.8858V11.9982C16.0715 11.9783 16.0753 11.9585 16.0837 11.9405C16.0921 11.9225 16.1048 11.9068 16.1207 11.8949L24.1719 7.25025C25.4053 6.53903 26.8158 6.19376 28.2383 6.25482C29.6608 6.31589 31.0364 6.78077 32.2044 7.59508C33.3723 8.40939 34.2842 9.53945 34.8334 10.8531C35.3826 12.1667 35.5464 13.6095 35.3055 15.0128ZM14.2424 21.9419L10.8752 19.9981C10.8576 19.9893 10.8423 19.9763 10.8309 19.9602C10.8195 19.9441 10.8122 19.9254 10.8098 19.9058V10.6071C10.8107 9.18295 11.2173 7.78848 11.9819 6.58696C12.7466 5.38544 13.8377 4.42659 15.1275 3.82264C16.4173 3.21869 17.8524 2.99464 19.2649 3.1767C20.6775 3.35876 22.0089 3.93941 23.1034 4.85067C23.0427 4.88379 22.937 4.94215 22.8668 4.98473L14.9024 9.58517C14.7025 9.69878 14.5366 9.86356 14.4215 10.0626C14.3065 10.2616 14.2466 10.4877 14.2479 10.7175L14.2424 21.9419ZM16.071 17.9991L20.4018 15.4978L24.7325 17.9975V22.9985L20.4018 25.4983L16.071 22.9985V17.9991Z\" fill=\"currentColor\"></path>\n        </symbol>\n    </svg>\n    <div class=\"conversation\">\n        <div class=\"conversation-header\">\n            <h1>\n                <a href=\"{{source}}\" target=\"_blank\" rel=\"noopener noreferrer\">{{title}}</a>\n                <button class=\"toggle\">\n                    <svg class=\"sun\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"5\"></circle><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"></line><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"></line><line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"></line><line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"></line><line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"></line><line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"></line><line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"></line><line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"></line></svg>\n                    <svg class=\"moon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"></path></svg>\n                </button>\n                <button class=\"toggle width-toggle\">\n                    <svg class=\"expand\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: block;\">\n                        <path d=\"M3 12h18M6 8l-4 4 4 4M18 8l4 4-4 4\"></path>\n                    </svg>\n                    <svg class=\"narrow\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"w-4 h-4\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display: none;\">\n                        <path d=\"M3 12h7M14 12h7M6 16l4-4-4-4M18 16l-4-4 4-4\"></path>\n                    </svg>\n                </button>\n            </h1>\n            <div class=\"conversation-export\">\n                <p>Exported by\n                <a href=\"https://github.com/pionxzh/chatgpt-exporter.git\">ChatGPT Exporter</a>\n                at {{time}}</p>\n            </div>\n            {{details}}\n        </div>\n\n        {{content}}\n    </div>\n\n\n    <script>\n        function toggleDarkMode(mode) {\n            const html = document.querySelector('html');\n            const isDarkMode = html.getAttribute('data-theme') === 'dark';\n            const newMode = mode || (isDarkMode ? 'light' : 'dark');\n            if (newMode !== 'dark' && newMode !== 'light') return;\n            html.setAttribute('data-theme', newMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('theme', newMode);\n            window.history.replaceState({}, '', url);\n        }\n        function toggleWidthMode(mode) {\n            const body = document.querySelector('body');\n            const widthToggleButton = document.querySelector('.width-toggle');\n            const isWide = body.getAttribute('data-width') === 'wide';\n            const newWidthMode = mode || (isWide ? 'narrow' : 'wide');\n            if (newWidthMode !== 'narrow' && newWidthMode !== 'wide') return;\n            body.setAttribute('data-width', newWidthMode);\n\n            const url = new URL(window.location);\n            url.searchParams.set('width', newWidthMode);\n            window.history.replaceState({}, '', url);\n\n            // Update the icon based on the current mode\n            const narrowIcon = widthToggleButton.querySelector('.narrow');\n            const expandIcon = widthToggleButton.querySelector('.expand');\n\n            if (newWidthMode === 'wide') {\n                expandIcon.style.display = \"none\";\n                narrowIcon.style.display = \"block\";\n            } else {\n                expandIcon.style.display = \"block\";\n                narrowIcon.style.display = \"none\";\n            }\n        }\n\n        const urlParams = new URLSearchParams(window.location.search);\n        const theme = urlParams.get('theme');\n        const width = urlParams.get('width');\n\n        if (theme) toggleDarkMode(theme);\n        if (width) toggleWidthMode(width);\n\n        document.querySelector('.toggle').addEventListener('click', () => toggleDarkMode());\n        document.querySelector('.width-toggle').addEventListener('click', () => toggleWidthMode());\n    <\/script>\n</body>\n\n</html>\n";
 	var CitationMarkerRegex = /\uE200cite(?:\uE202[^\uE200\uE201]*)+\uE201/gu;
 	var UrlMarkerRegex = /\uE200url\uE202([^\uE200\uE201\uE202]*)\uE202([^\uE200\uE201\uE202]+)\uE201/gu;
 	var EntityMarkerRegex = /\uE200entity\uE202([^\uE200\uE201]*)\uE201/gu;
@@ -12170,9 +12505,9 @@
 				}));
 				postSteps.push((input) => {
 					const { text, restore } = protectMath(input);
-					return restore(toHtml(text), (formula) => escapeHtml(toBracketDelimiters(formula)));
+					return restore(withTextDirection(toHtml(text)), (formula) => escapeHtml(toBracketDelimiters(formula)));
 				});
-			} else postSteps = [(input) => `<p class="no-katex">${escapeHtml(input)}</p>`];
+			} else postSteps = [(input) => `<p class="no-katex" dir="auto">${escapeHtml(input)}</p>`];
 			const postProcess = (input) => postSteps.reduce((acc, fn) => fn(acc), input);
 			const content = transformContent$2(message.content, message.metadata, postProcess);
 			const attachments = getFileAttachmentNames(message);
@@ -12258,14 +12593,34 @@
 				return postProcess(`[Unsupported Content: ${content.content_type} ]`);
 		}
 	}
+	var DIRECTION_CONTAINERS = new Set([
+		"ul",
+		"ol",
+		"blockquote",
+		"table"
+	]);
+	function withTextDirection(html) {
+		let depth = 0;
+		return html.replace(/<(\/?)(p|h[1-6]|ul|ol|blockquote|table|pre|code)(?=[ >])/g, (tag, close, name) => {
+			if (name === "pre" || name === "code") return close ? tag : `${tag} dir="ltr"`;
+			const container = DIRECTION_CONTAINERS.has(name);
+			if (close) {
+				if (container) depth--;
+				return tag;
+			}
+			const topLevel = depth === 0;
+			if (container) depth++;
+			return topLevel ? `${tag} dir="auto"` : tag;
+		});
+	}
 	function formatThinkingHtml(thinking) {
 		const durationLabel = thinking.durationSeconds != null ? `Thought for ${thinking.durationSeconds} seconds` : "Thinking";
 		const parts = [];
 		if (thinking.activities?.length) {
 			const items = thinking.activities.map((a) => `<li>${escapeHtml(a)}</li>`).join("");
-			parts.push(`<ul>${items}</ul>`);
+			parts.push(`<ul dir="auto">${items}</ul>`);
 		}
-		const thoughts = thinking.thoughts.map((t) => t.content || t.summary).filter(Boolean).map((text) => `<p>${escapeHtml(text)}</p>`).join("\n");
+		const thoughts = thinking.thoughts.map((t) => t.content || t.summary).filter(Boolean).map((text) => `<p dir="auto">${escapeHtml(text)}</p>`).join("\n");
 		if (thoughts) parts.push(thoughts);
 		const body = parts.join("\n");
 		if (!body) return "";
@@ -13632,6 +13987,7 @@
 		return z(o(OpenDialog, { ...props }), document.body);
 	}
 	function OpenDialog({ onOpenChange, title, className, style, children }) {
+		const { i18n } = useTranslation();
 		const ref = _$1(null);
 		const titleId = V$1();
 		const mounted = _$1(true);
@@ -13689,6 +14045,8 @@
 			ref,
 			className: `ce-root ce-dialog ${className ?? ""}`,
 			style,
+			lang: i18n.language,
+			dir: i18n.dir,
 			"aria-labelledby": titleId,
 			tabIndex: -1,
 			onCancel,
@@ -14187,8 +14545,8 @@
 			]
 		});
 	}
-	_css(".ce-checkbox {\n    position: relative;\n    display: flex;\n    font-size: 16px;\n    vertical-align: middle;\n}\n\n.ce-checkbox * {\n    cursor: pointer;\n}\n\n.ce-checkbox[disabled] {\n    opacity: 0.7;\n}\n\n.ce-checkbox[disabled] * {\n    cursor: not-allowed;\n}\n\n.ce-checkbox input {\n    position: absolute;\n    opacity: 0;\n    width: 100%;\n    height: 100%;\n    top: 0;\n    left: 0;\n    margin: 0;\n    padding: 0;\n}\n\n.ce-checkbox-icon {\n    display: inline-flex;\n    align-items: center;\n    position: relative;\n    vertical-align: middle;\n    font-size: 1.5rem;\n}\n\n.ce-checkbox input:checked ~ svg {\n    color: var(--ce-accent);\n}\n\n.ce-checkbox-label {\n    margin-left: 0.5rem;\n    font-size: 1rem;\n    line-height: 1.5;\n}\n");
-	var CheckBox = ({ className, checked = false, disabled, label, onCheckedChange }) => {
+	_css(".ce-checkbox {\n    position: relative;\n    display: flex;\n    /* A gap, not a margin on the label: the label can set its own dir. */\n    column-gap: 0.5rem;\n    font-size: 16px;\n    vertical-align: middle;\n}\n\n.ce-checkbox * {\n    cursor: pointer;\n}\n\n.ce-checkbox[disabled] {\n    opacity: 0.7;\n}\n\n.ce-checkbox[disabled] * {\n    cursor: not-allowed;\n}\n\n.ce-checkbox input {\n    position: absolute;\n    opacity: 0;\n    width: 100%;\n    height: 100%;\n    top: 0;\n    inset-inline-start: 0;\n    margin: 0;\n    padding: 0;\n}\n\n.ce-checkbox-icon {\n    display: inline-flex;\n    align-items: center;\n    position: relative;\n    vertical-align: middle;\n    font-size: 1.5rem;\n}\n\n.ce-checkbox input:checked ~ svg {\n    color: var(--ce-accent);\n}\n\n.ce-checkbox-label {\n    font-size: 1rem;\n    line-height: 1.5;\n}\n");
+	var CheckBox = ({ className, checked = false, disabled, label, labelDir, onCheckedChange }) => {
 		const [isChecked, setChecked] = h(checked);
 		const onChange = (e) => {
 			const newValue = e.currentTarget.checked;
@@ -14211,6 +14569,7 @@
 				}), isChecked ? o(IconCheckBoxChecked, {}) : o(IconCheckBox, {})]
 			}), o("span", {
 				className: "ce-checkbox-label",
+				dir: labelDir,
 				children: label
 			})]
 		});
@@ -14420,9 +14779,12 @@
 		if (Number.isNaN(ms) || ms === 0) return "—";
 		const d = new Date(ms);
 		const diffDays = Math.floor((Date.now() - ms) / 864e5);
-		if (diffDays === 0) return "Today";
-		if (diffDays === 1) return "Yesterday";
-		return d.toLocaleDateString(void 0, {
+		const locale = i18n.language;
+		if (diffDays === 0 || diffDays === 1) {
+			const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(diffDays === 0 ? 0 : -1, "day");
+			return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+		}
+		return d.toLocaleDateString(locale, {
 			year: "numeric",
 			month: "short",
 			day: "numeric"
@@ -14541,7 +14903,7 @@
 							className: "ce-select ce-toolbar-status",
 							disabled: disabled || filtered.length === 0,
 							value: "",
-							title: "Select conversations by export status",
+							title: t("Select by Export Status"),
 							onChange: (e) => {
 								const val = e.currentTarget.value;
 								if (val) selectByExportStatus(val);
@@ -14597,7 +14959,11 @@
 								setSortDir("asc");
 							}
 						},
-						children: ["Title ", sortField === "title" ? sortDir === "asc" ? "↑" : "↓" : "↕"]
+						children: [
+							t("List Column Title"),
+							" ",
+							sortField === "title" ? sortDir === "asc" ? "↑" : "↓" : "↕"
+						]
 					}),
 					o("button", {
 						className: `ce-list-header-cell${sortField === "create_time" ? " ce-list-header-cell-active" : ""}`,
@@ -14608,7 +14974,11 @@
 								setSortDir("desc");
 							}
 						},
-						children: ["Created ", sortField === "create_time" ? sortDir === "asc" ? "↑" : "↓" : "↕"]
+						children: [
+							t("List Column Created"),
+							" ",
+							sortField === "create_time" ? sortDir === "asc" ? "↑" : "↓" : "↕"
+						]
 					}),
 					o("button", {
 						className: `ce-list-header-cell${sortField === "update_time" ? " ce-list-header-cell-active" : ""}`,
@@ -14619,7 +14989,11 @@
 								setSortDir("desc");
 							}
 						},
-						children: ["Updated ", sortField === "update_time" ? sortDir === "asc" ? "↑" : "↓" : "↕"]
+						children: [
+							t("List Column Updated"),
+							" ",
+							sortField === "update_time" ? sortDir === "asc" ? "↑" : "↓" : "↕"
+						]
 					})
 				]
 			}),
@@ -14659,6 +15033,7 @@
 							children: [
 								o(CheckBox, {
 									label: c.title,
+									labelDir: "auto",
 									disabled,
 									checked: isSelected,
 									onCheckedChange: (checked) => {
@@ -14667,17 +15042,17 @@
 								}),
 								c.is_starred && o("span", {
 									className: "ce-starred",
-									title: "Starred",
+									title: t("Starred"),
 									children: "★"
 								}),
 								o("span", {
 									className: `ce-select-item-meta${sortField === "create_time" ? " ce-select-item-meta-active" : ""}`,
-									title: `Created: ${c.create_time ?? "—"}`,
+									title: t("Created Time", { time: c.create_time ?? "—" }),
 									children: formatConvDate(c.create_time)
 								}),
 								o("span", {
 									className: `ce-select-item-meta${sortField === "update_time" ? " ce-select-item-meta-active" : ""}`,
-									title: `Updated: ${c.update_time ?? "—"}`,
+									title: t("Updated Time", { time: c.update_time ?? "—" }),
 									children: formatConvDate(c.update_time)
 								})
 							]
@@ -15280,7 +15655,7 @@
 				setProbeStatus("error");
 			}
 		}, []);
-		const probeLabel = probeStatus === "testing" ? "⏳ Testing…" : probeStatus === "ok" ? "✅ API ready" : probeStatus === "rate_limited" ? `🚫 Rate limited${probeRetryAfterSecs != null ? ` · wait ${probeRetryAfterSecs}s` : ""}` : probeStatus === "error" ? "⚠️ Error" : null;
+		const probeLabel = probeStatus === "testing" ? `⏳ ${t("Test API Testing")}` : probeStatus === "ok" ? `✅ ${t("Test API Ready")}` : probeStatus === "rate_limited" ? `🚫 ${probeRetryAfterSecs != null ? t("Test API Rate Limited Wait", { n: probeRetryAfterSecs }) : t("Test API Rate Limited")}` : probeStatus === "error" ? `⚠️ ${t("Error")}` : null;
 		return o(k$1, { children: [
 			o("div", {
 				className: "ce-export-source",
@@ -15297,12 +15672,12 @@
 								whiteSpace: "nowrap"
 							},
 							disabled: probeStatus === "testing" || processing,
-							title: Object.keys(probeHeaders).length > 0 ? `Rate-limit headers: ${JSON.stringify(probeHeaders)}` : "Check if the API is currently rate-limiting requests",
+							title: Object.keys(probeHeaders).length > 0 ? t("Test API Headers", { headers: JSON.stringify(probeHeaders) }) : t("Test API Description"),
 							onClick: runProbe,
-							children: probeLabel ?? "Test API"
+							children: probeLabel ?? t("Test API")
 						}), exportSource === "API" && o("button", {
 							className: "ce-icon-button",
-							"aria-label": "Upload",
+							"aria-label": t("Export from official export file"),
 							onClick: () => fileInputRef.current?.click(),
 							children: o(IconUpload, { className: "ce-icon" })
 						})]
@@ -15416,14 +15791,17 @@
 			}),
 			totalBatches > 1 && !processing && !toFolder && o("p", {
 				className: "ce-batch-note",
-				children: `${totalBatches} downloads \u00B7 100 conversations each`
+				children: t("Batch Note", {
+					n: totalBatches,
+					size: 100
+				})
 			}),
 			processing && o(k$1, { children: [o("div", {
 				className: "ce-progress-header",
 				children: [
 					o("span", {
 						className: "ce-progress-name",
-						children: progress.currentStatus === "rate_limited" ? `⏳ Rate limited — waiting ${progress.rateLimitWaitSecs ?? "…"}s` : progress.currentName
+						children: progress.currentStatus === "rate_limited" ? `⏳ ${t("Export Rate Limited Wait", { n: progress.rateLimitWaitSecs ?? "…" })}` : progress.currentName
 					}),
 					o("span", {
 						className: "ce-progress-count",
@@ -15436,7 +15814,7 @@
 							padding: "3px 10px",
 							height: "auto"
 						},
-						title: "Stop the export — any batches already downloaded are kept",
+						title: t("Stop Export Hint"),
 						onClick: cancelExport,
 						children: t("Cancel")
 					})
@@ -15459,7 +15837,7 @@
 							children: reportTitle(exportReport)
 						}), o("button", {
 							className: "ce-icon-button",
-							"aria-label": "Close",
+							"aria-label": t("Close"),
 							onClick: () => setExportReport(null),
 							children: o(IconCross, {})
 						})]
@@ -15549,8 +15927,8 @@
 			}),
 			processing ? o("button", {
 				className: "ce-icon-button ce-close-button",
-				"aria-label": "Export in progress",
-				title: "Click Cancel to stop the export",
+				"aria-label": t("Export In Progress"),
+				title: t("Close During Export Hint"),
 				style: {
 					cursor: "not-allowed",
 					opacity: .25
@@ -15558,7 +15936,7 @@
 				children: o(IconCross, {})
 			}) : o("button", {
 				className: "ce-icon-button ce-close-button",
-				"aria-label": "Close",
+				"aria-label": t("Close"),
 				onClick: onClose,
 				children: o(IconCross, {})
 			})
@@ -15588,6 +15966,7 @@
 	var ALIGN_OFFSET = -64;
 	var VIEWPORT_PADDING = 8;
 	function HoverCard({ open, onOpenChange, keepMounted, isMobile, width, trigger, children }) {
+		const { i18n } = useTranslation();
 		const triggerRef = _$1(null);
 		const cardRef = _$1(null);
 		const arrowRef = _$1(null);
@@ -15645,14 +16024,16 @@
 				const rect = anchor.getBoundingClientRect();
 				const height = card.offsetHeight;
 				const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+				const side = getComputedStyle(anchor).direction === "rtl" ? "left" : "right";
+				card.dataset.side = side;
 				let left;
 				let top;
 				if (isMobile) {
-					left = clamp(rect.left, 0, window.innerWidth - width);
+					left = clamp(side === "right" ? rect.left : rect.right - width, 0, window.innerWidth - width);
 					top = window.innerHeight - rect.bottom >= height ? rect.bottom : rect.top - height;
 					top = clamp(top, 0, window.innerHeight - height);
 				} else {
-					left = rect.right + SIDE_OFFSET + ARROW_WIDTH;
+					left = side === "right" ? rect.right + SIDE_OFFSET + ARROW_WIDTH : rect.left - SIDE_OFFSET - ARROW_WIDTH - width;
 					top = clamp(rect.top + ALIGN_OFFSET, VIEWPORT_PADDING, window.innerHeight - VIEWPORT_PADDING - height);
 					const arrow = arrowRef.current;
 					if (arrow) {
@@ -15679,6 +16060,8 @@
 			ref: cardRef,
 			className: `ce-root ce-card${isMobile ? " ce-card-mobile" : ""}`,
 			style: { width },
+			lang: i18n.language,
+			dir: i18n.dir,
 			"data-state": open ? "open" : "closed",
 			onPointerEnter,
 			onPointerLeave,
@@ -15762,7 +16145,7 @@
 	function getSnapshot() {
 		return document.title;
 	}
-	_css(".ce-toggle {\n    display: inline-flex;\n    align-items: center;\n}\n\n/* Matches ChatGPT's own switches: no border, a tinted track, a white thumb. */\n.ce-toggle-switch {\n    position: relative;\n    display: inline-flex;\n    flex-shrink: 0;\n    align-items: center;\n    width: 32px;\n    height: 20px;\n    border-radius: 9999px;\n    outline: none;\n    cursor: pointer;\n    background-color: color-mix(in srgb, var(--ce-text-primary) 10%, transparent);\n    transition: background-color 0.15s ease-out;\n}\n\n.ce-toggle-switch[data-state=\"checked\"] {\n    background-color: var(--ce-accent);\n}\n\n.ce-toggle-switch:focus-visible {\n    box-shadow: 0 0 0 2px var(--ce-accent);\n}\n\n.ce-toggle-handle {\n    display: block;\n    width: 16px;\n    height: 16px;\n    border: 1px solid #ffffff;\n    border-radius: 9999px;\n    background-color: #ffffff;\n    box-shadow: 0 1px 2px -1px #00000014;\n    transform: translateX(2px);\n    transition: transform 0.15s ease-out;\n}\n\n.ce-toggle-handle[data-state=\"checked\"] {\n    transform: translateX(14px);\n}\n\n.ce-toggle-label {\n    color: var(--ce-text-secondary);\n    margin-left: 0.75rem;\n    font-size: 0.875rem;\n    font-weight: 500;\n}\n\n.ce-toggle-label:hover {\n    color: var(--ce-text-primary);\n}\n");
+	_css(".ce-toggle {\n    display: inline-flex;\n    align-items: center;\n}\n\n/* Matches ChatGPT's own switches: no border, a tinted track, a white thumb. */\n.ce-toggle-switch {\n    position: relative;\n    display: inline-flex;\n    flex-shrink: 0;\n    align-items: center;\n    width: 32px;\n    height: 20px;\n    border-radius: 9999px;\n    outline: none;\n    cursor: pointer;\n    background-color: color-mix(in srgb, var(--ce-text-primary) 10%, transparent);\n    transition: background-color 0.15s ease-out;\n}\n\n.ce-toggle-switch[data-state=\"checked\"] {\n    background-color: var(--ce-accent);\n}\n\n.ce-toggle-switch:focus-visible {\n    box-shadow: 0 0 0 2px var(--ce-accent);\n}\n\n.ce-toggle-handle {\n    display: block;\n    width: 16px;\n    height: 16px;\n    border: 1px solid #ffffff;\n    border-radius: 9999px;\n    background-color: #ffffff;\n    box-shadow: 0 1px 2px -1px #00000014;\n    transform: translateX(2px);\n    transition: transform 0.15s ease-out;\n}\n\n.ce-toggle-handle[data-state=\"checked\"] {\n    transform: translateX(14px);\n}\n\n/* The handle starts at the right edge, so it moves the other way. */\n.ce-toggle-handle:dir(rtl) {\n    transform: translateX(-2px);\n}\n\n.ce-toggle-handle[data-state=\"checked\"]:dir(rtl) {\n    transform: translateX(-14px);\n}\n\n.ce-toggle-label {\n    color: var(--ce-text-secondary);\n    margin-inline-start: 0.75rem;\n    font-size: 0.875rem;\n    font-weight: 500;\n}\n\n.ce-toggle-label:hover {\n    color: var(--ce-text-primary);\n}\n");
 	function Toggle({ label, checked = true, onCheckedUpdate }) {
 		return o("div", {
 			className: "ce-toggle",
@@ -15784,7 +16167,7 @@
 			})]
 		});
 	}
-	_css(".ce-setting-list {\n    display: flex;\n    flex-direction: column;\n    gap: 24px;\n}\n\n.ce-setting-card {\n    position: relative;\n    display: flex;\n    padding: 16px;\n    border-radius: 4px;\n    background-color: var(--ce-card-surface);\n}\n\n.ce-setting-title {\n    font-size: 1rem;\n    font-weight: 500;\n    color: var(--ce-text-primary);\n}\n\n.ce-setting-desc {\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-setting-control {\n    position: absolute;\n    right: 16px;\n}\n\n.ce-setting-select {\n    margin-top: 12px;\n}\n\n.ce-setting-filename {\n    margin-top: 16px;\n}\n\n.ce-setting-preview-line {\n    margin-top: 4px;\n}\n\n.ce-variable {\n    cursor: help;\n    user-select: all;\n    white-space: nowrap;\n    font-weight: 600;\n}\n\n.ce-preview {\n    user-select: all;\n    text-decoration: underline;\n    text-underline-offset: 4px;\n}\n\n.ce-range-row {\n    display: flex;\n    align-items: center;\n    gap: 16px;\n    margin-top: 12px;\n}\n\n.ce-range {\n    /* ChatGPT's base styles strip the native look from range inputs. */\n    appearance: auto;\n    flex-grow: 1;\n    cursor: pointer;\n    accent-color: var(--ce-accent);\n}\n\n.ce-range-value {\n    width: 3rem;\n    text-align: right;\n    font-weight: 500;\n    color: var(--ce-text-primary);\n}\n\n.ce-meta-row {\n    display: flex;\n    align-items: center;\n    margin-top: 8px;\n}\n\n.ce-meta-arrow {\n    margin: 0 8px;\n}\n\n.ce-meta-remove {\n    margin-left: 8px;\n    padding: 4px;\n    border-radius: 9999px;\n    color: var(--ce-text-secondary);\n    transition: background-color 150ms ease-in-out;\n}\n\n.ce-meta-add-row {\n    display: flex;\n    margin-top: 8px;\n    padding-right: 32px;\n}\n\n.ce-meta-add {\n    width: 100%;\n    padding: 8px 0;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    font-size: 0.875rem;\n    font-weight: 500;\n    color: var(--ce-text-secondary);\n    transition: background-color 150ms ease-in-out;\n}\n\n.ce-meta-remove:hover,\n.ce-meta-add:hover {\n    background-color: var(--ce-hover);\n}\n");
+	_css(".ce-setting-list {\n    display: flex;\n    flex-direction: column;\n    gap: 24px;\n}\n\n.ce-setting-card {\n    position: relative;\n    display: flex;\n    padding: 16px;\n    border-radius: 4px;\n    background-color: var(--ce-card-surface);\n}\n\n.ce-setting-title {\n    font-size: 1rem;\n    font-weight: 500;\n    color: var(--ce-text-primary);\n}\n\n.ce-setting-desc {\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-setting-control {\n    position: absolute;\n    inset-inline-end: 16px;\n}\n\n.ce-setting-select {\n    margin-top: 12px;\n}\n\n.ce-setting-filename {\n    margin-top: 16px;\n}\n\n.ce-setting-preview-line {\n    margin-top: 4px;\n}\n\n.ce-variable {\n    cursor: help;\n    user-select: all;\n    white-space: nowrap;\n    font-weight: 600;\n}\n\n.ce-preview {\n    user-select: all;\n    /* A preview of the file name, in the direction of its own text. */\n    unicode-bidi: plaintext;\n    text-decoration: underline;\n    text-underline-offset: 4px;\n}\n\n.ce-range-row {\n    display: flex;\n    align-items: center;\n    gap: 16px;\n    margin-top: 12px;\n}\n\n.ce-range {\n    /* ChatGPT's base styles strip the native look from range inputs. */\n    appearance: auto;\n    flex-grow: 1;\n    cursor: pointer;\n    accent-color: var(--ce-accent);\n}\n\n.ce-range-value {\n    width: 3rem;\n    text-align: end;\n    font-weight: 500;\n    color: var(--ce-text-primary);\n}\n\n.ce-meta-row {\n    display: flex;\n    align-items: center;\n    margin-top: 8px;\n}\n\n.ce-meta-arrow {\n    margin: 0 8px;\n}\n\n/* Point from the name to the value, which sits to its left. */\n.ce-meta-arrow:dir(rtl) {\n    display: inline-block;\n    transform: scaleX(-1);\n}\n\n.ce-meta-remove {\n    margin-inline-start: 8px;\n    padding: 4px;\n    border-radius: 9999px;\n    color: var(--ce-text-secondary);\n    transition: background-color 150ms ease-in-out;\n}\n\n.ce-meta-add-row {\n    display: flex;\n    margin-top: 8px;\n    padding-inline-end: 32px;\n}\n\n.ce-meta-add {\n    width: 100%;\n    padding: 8px 0;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    font-size: 0.875rem;\n    font-weight: 500;\n    color: var(--ce-text-secondary);\n    transition: background-color 150ms ease-in-out;\n}\n\n.ce-meta-remove:hover,\n.ce-meta-add:hover {\n    background-color: var(--ce-hover);\n}\n");
 	function Variable({ name, title }) {
 		return o("strong", {
 			className: "ce-variable",
@@ -16169,7 +16552,7 @@
 												}),
 												o("button", {
 													className: "ce-meta-remove",
-													"aria-label": "Remove",
+													"aria-label": t("Remove"),
 													onClick: () => setExportMetaList(exportMetaList.filter((_, j) => j !== i)),
 													children: o(IconTrash, { className: "ce-icon" })
 												})
@@ -16179,7 +16562,7 @@
 											className: "ce-meta-add-row",
 											children: o("button", {
 												className: "ce-meta-add",
-												"aria-label": "Add",
+												"aria-label": t("Add"),
 												onClick: () => setExportMetaList([...exportMetaList, {
 													name: "",
 													value: ""
@@ -16210,7 +16593,7 @@
 				}),
 				o("button", {
 					className: "ce-icon-button ce-close-button",
-					"aria-label": "Close",
+					"aria-label": t("Close"),
 					onClick: () => onOpenChange(false),
 					children: o(IconCross, {})
 				})
@@ -16218,8 +16601,8 @@
 		});
 	};
 	_css("/*\n * The exporter owns all of its styles. The only things it takes from\n * ChatGPT are the theme variables below, each with a fallback so the UI\n * still works when ChatGPT renames or drops one, and the light/dark switch.\n */\n\nhtml {\n    --ce-text-primary: var(--color-text-primary, #0d0d0d);\n    --ce-text-secondary: var(--color-text-secondary, #5d5d5d);\n    --ce-text-tertiary: var(--color-text-tertiary, #8f8f8f);\n    --ce-border: var(--color-token-border-default, #0000001a);\n    --ce-border-light: var(--color-token-border-light, #0000000d);\n    --ce-hover: var(--color-token-list-hover-background, #0000000d);\n    /* ChatGPT's switches use this, and it follows the accent in Appearance. */\n    --ce-accent: var(--color-chart-blue, #3a83f7);\n    --ce-danger: var(--color-text-danger, #fa423e);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #ececec);\n\n    --ce-control-border: #6f6e77;\n    --ce-menu-surface: #ffffff;\n    --ce-menu-border: #0d0d0d26;\n    --ce-dialog-surface: #f3f3f3;\n    --ce-dialog-surface-plain: #ffffff;\n    --ce-card-surface: #ffffff;\n    --ce-input-surface: #fafafa;\n    --ce-track: rgb(229 231 235);\n    --ce-list-header-surface: #f9fafb;\n}\n\n:is(.dark, [data-theme=\"dark\"]) {\n    --ce-text-primary: var(--color-text-primary, #ededed);\n    --ce-text-secondary: var(--color-text-secondary, #cdcdcd);\n    --ce-text-tertiary: var(--color-text-tertiary, #afafaf);\n    --ce-border: var(--color-token-border-default, #ffffff26);\n    --ce-border-light: var(--color-token-border-light, #ffffff0d);\n    --ce-hover: var(--color-token-list-hover-background, #ffffff1a);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #212121);\n    --ce-danger: var(--color-text-danger, #ff6764);\n\n    --ce-menu-surface: #2a2a2a;\n    --ce-menu-border: var(--color-token-border-default, #ffffff26);\n    --ce-dialog-surface: #2a2a2a;\n    --ce-dialog-surface-plain: #2a2a2a;\n    --ce-card-surface: rgb(255 255 255 / 5%);\n    --ce-input-surface: #2f2f2f;\n    --ce-track: rgb(255 255 255 / 10%);\n    --ce-list-header-surface: #1f2937;\n}\n\n/*\n * Reset everything under our roots, so ChatGPT's base styles neither help\n * nor break us. :where() keeps it at zero specificity, so any of our own\n * class rules win over it.\n */\n:where(.ce-root, .ce-root *, .ce-root ::before, .ce-root ::after) {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    border: 0 solid;\n}\n\n:where(.ce-root :is(button, input, select, textarea)) {\n    font: inherit;\n    color: inherit;\n}\n\n/* A background drops the native look of a range input, so leave it alone. */\n:where(.ce-root :is(button, input:not([type=\"range\"]), select, textarea)) {\n    background-color: transparent;\n}\n\n:where(.ce-root :is(button, select, [role=\"button\"])) {\n    cursor: pointer;\n}\n\n:where(.ce-root :is(ul, ol)) {\n    list-style: none;\n}\n\n:where(.ce-root svg) {\n    display: block;\n    flex-shrink: 0;\n}\n\n:where(.ce-root [hidden]) {\n    display: none;\n}\n\n.ce-icon {\n    width: 1rem;\n    height: 1rem;\n}\n\n.ce-icon-sm {\n    width: 0.75rem;\n    height: 0.75rem;\n}\n\n.ce-icon-md {\n    width: 1.25rem;\n    height: 1.25rem;\n}\n\n.ce-icon-lg {\n    width: 1.5rem;\n    height: 1.5rem;\n}\n\n.ce-hstack {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.ce-mt-2 {\n    margin-top: 0.5rem;\n}\n\n.ce-truncate {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n@keyframes ce-fade-in {\n    from {\n        opacity: 0;\n    }\n    to {\n        opacity: 1;\n    }\n}\n\n@keyframes ce-slide-up {\n    from {\n        transform: translateY(100%);\n    }\n    to {\n        transform: translateY(0);\n    }\n}\n\n@keyframes ce-pointer-fade-in {\n    from {\n        opacity: 0;\n        pointer-events: none;\n    }\n    to {\n        opacity: 1;\n        pointer-events: auto;\n    }\n}\n\n@keyframes ce-rotate {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ce-circular-dash {\n    0% {\n        stroke-dasharray: 1px, 200px;\n        stroke-dashoffset: 0;\n    }\n    50% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -15px;\n    }\n    100% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -125px;\n    }\n}\n");
-	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
-	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    right: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding: 0 2rem 0 0.5rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-left: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding: 2px 2rem 2px 0.5rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: right;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: left;\n    padding-left: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-left: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    margin-top: 10px;\n}\n\n.ce-help {\n    position: relative;\n    display: inline-flex;\n}\n\n.ce-help-trigger {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 16px;\n    height: 16px;\n    border: 1px solid var(--ce-text-tertiary);\n    border-radius: 50%;\n    font-size: 11px;\n    font-weight: 600;\n    line-height: 1;\n    color: var(--ce-text-tertiary);\n    cursor: help;\n}\n\n.ce-help-trigger:hover,\n.ce-help-trigger:focus-visible {\n    border-color: var(--ce-text-secondary);\n    color: var(--ce-text-secondary);\n}\n\n/* Opens upward: the option sits at the bottom of the dialog, which clips. */\n.ce-help-tooltip {\n    position: absolute;\n    bottom: calc(100% + 6px);\n    left: -8px;\n    z-index: 1;\n    width: max-content;\n    max-width: 320px;\n    padding: 8px 10px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-menu-surface);\n    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);\n    font-size: 0.75rem;\n    line-height: 1.45;\n    color: var(--ce-text-primary);\n    visibility: hidden;\n    opacity: 0;\n    transition: opacity 120ms;\n    pointer-events: none;\n}\n\n.ce-help:hover .ce-help-tooltip,\n.ce-help-trigger:focus + .ce-help-tooltip {\n    visibility: visible;\n    opacity: 1;\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n/* Shrinks and scrolls on its own, so a long report does not push the\n   options below it out of the dialog, which clips instead of scrolling. */\n.ce-export-report {\n    flex-shrink: 1;\n    min-height: 96px;\n    overflow-y: auto;\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n");
+	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n/* HoverCard sets data-side from the page's direction, not the card's: the\n   arrow points at the trigger, whatever language the menu is in. */\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-card[data-side=\"left\"] .ce-card-arrow {\n    left: auto;\n    right: -8px;\n    transform: scaleX(-1);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
+	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    inset-inline-end: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding-block: 0;\n    padding-inline: 0.5rem 2rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n/* background-position has no logical keywords. */\n.ce-select:dir(rtl) {\n    background-position: left 0.5rem center;\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-inline-start: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding-block: 2px;\n    padding-inline: 0.5rem 2rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: end;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: end;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: start;\n    padding-inline-start: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-inline-start: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: end;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    margin-top: 10px;\n}\n\n.ce-help {\n    position: relative;\n    display: inline-flex;\n}\n\n.ce-help-trigger {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 16px;\n    height: 16px;\n    border: 1px solid var(--ce-text-tertiary);\n    border-radius: 50%;\n    font-size: 11px;\n    font-weight: 600;\n    line-height: 1;\n    color: var(--ce-text-tertiary);\n    cursor: help;\n}\n\n.ce-help-trigger:hover,\n.ce-help-trigger:focus-visible {\n    border-color: var(--ce-text-secondary);\n    color: var(--ce-text-secondary);\n}\n\n/* Opens upward: the option sits at the bottom of the dialog, which clips. */\n.ce-help-tooltip {\n    position: absolute;\n    bottom: calc(100% + 6px);\n    inset-inline-start: -8px;\n    z-index: 1;\n    width: max-content;\n    max-width: 320px;\n    padding: 8px 10px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-menu-surface);\n    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);\n    font-size: 0.75rem;\n    line-height: 1.45;\n    color: var(--ce-text-primary);\n    visibility: hidden;\n    opacity: 0;\n    transition: opacity 120ms;\n    pointer-events: none;\n}\n\n.ce-help:hover .ce-help-tooltip,\n.ce-help-trigger:focus + .ce-help-tooltip {\n    visibility: visible;\n    opacity: 1;\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n/* Shrinks and scrolls on its own, so a long report does not push the\n   options below it out of the dialog, which clips instead of scrolling. */\n.ce-export-report {\n    flex-shrink: 1;\n    min-height: 96px;\n    overflow-y: auto;\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n\n/* What the user types takes its own direction, so a Latin file name stays\n   left to right in the Arabic UI. dir=\"auto\" would do the same, but it\n   turns an empty field left to right and moves the placeholder with it. */\n.ce-input,\n.ce-select-search {\n    unicode-bidi: plaintext;\n}\n");
 	function useCollapsedSidebar(container, isMobile) {
 		const [isCollapsed, setIsCollapsed] = h(false);
 		p(() => {
