@@ -128,11 +128,19 @@ body[data-time-format="24"] span[data-time-format="24"] {
     z-index: 999;
 }
 
+/* HoverCard sets data-side from the page's direction, not the card's: the
+   arrow points at the trigger, whatever language the menu is in. */
 .ce-card-arrow {
     position: absolute;
     left: -8px;
     fill: var(--ce-menu-arrow);
     stroke: var(--ce-menu-border);
+}
+
+.ce-card[data-side="left"] .ce-card-arrow {
+    left: auto;
+    right: -8px;
+    transform: scaleX(-1);
 }
 
 .ce-row-half {

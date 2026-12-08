@@ -1,9 +1,11 @@
 import { createPortal, useEffect, useLayoutEffect, useRef } from 'preact/compat'
 import type { ComponentChildren } from 'preact'
+import { useTranslation } from '../i18n'
 
 const CLOSE_DELAY = 300
-// Desktop: the card sits right of the trigger, past the arrow, and starts
-// this far above it.
+// Desktop: the card sits beside the trigger, past the arrow, and starts
+// this far above it. It opens away from the sidebar: to the right, or to the
+// left when ChatGPT lays the page out right to left.
 const SIDE_OFFSET = 8
 const ARROW_WIDTH = 8
 const ARROW_HEIGHT = 16
@@ -27,6 +29,7 @@ interface HoverCardProps {
  * left both the trigger and the card, on Escape, or on a click elsewhere.
  */
 export function HoverCard({ open, onOpenChange, keepMounted, isMobile, width, trigger, children }: HoverCardProps) {
+    const { i18n } = useTranslation()
     const triggerRef = useRef<HTMLDivElement>(null)
     const cardRef = useRef<HTMLDivElement>(null)
     const arrowRef = useRef<SVGSVGElement>(null)
@@ -84,17 +87,22 @@ export function HoverCard({ open, onOpenChange, keepMounted, isMobile, width, tr
             const rect = anchor.getBoundingClientRect()
             const height = card.offsetHeight
             const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
+            // The trigger sits in ChatGPT's sidebar, so it carries the page's direction.
+            const side = getComputedStyle(anchor).direction === 'rtl' ? 'left' : 'right'
+            card.dataset.side = side
 
             let left: number
             let top: number
             if (isMobile) {
                 // Below the trigger, or above it when it does not fit.
-                left = clamp(rect.left, 0, window.innerWidth - width)
+                left = clamp(side === 'right' ? rect.left : rect.right - width, 0, window.innerWidth - width)
                 top = window.innerHeight - rect.bottom >= height ? rect.bottom : rect.top - height
                 top = clamp(top, 0, window.innerHeight - height)
             }
             else {
-                left = rect.right + SIDE_OFFSET + ARROW_WIDTH
+                left = side === 'right'
+                    ? rect.right + SIDE_OFFSET + ARROW_WIDTH
+                    : rect.left - SIDE_OFFSET - ARROW_WIDTH - width
                 top = clamp(
                     rect.top + ALIGN_OFFSET,
                     VIEWPORT_PADDING,
@@ -123,6 +131,9 @@ export function HoverCard({ open, onOpenChange, keepMounted, isMobile, width, tr
             ref={cardRef}
             className={`ce-root ce-card${isMobile ? ' ce-card-mobile' : ''}`}
             style={{ width }}
+            // Follow the exporter's language, like the dialogs.
+            lang={i18n.language}
+            dir={i18n.dir}
             data-state={open ? 'open' : 'closed'}
             onPointerEnter={onPointerEnter}
             onPointerLeave={onPointerLeave}
