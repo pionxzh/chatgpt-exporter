@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.42.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.41.0...userscript-v2.42.0) (2026-12-08)
+
+
+### Features
+
+* add Arabic (ar) locale ([f61c088](https://github.com/pionxzh/chatgpt-exporter/commit/f61c0880ac577d8ebbf36e4ff9b486c1acbc1cb8)), closes [#91](https://github.com/pionxzh/chatgpt-exporter/issues/91)
+* lay out the dialogs right to left in Arabic ([6343d34](https://github.com/pionxzh/chatgpt-exporter/commit/6343d34110f0bd846c4ff9a515e8acfb5783157d))
+
+
+### Bug Fixes
+
+* keep typed text in its own direction in right-to-left dialogs ([f4599f6](https://github.com/pionxzh/chatgpt-exporter/commit/f4599f6fdafcd7ca3c153fe8cab44ed780bcf295))
+* lay out right-to-left messages in HTML exports ([530db5a](https://github.com/pionxzh/chatgpt-exporter/commit/530db5a8ef132d4ac4c8435c653281792cb1e143))
+* open the menu beside the sidebar when ChatGPT is right to left ([543ca1d](https://github.com/pionxzh/chatgpt-exporter/commit/543ca1dbf468c1982ad8dc3b849ad64547b58bfa))
+* translate the dialog labels that were still in English ([d1309a7](https://github.com/pionxzh/chatgpt-exporter/commit/d1309a70da3e24c96235de4406eb6d968175fd47))
+
 ## [2.41.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.40.3...userscript-v2.41.0) (2026-12-07)
 
 
