@@ -25,6 +25,12 @@ const EN_US = {
     resource: en_US,
 }
 
+const AR = {
+    name: 'العربية',
+    code: 'ar',
+    resource: ar,
+}
+
 const ES = {
     name: 'Español',
     code: 'es',
@@ -55,12 +61,6 @@ const RU = {
     resource: ru,
 }
 
-const AR = {
-    name: 'العربية',
-    code: 'ar',
-    resource: ar,
-}
-
 const TR_TR = {
     name: 'Türkçe',
     code: 'tr-TR',
@@ -79,14 +79,15 @@ const ZH_Hant = {
     resource: zh_Hant,
 }
 
+// English first, then the rest sorted by code
 export const LOCALES: Locale[] = [
     EN_US,
+    AR,
     ES,
     FR,
     ID_ID,
     JA_JP,
     RU,
-    AR,
     TR_TR,
     ZH_Hans,
     ZH_Hant,
@@ -96,6 +97,10 @@ export const LOCALES: Locale[] = [
 const LanguageMapping: Record<string, string> = {
     'en': EN_US.code,
     'en-US': EN_US.code,
+
+    'ar': AR.code,
+    'ar-SA': AR.code,
+    'ar-EG': AR.code,
 
     'es': ES.code,
     'es-ES': ES.code,
@@ -116,10 +121,6 @@ const LanguageMapping: Record<string, string> = {
 
     'ru': RU.code,
     'ru-RU': RU.code,
-
-    'ar': AR.code,
-    'ar-SA': AR.code,
-    'ar-EG': AR.code,
 
     'tr': TR_TR.code,
     'tr-TR': TR_TR.code,
