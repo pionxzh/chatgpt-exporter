@@ -105,12 +105,12 @@ function conversationToHtml(conversation: ConversationResult, avatar: string, me
             postSteps.push((input) => {
                 // Keep formulas out of the markdown round trip, which would eat their backslashes
                 const { text, restore } = protectMath(input)
-                return restore(toHtml(text), formula => escapeHtml(toBracketDelimiters(formula)))
+                return restore(withTextDirection(toHtml(text)), formula => escapeHtml(toBracketDelimiters(formula)))
             })
         }
         else {
             // Only assistant replies are markdown. A tool message can hold an uploaded HTML page.
-            postSteps = [input => `<p class="no-katex">${escapeHtml(input)}</p>`]
+            postSteps = [input => `<p class="no-katex" dir="auto">${escapeHtml(input)}</p>`]
         }
         const postProcess = (input: string) => postSteps.reduce((acc, fn) => fn(acc), input)
         const content = transformContent(message.content, message.metadata, postProcess)
@@ -238,6 +238,35 @@ function transformContent(
     }
 }
 
+const DIRECTION_CONTAINERS = new Set(['ul', 'ol', 'blockquote', 'table'])
+
+/**
+ * Gives each top-level block its own text direction, as ChatGPT does, so a
+ * paragraph in Arabic or Hebrew reads right to left next to one in English.
+ * Code stays left to right.
+ *
+ * Blocks inside a list, quote or table inherit its direction instead:
+ * dir="auto" skips descendants that set their own dir, so a quote whose
+ * paragraphs had one would find no text and fall back to left to right.
+ *
+ * Only for `toHtml` output: micromark writes these tags itself, drops raw
+ * HTML and escapes `<` in text, so every match is a tag it wrote.
+ */
+export function withTextDirection(html: string): string {
+    let depth = 0
+    return html.replace(/<(\/?)(p|h[1-6]|ul|ol|blockquote|table|pre|code)(?=[ >])/g, (tag, close: string, name: string) => {
+        if (name === 'pre' || name === 'code') return close ? tag : `${tag} dir="ltr"`
+        const container = DIRECTION_CONTAINERS.has(name)
+        if (close) {
+            if (container) depth--
+            return tag
+        }
+        const topLevel = depth === 0
+        if (container) depth++
+        return topLevel ? `${tag} dir="auto"` : tag
+    })
+}
+
 function formatThinkingHtml(thinking: ThinkingContent): string {
     const durationLabel = thinking.durationSeconds != null
         ? `Thought for ${thinking.durationSeconds} seconds`
@@ -247,13 +276,13 @@ function formatThinkingHtml(thinking: ThinkingContent): string {
 
     if (thinking.activities?.length) {
         const items = thinking.activities.map(a => `<li>${escapeHtml(a)}</li>`).join('')
-        parts.push(`<ul>${items}</ul>`)
+        parts.push(`<ul dir="auto">${items}</ul>`)
     }
 
     const thoughts = thinking.thoughts
         .map(t => t.content || t.summary)
         .filter(Boolean)
-        .map(text => `<p>${escapeHtml(text)}</p>`)
+        .map(text => `<p dir="auto">${escapeHtml(text)}</p>`)
         .join('\n')
     if (thoughts) parts.push(thoughts)
 

@@ -309,14 +309,14 @@
         }
 
         blockquote {
-            border-left: 2px solid rgba(142,142,160,1);
+            border-inline-start: 2px solid rgba(142,142,160,1);
             color: var(--tw-prose-quotes);
             font-style: italic;
             font-style: normal;
             font-weight: 500;
             line-height: 1rem;
             margin: 1.6em 0;
-            padding-left: 1em;
+            padding-inline-start: 1em;
             quotes: "\201C""\201D""\2018""\2019";
         }
 
@@ -329,7 +329,7 @@
         }
 
         ol, ul {
-            padding-left: 1.1rem;
+            padding-inline-start: 1.1rem;
         }
 
         ::marker {
@@ -342,7 +342,7 @@
             border-collapse: separate;
             border-spacing: 0 0;
             table-layout: auto;
-            text-align: left;
+            text-align: start;
             font-size: .875em;
             line-height: 1.7142857;
         }
@@ -362,18 +362,18 @@
         table th {
             background-color: rgba(236,236,241,.2);
             border-bottom-width: 1px;
-            border-left-width: 1px;
+            border-inline-start-width: 1px;
             border-top-width: 1px;
             padding: 0.25rem 0.75rem;
         }
 
         table th:first-child {
-            border-top-left-radius: 0.375rem;
+            border-start-start-radius: 0.375rem;
         }
 
         table th:last-child {
-            border-right-width: 1px;
-            border-top-right-radius: 0.375rem;
+            border-inline-end-width: 1px;
+            border-start-end-radius: 0.375rem;
         }
 
         table tbody tr {
@@ -386,21 +386,21 @@
         }
 
         table tbody tr:last-child td:first-child {
-            border-bottom-left-radius: 0.375rem;
+            border-end-start-radius: 0.375rem;
         }
 
         table tbody tr:last-child td:last-child {
-            border-bottom-right-radius: 0.375rem;
+            border-end-end-radius: 0.375rem;
         }
 
         table td {
             border-bottom-width: 1px;
-            border-left-width: 1px;
+            border-inline-start-width: 1px;
             padding: 0.25rem 0.75rem;
         }
 
         table td:last-child {
-            border-right-width: 1px;
+            border-inline-end-width: 1px;
         }
 
         [type=checkbox], [type=radio] {

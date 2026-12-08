@@ -22,7 +22,7 @@ vi.mock('../src/utils/download', async importOriginal => ({
     downloadFile,
 }))
 
-const { exportAllToHtml } = await import('../src/exporter/html')
+const { exportAllToHtml, withTextDirection } = await import('../src/exporter/html')
 const { exportAllToMarkdown } = await import('../src/exporter/markdown')
 const { processConversation } = await import('../src/api')
 const { exportAllToTavern } = await import('../src/exporter/json')
@@ -94,7 +94,7 @@ describe('exportAllToHtml', () => {
         // Escaped in the tool message, the transcription and the code block.
         expect(html.match(/&lt;style&gt;body \{ display: none \}&lt;\/style&gt;/g)).toHaveLength(3)
         // The code message renders as a markdown code block.
-        expect(html).toContain('<pre><code>&lt;style&gt;body { display: none }&lt;/style&gt;')
+        expect(html).toContain('<pre dir="ltr"><code dir="ltr">&lt;style&gt;body { display: none }&lt;/style&gt;')
     })
 
     it('lists uploaded files but not the tool message with their content', async () => {
@@ -102,6 +102,43 @@ describe('exportAllToHtml', () => {
         expect(html).toContain('<ul class="attachments"><li>📎 notes &lt;v2&gt;.html</li></ul>')
         expect(html).not.toContain('photo.png')
         expect(html).not.toContain('FILE CONTENT')
+    })
+})
+
+describe('withTextDirection', () => {
+    it('lets each block take its own direction and keeps code left to right', async () => {
+        const { toHtml } = await import('../src/utils/markdown')
+        const html = withTextDirection(toHtml([
+            '# Title',
+            '',
+            'A paragraph with `code` and <p>raw html</p>.',
+            '',
+            '3. item',
+            '',
+            '- item',
+            '',
+            '  loose item',
+            '',
+            '> quote',
+            '',
+            '| a |',
+            '| - |',
+            '| b |',
+            '',
+            '```js',
+            'const pre = "<pre>"',
+            '```',
+        ].join('\n')))
+
+        expect(html).toContain('<h1 dir="auto">Title</h1>')
+        expect(html).toContain('<p dir="auto">A paragraph with <code dir="ltr">code</code> and raw html.</p>')
+        expect(html).toContain('<ol dir="auto" start="3">')
+        expect(html).toContain('<ul dir="auto">\n<li>\n<p>item</p>\n<p>loose item</p>')
+        // Nested blocks inherit, or dir="auto" on the quote would skip their text.
+        expect(html).toContain('<blockquote dir="auto">\n<p>quote</p>')
+        expect(html).toContain('<table dir="auto">')
+        expect(html).toContain('<th>a</th>')
+        expect(html).toContain('<pre dir="ltr"><code dir="ltr" class="language-js">const pre = &quot;&lt;pre&gt;&quot;')
     })
 })
 
