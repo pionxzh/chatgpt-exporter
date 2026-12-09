@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.42.0
+// @version            2.42.1
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -35,7 +35,7 @@
 // @run-at             document-end
 // ==/UserScript==
 
-(function(jszip, _zumer_snapdom) {
+(function(_zumer_snapdom, jszip) {
 	"use strict";
 	var __create$1 = Object.create;
 	var __defProp$1 = Object.defineProperty;
@@ -10212,6 +10212,7 @@
 		"Save to Folder": "حفظ في مجلد",
 		"Save to Folder Description": "اكتب الملفات مباشرةً في المجلد الذي تختاره، مع استبدال النسخ القديمة، بدلًا من تنزيل ملف ZIP. تتضمن أسماء الملفات معرّف المحادثة، فتحتفظ كل محادثة بملف واحد.",
 		"Export Failed": "تعذّر التصدير: {{error}}",
+		"Library Load Failed": "تعذّر تحميل {{library}}، لذا لا يمكن التصدير. ربما تحظر شبكتك cdn.jsdelivr.net. إذا كنت تستخدم وكيلًا أو VPN، فمرّر jsdelivr.net عبره، ثم أعد تثبيت السكربت.",
 		"Shift Select Hint": "نصيحة: اضغط Shift مع النقر لتحديد نطاق",
 		Export: "تصدير",
 		Error: "خطأ",
@@ -10336,6 +10337,7 @@
 		"Save to Folder": "Save to Folder",
 		"Save to Folder Description": "Write the files straight into a folder you choose, replacing older copies, instead of downloading a ZIP. File names include the chat id, so each conversation keeps one file.",
 		"Export Failed": "Export failed: {{error}}",
+		"Library Load Failed": "{{library}} did not load, so this export cannot run. Your network may be blocking cdn.jsdelivr.net. If you use a proxy or VPN, send jsdelivr.net through it, then reinstall the script.",
 		"Shift Select Hint": "Tip: Shift+click to select a range",
 		Export: "Export",
 		Error: "Error",
@@ -10460,6 +10462,7 @@
 		"Save to Folder": "Guardar en una carpeta",
 		"Save to Folder Description": "Escribe los archivos directamente en la carpeta que elijas, reemplazando las copias anteriores, en lugar de descargar un ZIP. Los nombres incluyen el id del chat, así que cada conversación conserva un solo archivo.",
 		"Export Failed": "La exportación falló: {{error}}",
+		"Library Load Failed": "{{library}} no se cargó, así que no se puede exportar. Es posible que tu red bloquee cdn.jsdelivr.net. Si usas un proxy o una VPN, haz que jsdelivr.net pase por ella y vuelve a instalar el script.",
 		"Shift Select Hint": "Consejo: Shift+clic para seleccionar un rango",
 		Export: "Exportar",
 		Error: "Error",
@@ -10584,6 +10587,7 @@
 		"Save to Folder": "Enregistrer dans un dossier",
 		"Save to Folder Description": "Écrit les fichiers directement dans le dossier choisi, en remplaçant les anciennes copies, au lieu de télécharger un ZIP. Les noms incluent l’id du chat, chaque conversation garde donc un seul fichier.",
 		"Export Failed": "L’export a échoué : {{error}}",
+		"Library Load Failed": "{{library}} n’a pas pu être chargé, l’export est donc impossible. Votre réseau bloque peut-être cdn.jsdelivr.net. Si vous utilisez un proxy ou un VPN, faites passer jsdelivr.net par celui-ci, puis réinstallez le script.",
 		"Shift Select Hint": "Astuce : Maj+clic pour sélectionner une plage",
 		Export: "Exporter",
 		Error: "Erreur",
@@ -10708,6 +10712,7 @@
 		"Save to Folder": "Simpan ke folder",
 		"Save to Folder Description": "Tulis file langsung ke folder pilihan Anda, menggantikan salinan lama, alih-alih mengunduh ZIP. Nama file menyertakan id chat, jadi setiap percakapan hanya punya satu file.",
 		"Export Failed": "Ekspor gagal: {{error}}",
+		"Library Load Failed": "{{library}} gagal dimuat, jadi ekspor tidak bisa dijalankan. Jaringan Anda mungkin memblokir cdn.jsdelivr.net. Jika Anda memakai proxy atau VPN, arahkan jsdelivr.net melaluinya, lalu pasang ulang skripnya.",
 		"Shift Select Hint": "Tips: Shift+klik untuk memilih rentang",
 		Export: "Ekspor",
 		Error: "Kesalahan",
@@ -10832,6 +10837,7 @@
 		"Save to Folder": "フォルダに保存",
 		"Save to Folder Description": "ZIP をダウンロードする代わりに、選んだフォルダへ直接ファイルを書き込み、古いコピーを置き換えます。ファイル名にチャット ID が入るため、会話ごとにファイルは 1 つです。",
 		"Export Failed": "エクスポートに失敗しました: {{error}}",
+		"Library Load Failed": "{{library}} を読み込めなかったため、エクスポートできません。ネットワークが cdn.jsdelivr.net をブロックしている可能性があります。プロキシや VPN を使っている場合は、jsdelivr.net をそれ経由にしてから、スクリプトを再インストールしてください。",
 		"Shift Select Hint": "ヒント: Shift+クリックで範囲選択",
 		Export: "エクスポート",
 		Error: "エラー",
@@ -10956,6 +10962,7 @@
 		"Save to Folder": "Сохранить в папку",
 		"Save to Folder Description": "Записывает файлы прямо в выбранную папку, заменяя старые копии, вместо загрузки ZIP. В имена файлов входит id чата, поэтому у каждого разговора остаётся один файл.",
 		"Export Failed": "Не удалось экспортировать: {{error}}",
+		"Library Load Failed": "Не удалось загрузить {{library}}, поэтому экспорт невозможен. Возможно, ваша сеть блокирует cdn.jsdelivr.net. Если вы используете прокси или VPN, пустите jsdelivr.net через него и переустановите скрипт.",
 		"Shift Select Hint": "Совет: Shift+клик выбирает диапазон",
 		Export: "Экспорт",
 		Error: "Ошибка",
@@ -11080,6 +11087,7 @@
 		"Save to Folder": "Klasöre kaydet",
 		"Save to Folder Description": "ZIP indirmek yerine dosyaları seçtiğiniz klasöre doğrudan yazar ve eski kopyaların yerine koyar. Dosya adları sohbet kimliğini içerir, böylece her konuşmanın tek bir dosyası olur.",
 		"Export Failed": "Dışa aktarma başarısız oldu: {{error}}",
+		"Library Load Failed": "{{library}} yüklenemediği için dışa aktarma yapılamıyor. Ağınız cdn.jsdelivr.net adresini engelliyor olabilir. Proxy veya VPN kullanıyorsanız jsdelivr.net trafiğini onun üzerinden geçirin, ardından betiği yeniden yükleyin.",
 		"Shift Select Hint": "İpucu: Aralık seçmek için Shift+tık",
 		Export: "Dışa Aktar",
 		Error: "Hata",
@@ -11204,6 +11212,7 @@
 		"Save to Folder": "保存到文件夹",
 		"Save to Folder Description": "不下载 ZIP，直接把文件写入你选择的文件夹，并替换旧的副本。文件名会包含对话 ID，每个对话只保留一个文件。",
 		"Export Failed": "导出失败：{{error}}",
+		"Library Load Failed": "{{library}} 没有加载，所以无法导出。你的网络可能连不上 cdn.jsdelivr.net。如果你在用代理、梯子或加速器，请在分流规则里让 jsdelivr.net 走代理，或者临时切到全局模式，然后重新安装脚本。",
 		"Shift Select Hint": "提示：Shift+点击可选择范围",
 		Export: "导出",
 		Error: "错误",
@@ -11328,6 +11337,7 @@
 		"Save to Folder": "儲存到資料夾",
 		"Save to Folder Description": "不下載 ZIP，直接把檔案寫入你選擇的資料夾，並取代舊的副本。檔名會包含對話 ID，每個對話只保留一個檔案。",
 		"Export Failed": "匯出失敗：{{error}}",
+		"Library Load Failed": "{{library}} 沒有載入，所以無法匯出。你的網路可能連不上 cdn.jsdelivr.net。如果你使用代理或 VPN，請讓 jsdelivr.net 經過它連線，再重新安裝腳本。",
 		"Shift Select Hint": "提示：Shift+點擊可選取範圍",
 		Export: "匯出",
 		Error: "錯誤",
@@ -12236,6 +12246,20 @@
 		const digest = await crypto.subtle.digest("SHA-256", bytes);
 		return Array.from(new Uint8Array(digest).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
 	}
+	var LibraryLoadError = class extends Error {
+		constructor(library) {
+			super(i18n.t("Library Load Failed", { library }));
+			this.name = "LibraryLoadError";
+		}
+	};
+	function createZip() {
+		if (typeof jszip.default !== "function") throw new LibraryLoadError("JSZip");
+		return new jszip.default();
+	}
+	function getSnapdom() {
+		if (typeof _zumer_snapdom.snapdom !== "function") throw new LibraryLoadError("SnapDOM");
+		return _zumer_snapdom.snapdom;
+	}
 	function createFolderExportSession() {
 		return {
 			usedFileNames: new Set(),
@@ -12328,7 +12352,7 @@
 		const writtenIds = session ? session.writtenConversationIds : new Set();
 		const writtenAssets = session ? session.writtenAssets : new Set();
 		const writtenFiles = session ? session.writtenFiles : new Set();
-		const zip = isFolder ? null : new jszip.default();
+		const zip = isFolder ? null : createZip();
 		const zipAssets = new Map();
 		const zipFiles = new Map();
 		for (const conversation of conversations) {
@@ -13328,6 +13352,7 @@
 			alert(i18n.t("Please start a conversation first"));
 			return false;
 		}
+		getSnapdom();
 		const effect = new Effect();
 		const isDarkMode = getColorScheme() === "dark";
 		const redesignedThread = Array.from(document.querySelectorAll(REDESIGNED_THREAD_SELECTOR)).find((thread) => thread.offsetHeight > 0);
@@ -13355,7 +13380,7 @@
 			downloadFile(fileName, "image/png", pngs[0]);
 			return true;
 		}
-		const zip = new jszip.default();
+		const zip = createZip();
 		const baseName = fileName.replace(/\.png$/, "");
 		const digits = String(pngs.length).length;
 		pngs.forEach((png, index) => {
@@ -13383,7 +13408,7 @@
 		const height = Math.max(screenshotEl.offsetHeight, screenshotEl.scrollHeight);
 		let capture = null;
 		try {
-			capture = await (0, _zumer_snapdom.snapdom)(screenshotEl, {
+			capture = await getSnapdom()(screenshotEl, {
 				embedFonts: true,
 				reconcile: true,
 				plugins: [growUserBubbles, keepLoadableFontFaces],
@@ -13691,7 +13716,7 @@
 		});
 		if (assets.size === 0 && files.size === 0) downloadFile(fileName, "text/markdown", markdown);
 		else {
-			const zip = new jszip.default();
+			const zip = createZip();
 			zip.file(fileName, markdown);
 			addImageFilesToZip(zip, assets);
 			addConversationFilesToZip(zip, files);
@@ -16098,6 +16123,7 @@
 				}
 			} catch (error) {
 				console.error(error);
+				if (error instanceof LibraryLoadError) alert(error.message);
 			} finally {
 				setLoading(false);
 			}
@@ -16963,4 +16989,4 @@
 			insert: (container) => getNavMenuInsertionTarget(target).before(container)
 		}));
 	}
-})(JSZip, window);
+})(window, window.JSZip);
