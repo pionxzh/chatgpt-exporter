@@ -21,6 +21,7 @@
   "Save to Folder": "Klasöre kaydet",
   "Save to Folder Description": "ZIP indirmek yerine dosyaları seçtiğiniz klasöre doğrudan yazar ve eski kopyaların yerine koyar. Dosya adları sohbet kimliğini içerir, böylece her konuşmanın tek bir dosyası olur.",
   "Export Failed": "Dışa aktarma başarısız oldu: {{error}}",
+  "Library Load Failed": "{{library}} yüklenemediği için dışa aktarma yapılamıyor. Ağınız cdn.jsdelivr.net adresini engelliyor olabilir. Proxy veya VPN kullanıyorsanız jsdelivr.net trafiğini onun üzerinden geçirin, ardından betiği yeniden yükleyin.",
   "Shift Select Hint": "İpucu: Aralık seçmek için Shift+tık",
   "Export": "Dışa Aktar",
   "Error": "Hata",

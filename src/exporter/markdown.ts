@@ -1,4 +1,4 @@
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import { fetchConversation, getCurrentChatId, getFileAttachmentNames, getFileAttachments, processConversation, shouldSkipMessageInExport, withImageAssets } from '../api'
 import { KEY_PROMPT_HEADINGS_ENABLED, KEY_SOURCES_ENABLED, KEY_THINKING_ENABLED, KEY_TIMESTAMP_24H, KEY_TIMESTAMP_ENABLED, KEY_TIMESTAMP_MARKDOWN, baseUrl } from '../constants'
 import i18n from '../i18n'
@@ -9,6 +9,7 @@ import { buildZipFileName, downloadFile, getFileNameWithFormat } from '../utils/
 import { addConversationFilesToZip, formatSkippedFiles, getFilesEnabled, saveConversationFiles, toMarkdownUrl } from '../utils/conversationFiles'
 import { runBatchExport } from '../utils/exportTarget'
 import { addImageFilesToZip, extractImageFiles, getImageMode } from '../utils/imageFiles'
+import { createZip } from '../utils/libraries'
 import { protectMath } from '../utils/latex'
 import { escapeMarkdownText, fromMarkdown, getPromptTitle, nestHeadings, nestHeadingsInSource, toMarkdown } from '../utils/markdown'
 import { ScriptStorage } from '../utils/storage'
@@ -55,7 +56,7 @@ export async function exportToMarkdown(fileNameFormat: string, metaList: ExportM
         downloadFile(fileName, 'text/markdown', markdown)
     }
     else {
-        const zip = new JSZip()
+        const zip = createZip()
         zip.file(fileName, markdown)
         addImageFilesToZip(zip, assets)
         addConversationFilesToZip(zip, files)

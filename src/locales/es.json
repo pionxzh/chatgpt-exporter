@@ -21,6 +21,7 @@
   "Save to Folder": "Guardar en una carpeta",
   "Save to Folder Description": "Escribe los archivos directamente en la carpeta que elijas, reemplazando las copias anteriores, en lugar de descargar un ZIP. Los nombres incluyen el id del chat, así que cada conversación conserva un solo archivo.",
   "Export Failed": "La exportación falló: {{error}}",
+  "Library Load Failed": "{{library}} no se cargó, así que no se puede exportar. Es posible que tu red bloquee cdn.jsdelivr.net. Si usas un proxy o una VPN, haz que jsdelivr.net pase por ella y vuelve a instalar el script.",
   "Shift Select Hint": "Consejo: Shift+clic para seleccionar un rango",
   "Export": "Exportar",
   "Error": "Error",

@@ -1,12 +1,11 @@
-import type { SnapdomPlugin } from '@zumer/snapdom'
-import { snapdom } from '@zumer/snapdom'
-import JSZip from 'jszip'
+import type { SnapdomPlugin, snapdom } from '@zumer/snapdom'
 import i18n from '../i18n'
 import { checkIfConversationStarted, getChatIdFromUrl } from '../page'
 import { getBase64FromImg } from '../utils/dom'
 import { downloadFile, getFileNameWithFormat } from '../utils/download'
 import { Effect } from '../utils/effect'
 import { dropRemoteFontFaces } from '../utils/fontFaces'
+import { createZip, getSnapdom } from '../utils/libraries'
 import { encodePng } from '../utils/png'
 import { getColorScheme, sleep } from '../utils/utils'
 import { escapeHtml } from './htmlTemplate'
@@ -796,6 +795,8 @@ export async function exportToPng(fileNameFormat: string) {
         alert(i18n.t('Please start a conversation first'))
         return false
     }
+    // renderPng swallows capture errors, so check before touching the page
+    getSnapdom()
 
     const effect = new Effect()
     const isDarkMode = getColorScheme() === 'dark'
@@ -832,7 +833,7 @@ export async function exportToPng(fileNameFormat: string) {
         return true
     }
 
-    const zip = new JSZip()
+    const zip = createZip()
     const baseName = fileName.replace(/\.png$/, '')
     const digits = String(pngs.length).length
     pngs.forEach((png, index) => {
@@ -863,7 +864,7 @@ async function renderPng(screenshotEl: HTMLElement, effect: Effect, backgroundCo
 
     let capture: Awaited<ReturnType<typeof snapdom>> | null = null
     try {
-        capture = await snapdom(screenshotEl, {
+        capture = await getSnapdom()(screenshotEl, {
             embedFonts: true,
             // Keep text from re-wrapping and clipping under font fallback.
             reconcile: true,

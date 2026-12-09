@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import type { FC } from '../type'
+import { LibraryLoadError } from '../utils/libraries'
 import { IconLoading } from './Icons'
 
 const TIMEOUT = 2500
@@ -34,6 +35,7 @@ export const MenuItem: FC<MenuItemProps> = ({ text, successText, disabled = fals
             }
             catch (error) {
                 console.error(error)
+                if (error instanceof LibraryLoadError) alert(error.message)
             }
             finally {
                 setLoading(false)

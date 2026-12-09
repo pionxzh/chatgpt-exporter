@@ -21,6 +21,7 @@
   "Save to Folder": "儲存到資料夾",
   "Save to Folder Description": "不下載 ZIP，直接把檔案寫入你選擇的資料夾，並取代舊的副本。檔名會包含對話 ID，每個對話只保留一個檔案。",
   "Export Failed": "匯出失敗：{{error}}",
+  "Library Load Failed": "{{library}} 沒有載入，所以無法匯出。你的網路可能連不上 cdn.jsdelivr.net。如果你使用代理或 VPN，請讓 jsdelivr.net 經過它連線，再重新安裝腳本。",
   "Shift Select Hint": "提示：Shift+點擊可選取範圍",
   "Export": "匯出",
   "Error": "錯誤",

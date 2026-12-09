@@ -21,6 +21,7 @@
   "Save to Folder": "保存到文件夹",
   "Save to Folder Description": "不下载 ZIP，直接把文件写入你选择的文件夹，并替换旧的副本。文件名会包含对话 ID，每个对话只保留一个文件。",
   "Export Failed": "导出失败：{{error}}",
+  "Library Load Failed": "{{library}} 没有加载，所以无法导出。你的网络可能连不上 cdn.jsdelivr.net。如果你在用代理、梯子或加速器，请在分流规则里让 jsdelivr.net 走代理，或者临时切到全局模式，然后重新安装脚本。",
   "Shift Select Hint": "提示：Shift+点击可选择范围",
   "Export": "导出",
   "Error": "错误",

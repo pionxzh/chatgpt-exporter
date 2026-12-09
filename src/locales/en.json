@@ -21,6 +21,7 @@
   "Save to Folder": "Save to Folder",
   "Save to Folder Description": "Write the files straight into a folder you choose, replacing older copies, instead of downloading a ZIP. File names include the chat id, so each conversation keeps one file.",
   "Export Failed": "Export failed: {{error}}",
+  "Library Load Failed": "{{library}} did not load, so this export cannot run. Your network may be blocking cdn.jsdelivr.net. If you use a proxy or VPN, send jsdelivr.net through it, then reinstall the script.",
   "Shift Select Hint": "Tip: Shift+click to select a range",
   "Export": "Export",
   "Error": "Error",

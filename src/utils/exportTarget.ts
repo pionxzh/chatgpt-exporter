@@ -1,10 +1,11 @@
-import JSZip from 'jszip'
+import type JSZip from 'jszip'
 import { unsafeWindow } from 'vite-plugin-monkey/dist/client'
 import type { ApiConversationWithId } from '../api'
 import { downloadFile } from './download'
 import { ensureUniqueFileName } from './filename'
 import { addConversationFilesToZip } from './conversationFiles'
 import { addImageFilesToZip } from './imageFiles'
+import { createZip } from './libraries'
 import type { ConversationFiles, SkippedFile } from './conversationFiles'
 
 export interface ExportFailure {
@@ -214,7 +215,7 @@ export async function runBatchExport({
     const writtenAssets = session ? session.writtenAssets : new Set<string>()
     const writtenFiles = session ? session.writtenFiles : new Set<string>()
 
-    const zip = isFolder ? null : new JSZip()
+    const zip = isFolder ? null : createZip()
     const zipAssets = new Map<string, string>()
     const zipFiles: ConversationFiles = new Map()
 

@@ -21,6 +21,7 @@
   "Save to Folder": "フォルダに保存",
   "Save to Folder Description": "ZIP をダウンロードする代わりに、選んだフォルダへ直接ファイルを書き込み、古いコピーを置き換えます。ファイル名にチャット ID が入るため、会話ごとにファイルは 1 つです。",
   "Export Failed": "エクスポートに失敗しました: {{error}}",
+  "Library Load Failed": "{{library}} を読み込めなかったため、エクスポートできません。ネットワークが cdn.jsdelivr.net をブロックしている可能性があります。プロキシや VPN を使っている場合は、jsdelivr.net をそれ経由にしてから、スクリプトを再インストールしてください。",
   "Shift Select Hint": "ヒント: Shift+クリックで範囲選択",
   "Export": "エクスポート",
   "Error": "エラー",
