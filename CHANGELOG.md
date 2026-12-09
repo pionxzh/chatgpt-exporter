@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.42.1](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.42.0...userscript-v2.42.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* keep the menu when the CDN libraries fail to load ([356977b](https://github.com/pionxzh/chatgpt-exporter/commit/356977b1c940fe0198d933baf3747fecd9ccd61b))
+
 ## [2.42.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.41.0...userscript-v2.42.0) (2026-12-08)
 
 
