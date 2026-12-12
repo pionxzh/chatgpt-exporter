@@ -1,4 +1,12 @@
+import { GM_setClipboard } from 'vite-plugin-monkey/dist/client'
+
 export function copyToClipboard(text: string) {
+    // Long exports can finish after the browser's click activation expires.
+    if (typeof GM_setClipboard === 'function') {
+        GM_setClipboard(text, 'text')
+        return
+    }
+
     try {
         // for modern browsers
         navigator.clipboard.writeText(text)

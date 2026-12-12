@@ -360,6 +360,8 @@ export interface ApiConversation {
     is_archived: boolean
     update_time: number
     safe_urls?: string[]
+    /** The messaging room that serves a Dot conversation's attachments. */
+    dot_room_id?: string
 }
 
 export type ApiConversationWithId = ApiConversation & {
@@ -572,26 +574,36 @@ async function downloadApiFile(url: string): Promise<DownloadedFile> {
         throw new Error(details.error_message || details.error_code)
     }
 
-    const response = await fetch(details.download_url)
+    return downloadFileContents(details.download_url, details.file_name)
+}
+
+async function downloadFileContents(url: string, fileName: string | null, fileId: string | null = null): Promise<DownloadedFile> {
+    const response = await fetch(url)
     if (!response.ok) throw new Error(`Download failed with status ${response.status}`)
 
-    let fileId: string | null = null
-    try {
-        fileId = new URL(details.download_url, baseUrl).searchParams.get('id')
+    if (!fileId) {
+        try {
+            fileId = new URL(url, baseUrl).searchParams.get('id')
+        }
+        catch {}
     }
-    catch {}
 
     return {
         blob: await response.blob(),
-        fileName: details.file_name,
+        fileName,
         fileId,
         contentType: response.headers.get('content-type'),
     }
 }
 
 /** Downloads a file the user uploaded, by the id in `metadata.attachments` */
-export function fetchAttachmentFile(fileId: string): Promise<DownloadedFile> {
-    return downloadApiFile(fileDownloadApi(fileId))
+export async function fetchAttachmentFile(fileId: string, dotRoomId?: string): Promise<DownloadedFile> {
+    if (!dotRoomId) return downloadApiFile(fileDownloadApi(fileId))
+
+    const url = urlcat(apiUrl, '/messaging/rooms/:roomId/files/:fileId', { roomId: dotRoomId, fileId })
+    const file = await fetchApi<{ download_url: string, name: string, file_id: string }>(url)
+    if (!file.download_url) throw new Error('The Dot attachment has no download URL.')
+    return downloadFileContents(file.download_url, file.name, file.file_id)
 }
 
 /**
@@ -622,20 +634,22 @@ function getConversationId(conversation: ApiConversation): string | undefined {
     return (conversation as Partial<ApiConversationWithId>).id ?? conversation.conversation_id
 }
 
-async function fetchImage(src: string, conversationId: string | undefined, messageId: string | undefined) {
+async function fetchImage(src: string, conversationId: string | undefined, messageId: string | undefined, dotRoomId?: string) {
     const pointer = ImagePointerRegex.exec(src)?.[1]
     const isSandbox = isSandboxLink(src)
     if (!pointer && !isSandbox) return null
     if (isSandbox && (!conversationId || !messageId)) return null
 
-    const cacheKey = isSandbox ? `${conversationId}/${messageId}/${src}` : src
+    const cacheKey = isSandbox
+        ? `${conversationId}/${messageId}/${src}`
+        : dotRoomId ? `${dotRoomId}/${src}` : src
     const cached = await getCachedImage(cacheKey)
     if (cached) return cached
 
     let file: DownloadedFile
     try {
         file = pointer
-            ? await fetchAttachmentFile(pointer)
+            ? await fetchAttachmentFile(pointer, dotRoomId)
             : await fetchSandboxFile(conversationId!, messageId!, src)
     }
     catch (error) {
@@ -807,7 +821,7 @@ export async function replaceImageSources(
 /** avoid errors in parsing multimodal parts we don't understand */
 function replaceImageAssets(conversation: ApiConversation): Promise<void> {
     const conversationId = getConversationId(conversation)
-    return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId))
+    return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId, conversation.dot_room_id))
 }
 
 export async function fetchConversation(chatId: string): Promise<ApiConversationWithId> {

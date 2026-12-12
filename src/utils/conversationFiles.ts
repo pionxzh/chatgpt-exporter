@@ -76,7 +76,7 @@ function collectFileSources(conversation: ApiConversation, conversationId: strin
 
         for (const attachment of getFileAttachments(message)) {
             add(attachment.id, {
-                download: () => fetchAttachmentFile(attachment.id),
+                download: () => fetchAttachmentFile(attachment.id, conversation.dot_room_id),
                 fallbackName: attachment.name,
                 fallbackId: attachment.id,
                 replace: (path) => { attachment.export_path = path },

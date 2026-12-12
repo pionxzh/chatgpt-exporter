@@ -9,7 +9,7 @@ const updatedAt = '2026-12-02T12:00:00Z'
 
 vi.stubGlobal('location', new URL(`https://chatgpt.com/dots/${dotId}`))
 
-const { fetchConversation, getCurrentChatId, processConversation } = await import('../src/api')
+const { fetchAttachmentFile, fetchConversation, getCurrentChatId, processConversation } = await import('../src/api')
 const { checkIfConversationStarted } = await import('../src/page')
 
 function message(id: string, text: string, fromDot = false) {
@@ -101,5 +101,29 @@ describe('exporting Dot conversations', () => {
         expect(checkIfConversationStarted()).toBe(false)
         await expect(getCurrentChatId()).rejects.toThrow('Open a Dot conversation first.')
         expect(fetch).not.toHaveBeenCalled()
+    })
+
+    it('downloads attachments through the Dot room', async () => {
+        const url = 'https://files.example.test/download'
+        const fetch = vi.fn(async (request: string) => {
+            if (request === 'https://chatgpt.com/api/auth/session') {
+                return Response.json({ accessToken: 'test' })
+            }
+            if (request === 'https://chatgpt.com/backend-api/accounts/check/v4-2023-04-27') {
+                return Response.json({ accounts: {} })
+            }
+            if (request === 'https://chatgpt.com/backend-api/messaging/rooms/room-1/files/file-1') {
+                return Response.json({ file_id: 'file-1', name: 'Attachment.jpg', download_url: url, status: 'ROOM_PUBLISHED' })
+            }
+            if (request === url) return new Response('sample', { headers: { 'Content-Type': 'image/jpeg' } })
+            return new Response(null, { status: 422, statusText: 'Unprocessable Content' })
+        })
+        vi.stubGlobal('fetch', fetch)
+
+        const file = await fetchAttachmentFile('file-1', 'room-1')
+
+        expect(file.fileName).toBe('Attachment.jpg')
+        expect(file.fileId).toBe('file-1')
+        expect(file.contentType).toBe('image/jpeg')
     })
 })
