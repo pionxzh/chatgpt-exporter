@@ -65,36 +65,14 @@ export async function loadDotConversation(
             throw new Error('The Dot is missing from the room members.')
         }
 
-        const pages: DotMessage[][] = []
-        const seenMessages = new Set<string>()
-        const seenCursors = new Set<string>()
-        const query = new URLSearchParams({ limit: String(PAGE_SIZE) })
-        while (true) {
-            const page = await request<DotHistoryPage>(`${roomPath}/messages?${query}`)
-            if (!Array.isArray(page?.items) || page.items.some(item => !item?.id)) {
-                throw new Error('Invalid Dot history page.')
-            }
-            pages.push(page.items.filter((item) => {
-                if (seenMessages.has(item.id)) return false
-                seenMessages.add(item.id)
-                return true
-            }))
+        const history = await loadHistory(dotId, roomPath, request)
 
-            // The newest page comes first, and each page lists its messages
-            // oldest first. `before` takes a message id and leaves that message
-            // out. Rooms send prev_cursor as null while older messages exist,
-            // so the oldest id on the page is the cursor. An empty page ends.
-            const before = page.prev_cursor ?? page.items[0]?.id
-            if (!before) break
-            if (seenCursors.has(before)) throw new Error('The Dot history cursor repeated.')
-            seenCursors.add(before)
-            query.set('before', before)
-        }
-
+        // Exports change the conversation they get, such as swapping image
+        // pointers for data URLs, so build a new one from the raw messages.
         const root: ConversationNode = { id: '__dot_root__', children: [] }
         const nodes = [root]
         let parent = root
-        for (const item of pages.reverse().flat()) {
+        for (const item of history) {
             if (item.deleted_at || (item.role !== 'user' && item.role !== 'assistant')) continue
             const message = toConversationMessage(item, dotSenders, dot.display_name)
             if (!message) continue
@@ -124,6 +102,65 @@ export async function loadDotConversation(
         if (error instanceof DotExportError) throw error
         throw new DotExportError('Could not load the full Dot conversation history.', { cause: error })
     }
+}
+
+/** Raw messages of each Dot, oldest first, kept until the page reloads */
+const historyCache = new Map<string, DotMessage[]>()
+const historyRequests = new Map<string, Promise<DotMessage[]>>()
+
+/**
+ * Pages back from the newest message until it reaches messages an earlier
+ * export loaded, so a repeated export usually fetches one page. Clicks that
+ * come while a load runs share it.
+ */
+function loadHistory(dotId: string, roomPath: string, request: <T>(path: string) => Promise<T>) {
+    let pending = historyRequests.get(dotId)
+    if (!pending) {
+        pending = fetchHistory(roomPath, request, historyCache.get(dotId) ?? [])
+            .then((history) => {
+                historyCache.set(dotId, history)
+                return history
+            })
+            .finally(() => historyRequests.delete(dotId))
+        historyRequests.set(dotId, pending)
+    }
+    return pending
+}
+
+async function fetchHistory(roomPath: string, request: <T>(path: string) => Promise<T>, cached: DotMessage[]) {
+    const known = new Set(cached.map(item => item.id))
+    const pages: DotMessage[][] = []
+    const seenMessages = new Set<string>()
+    const seenCursors = new Set<string>()
+    const query = new URLSearchParams({ limit: String(PAGE_SIZE) })
+    while (true) {
+        const page = await request<DotHistoryPage>(`${roomPath}/messages?${query}`)
+        if (!Array.isArray(page?.items) || page.items.some(item => !item?.id)) {
+            throw new Error('Invalid Dot history page.')
+        }
+        pages.push(page.items.filter((item) => {
+            if (seenMessages.has(item.id)) return false
+            seenMessages.add(item.id)
+            return true
+        }))
+        if (page.items.some(item => known.has(item.id))) break
+
+        // The newest page comes first, and each page lists its messages
+        // oldest first. `before` takes a message id and leaves that message
+        // out. Rooms send prev_cursor as null while older messages exist,
+        // so the oldest id on the page is the cursor. An empty page ends.
+        const before = page.prev_cursor ?? page.items[0]?.id
+        if (!before) break
+        if (seenCursors.has(before)) throw new Error('The Dot history cursor repeated.')
+        seenCursors.add(before)
+        query.set('before', before)
+    }
+
+    // The fetched pages replace the cached messages from their oldest one
+    // on, so a message deleted since then drops out.
+    const fetched = pages.reverse().flat()
+    const start = fetched.length ? cached.findIndex(item => item.id === fetched[0].id) : -1
+    return start < 0 ? fetched : [...cached.slice(0, start), ...fetched]
 }
 
 function toConversationMessage(item: DotMessage, dotSenders: Set<string>, dotName: string): ConversationNodeMessage | null {
