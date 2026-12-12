@@ -89,7 +89,7 @@ export async function loadDotConversation(
         let parent = root
         for (const item of pages.reverse().flat()) {
             if (item.deleted_at || (item.role !== 'user' && item.role !== 'assistant')) continue
-            const message = toConversationMessage(item, dotSenders)
+            const message = toConversationMessage(item, dotSenders, dot.display_name)
             if (!message) continue
 
             const node: ConversationNode = { id: message.id, parent: parent.id, children: [], message }
@@ -119,7 +119,7 @@ export async function loadDotConversation(
     }
 }
 
-function toConversationMessage(item: DotMessage, dotSenders: Set<string>): ConversationNodeMessage | null {
+function toConversationMessage(item: DotMessage, dotSenders: Set<string>, dotName: string): ConversationNodeMessage | null {
     const files: MessageAttachment[] = []
     const parts: Extract<ConversationNodeMessage['content'], { content_type: 'multimodal_text' }>['parts'] = []
     const text = item.content?.text?.trim() ? item.content.text : item.preview
@@ -145,10 +145,14 @@ function toConversationMessage(item: DotMessage, dotSenders: Set<string>): Conve
     }
     if (parts.length === 0 && files.length === 0) return null
 
+    // The messaging API gives Dot replies role "user" too, so room
+    // membership decides who sent each message.
+    const fromDot = item.role === 'assistant' || dotSenders.has(item.account_user_id)
     return {
         id: item.id,
-        // Dot replies can have role "user" in the messaging API.
-        author: { role: (item.role === 'assistant' || dotSenders.has(item.account_user_id)) ? 'assistant' : 'user', metadata: {} },
+        author: fromDot
+            ? { role: 'assistant', name: dotName || undefined, metadata: {} }
+            : { role: 'user', metadata: {} },
         content: parts.length === 1 && typeof parts[0] === 'string'
             ? { content_type: 'text', parts: [parts[0]] }
             : { content_type: 'multimodal_text', parts },

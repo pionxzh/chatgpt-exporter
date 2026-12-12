@@ -268,7 +268,7 @@ interface MultiModalAudioTranscription {
 export interface ConversationNodeMessage {
     author: {
         role: AuthorRole
-        name?: 'browser' | 'python' | 'file_search' & (string & {})
+        name?: 'browser' | 'python' | 'file_search' | (string & {})
         metadata: unknown
     }
     content: {
