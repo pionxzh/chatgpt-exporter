@@ -22,6 +22,7 @@
   "Save to Folder Description": "Tulis file langsung ke folder pilihan Anda, menggantikan salinan lama, alih-alih mengunduh ZIP. Nama file menyertakan id chat, jadi setiap percakapan hanya punya satu file.",
   "Export Failed": "Ekspor gagal: {{error}}",
   "Library Load Failed": "{{library}} gagal dimuat, jadi ekspor tidak bisa dijalankan. Jaringan Anda mungkin memblokir cdn.jsdelivr.net. Jika Anda memakai proxy atau VPN, arahkan jsdelivr.net melaluinya, lalu pasang ulang skripnya.",
+  "Screenshot Unavailable for Dot": "Tangkapan layar tidak tersedia untuk percakapan Dot.",
   "Shift Select Hint": "Tips: Shift+klik untuk memilih rentang",
   "Export": "Ekspor",
   "Error": "Kesalahan",

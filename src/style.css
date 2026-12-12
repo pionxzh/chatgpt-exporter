@@ -32,6 +32,7 @@ body[data-time-format="24"] span[data-time-format="24"] {
 }
 
 .ce-menu-item[disabled] {
+    cursor: not-allowed;
     filter: brightness(0.5);
 }
 
