@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.42.1
+// @version            2.43.0
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -21,6 +21,8 @@
 // @match              https://chatgpt.com/
 // @match              https://chatgpt.com/?*
 // @match              https://chatgpt.com/c/*
+// @match              https://chatgpt.com/dots
+// @match              https://chatgpt.com/dots/*
 // @match              https://chatgpt.com/g/*
 // @match              https://chatgpt.com/gpts
 // @match              https://chatgpt.com/gpts/*
@@ -30,6 +32,7 @@
 // @require            https://cdn.jsdelivr.net/npm/@zumer/snapdom@2.24.10/dist/snapdom.js
 // @grant              GM_deleteValue
 // @grant              GM_getValue
+// @grant              GM_setClipboard
 // @grant              GM_setValue
 // @grant              unsafeWindow
 // @run-at             document-end
@@ -550,8 +553,147 @@
 	var KEY_EXPORTED_UPDATE_TIMES = "exporter:exported_update_times";
 	var KEY_EXPORTED_UPDATE_TIMES_BY_FORMAT = "exporter:exported_update_times_by_format";
 	var KEY_EXPORT_TO_FOLDER = "exporter:export_to_folder";
+	var DOT_CHAT_ID_PREFIX = "__dot__";
+	var PAGE_SIZE = 32;
+	var DotExportError = class extends Error {};
+	async function loadDotConversation(dotId, request) {
+		try {
+			const dot = await request(`/tbo/${encodeURIComponent(dotId)}`);
+			if (!dot?.messaging_room_id) throw new DotExportError("This Dot conversation has no messages to export.");
+			const roomPath = `/messaging/rooms/${encodeURIComponent(dot.messaging_room_id)}`;
+			const room = await request(roomPath);
+			if (!Array.isArray(room?.members)) throw new TypeError("The Dot room has no member data.");
+			const dotSenders = new Set(room.members.filter((member) => member.aeon_id).map((member) => member.account_user_id));
+			if (!room.members.some((member) => member.aeon_id === dot.id && member.account_user_id)) throw new Error("The Dot is missing from the room members.");
+			const history = await loadHistory(dotId, roomPath, request);
+			const root = {
+				id: "__dot_root__",
+				children: []
+			};
+			const nodes = [root];
+			let parent = root;
+			for (const item of history) {
+				if (item.deleted_at || item.role !== "user" && item.role !== "assistant") continue;
+				const message = toConversationMessage(item, dotSenders, dot.display_name);
+				if (!message) continue;
+				const node = {
+					id: message.id,
+					parent: parent.id,
+					children: [],
+					message
+				};
+				parent.children.push(node.id);
+				nodes.push(node);
+				parent = node;
+			}
+			if (parent === root) throw new DotExportError("This Dot conversation has no messages to export.");
+			const id = `${DOT_CHAT_ID_PREFIX}${dotId}`;
+			return {
+				id,
+				conversation_id: id,
+				dot_room_id: dot.messaging_room_id,
+				title: dot.display_name || "Dot conversation",
+				create_time: Date.parse(room.created_at) / 1e3,
+				update_time: Date.parse(room.updated_at) / 1e3,
+				current_node: parent.id,
+				mapping: Object.fromEntries(nodes.map((node) => [node.id, node])),
+				moderation_results: [],
+				is_archived: false
+			};
+		} catch (error) {
+			if (error instanceof DotExportError) throw error;
+			throw new DotExportError("Could not load the full Dot conversation history.", { cause: error });
+		}
+	}
+	var historyCache = new Map();
+	var historyRequests = new Map();
+	function loadHistory(dotId, roomPath, request) {
+		let pending = historyRequests.get(dotId);
+		if (!pending) {
+			pending = fetchHistory(roomPath, request, historyCache.get(dotId) ?? []).then((history) => {
+				historyCache.set(dotId, history);
+				return history;
+			}).finally(() => historyRequests.delete(dotId));
+			historyRequests.set(dotId, pending);
+		}
+		return pending;
+	}
+	async function fetchHistory(roomPath, request, cached) {
+		const known = new Set(cached.map((item) => item.id));
+		const pages = [];
+		const seenMessages = new Set();
+		const seenCursors = new Set();
+		const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
+		while (true) {
+			const page = await request(`${roomPath}/messages?${query}`);
+			if (!Array.isArray(page?.items) || page.items.some((item) => !item?.id)) throw new Error("Invalid Dot history page.");
+			pages.push(page.items.filter((item) => {
+				if (seenMessages.has(item.id)) return false;
+				seenMessages.add(item.id);
+				return true;
+			}));
+			if (page.items.some((item) => known.has(item.id))) break;
+			const before = page.prev_cursor ?? page.items[0]?.id;
+			if (!before) break;
+			if (seenCursors.has(before)) throw new Error("The Dot history cursor repeated.");
+			seenCursors.add(before);
+			query.set("before", before);
+		}
+		const fetched = pages.reverse().flat();
+		const start = fetched.length ? cached.findIndex((item) => item.id === fetched[0].id) : -1;
+		return start < 0 ? fetched : [...cached.slice(0, start), ...fetched];
+	}
+	function toConversationMessage(item, dotSenders, dotName) {
+		const files = [];
+		const parts = [];
+		const text = item.content?.text?.trim() ? item.content.text : item.preview;
+		if (text?.trim()) parts.push(text);
+		for (const attachment of item.content?.attachments ?? []) {
+			const { file_id: id, file } = attachment;
+			if (attachment.type !== "file" || !id || !file) continue;
+			if (file.mime_type?.startsWith("image/")) parts.push({
+				content_type: "image_asset_pointer",
+				asset_pointer: `sediment://${id}`,
+				height: file.image_metadata?.height ?? 0,
+				width: file.image_metadata?.width ?? 0,
+				size_bytes: 0,
+				fovea: 0
+			});
+			else if (file.name) files.push({
+				id,
+				name: file.name,
+				mime_type: file.mime_type
+			});
+		}
+		if (parts.length === 0 && files.length === 0) return null;
+		const fromDot = item.role === "assistant" || dotSenders.has(item.account_user_id);
+		return {
+			id: item.id,
+			author: fromDot ? {
+				role: "assistant",
+				name: dotName || void 0,
+				metadata: {}
+			} : {
+				role: "user",
+				metadata: {}
+			},
+			content: parts.length === 1 && typeof parts[0] === "string" ? {
+				content_type: "text",
+				parts: [parts[0]]
+			} : {
+				content_type: "multimodal_text",
+				parts
+			},
+			metadata: files.length ? { attachments: files } : void 0,
+			create_time: Date.parse(item.created_at) / 1e3,
+			update_time: Date.parse(item.updated_at) / 1e3,
+			status: "finished_successfully",
+			weight: 1
+		};
+	}
 	var _GM_deleteValue = (() => typeof GM_deleteValue != "undefined" ? GM_deleteValue : void 0)();
 	var _GM_getValue = (() => typeof GM_getValue != "undefined" ? GM_getValue : void 0)();
+	var _GM_setClipboard = (() => typeof GM_setClipboard != "undefined" ? GM_setClipboard : void 0)();
 	var _GM_setValue = (() => typeof GM_setValue != "undefined" ? GM_setValue : void 0)();
 	var _unsafeWindow = (() => typeof unsafeWindow != "undefined" ? unsafeWindow : void 0)();
 	function getBase64FromImg(el) {
@@ -576,6 +718,20 @@
 		if (match) return match[1];
 		return null;
 	}
+	function isDotPage() {
+		return /^\/dots(?:\/|$)/i.test(location.pathname);
+	}
+	function getDotIdFromUrl() {
+		const id = /^\/dots\/([a-z0-9_-]+(?:~[a-z0-9_-]+)?)\/?$/i.exec(location.pathname)?.[1];
+		if (!id || [
+			"home",
+			"start",
+			"new",
+			"claim-email",
+			"approve"
+		].includes(id.toLowerCase())) return null;
+		return id;
+	}
 	function isTemporaryChat() {
 		return new URLSearchParams(location.search).get("temporary-chat") === "true";
 	}
@@ -597,6 +753,7 @@
 		return defaultAvatar;
 	}
 	function checkIfConversationStarted() {
+		if (isDotPage()) return getDotIdFromUrl() !== null;
 		return Array.from(document.querySelectorAll(["[data-testid^=\"conversation-turn-\"]", "[data-chatgpt-conversation-selection-target] [data-chatgpt-search-message-ids]"].join(", "))).some((el) => el.offsetHeight > 0);
 	}
 	function isCompleteConversation(conversation) {
@@ -9169,6 +9326,11 @@
 	});
 	var accountsCheckApi = urlcat(apiUrl, "/accounts/check/v4-2023-04-27");
 	async function getCurrentChatId() {
+		if (isDotPage()) {
+			const dotId = getDotIdFromUrl();
+			if (!dotId) throw new DotExportError("Please start a conversation first");
+			return `${DOT_CHAT_ID_PREFIX}${dotId}`;
+		}
 		if (isSharePage()) {
 			const shareId = getChatIdFromUrl();
 			if (!shareId) throw new Error("No share id found.");
@@ -9190,21 +9352,29 @@
 	async function downloadApiFile(url) {
 		const details = await fetchApi(url);
 		if (details.status === "error") throw new Error(details.error_message || details.error_code);
-		const response = await fetch(details.download_url);
+		return downloadFileContents(details.download_url, details.file_name);
+	}
+	async function downloadFileContents(url, fileName, fileId = null) {
+		const response = await fetch(url);
 		if (!response.ok) throw new Error(`Download failed with status ${response.status}`);
-		let fileId = null;
-		try {
-			fileId = new URL(details.download_url, baseUrl).searchParams.get("id");
+		if (!fileId) try {
+			fileId = new URL(url, baseUrl).searchParams.get("id");
 		} catch {}
 		return {
 			blob: await response.blob(),
-			fileName: details.file_name,
+			fileName,
 			fileId,
 			contentType: response.headers.get("content-type")
 		};
 	}
-	function fetchAttachmentFile(fileId) {
-		return downloadApiFile(fileDownloadApi(fileId));
+	async function fetchAttachmentFile(fileId, dotRoomId) {
+		if (!dotRoomId) return downloadApiFile(fileDownloadApi(fileId));
+		const file = await fetchApi(urlcat(apiUrl, "/messaging/rooms/:roomId/files/:fileId", {
+			roomId: dotRoomId,
+			fileId
+		}));
+		if (!file.download_url) throw new Error("The Dot attachment has no download URL.");
+		return downloadFileContents(file.download_url, file.name, file.file_id);
 	}
 	function fetchSandboxFile(conversationId, messageId, link) {
 		const path = SandboxLinkRegex.exec(link)?.[1];
@@ -9224,17 +9394,17 @@
 	function getConversationId(conversation) {
 		return conversation.id ?? conversation.conversation_id;
 	}
-	async function fetchImage(src, conversationId, messageId) {
+	async function fetchImage(src, conversationId, messageId, dotRoomId) {
 		const pointer = ImagePointerRegex.exec(src)?.[1];
 		const isSandbox = isSandboxLink(src);
 		if (!pointer && !isSandbox) return null;
 		if (isSandbox && (!conversationId || !messageId)) return null;
-		const cacheKey = isSandbox ? `${conversationId}/${messageId}/${src}` : src;
+		const cacheKey = isSandbox ? `${conversationId}/${messageId}/${src}` : dotRoomId ? `${dotRoomId}/${src}` : src;
 		const cached = await getCachedImage(cacheKey);
 		if (cached) return cached;
 		let file;
 		try {
-			file = pointer ? await fetchAttachmentFile(pointer) : await fetchSandboxFile(conversationId, messageId, src);
+			file = pointer ? await fetchAttachmentFile(pointer, dotRoomId) : await fetchSandboxFile(conversationId, messageId, src);
 		} catch (error) {
 			console.error("Failed to fetch image asset", error);
 			return null;
@@ -9360,9 +9530,10 @@
 	}
 	function replaceImageAssets(conversation) {
 		const conversationId = getConversationId(conversation);
-		return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId));
+		return replaceImageSources(conversation, (src, { messageId }) => fetchImage(src, conversationId, messageId, conversation.dot_room_id));
 	}
 	async function fetchConversation(chatId) {
+		if (chatId.startsWith("__dot__")) return loadDotConversation(chatId.slice(DOT_CHAT_ID_PREFIX.length), (path) => fetchApi(`${apiUrl}${path}`));
 		if (chatId.startsWith("__share__")) {
 			const id = chatId.replace("__share__", "");
 			return {
@@ -10213,6 +10384,9 @@
 		"Save to Folder Description": "اكتب الملفات مباشرةً في المجلد الذي تختاره، مع استبدال النسخ القديمة، بدلًا من تنزيل ملف ZIP. تتضمن أسماء الملفات معرّف المحادثة، فتحتفظ كل محادثة بملف واحد.",
 		"Export Failed": "تعذّر التصدير: {{error}}",
 		"Library Load Failed": "تعذّر تحميل {{library}}، لذا لا يمكن التصدير. ربما تحظر شبكتك cdn.jsdelivr.net. إذا كنت تستخدم وكيلًا أو VPN، فمرّر jsdelivr.net عبره، ثم أعد تثبيت السكربت.",
+		"Screenshot Unavailable for Dot": "لقطة الشاشة غير متاحة لمحادثات Dot.",
+		"This Dot conversation has no messages to export.": "لا تحتوي محادثة Dot هذه على رسائل للتصدير.",
+		"Could not load the full Dot conversation history.": "تعذّر تحميل سجل محادثة Dot بالكامل.",
 		"Shift Select Hint": "نصيحة: اضغط Shift مع النقر لتحديد نطاق",
 		Export: "تصدير",
 		Error: "خطأ",
@@ -10338,6 +10512,9 @@
 		"Save to Folder Description": "Write the files straight into a folder you choose, replacing older copies, instead of downloading a ZIP. File names include the chat id, so each conversation keeps one file.",
 		"Export Failed": "Export failed: {{error}}",
 		"Library Load Failed": "{{library}} did not load, so this export cannot run. Your network may be blocking cdn.jsdelivr.net. If you use a proxy or VPN, send jsdelivr.net through it, then reinstall the script.",
+		"Screenshot Unavailable for Dot": "Screenshot is not available for Dot conversations.",
+		"This Dot conversation has no messages to export.": "This Dot conversation has no messages to export.",
+		"Could not load the full Dot conversation history.": "Could not load the full Dot conversation history.",
 		"Shift Select Hint": "Tip: Shift+click to select a range",
 		Export: "Export",
 		Error: "Error",
@@ -10463,6 +10640,9 @@
 		"Save to Folder Description": "Escribe los archivos directamente en la carpeta que elijas, reemplazando las copias anteriores, en lugar de descargar un ZIP. Los nombres incluyen el id del chat, así que cada conversación conserva un solo archivo.",
 		"Export Failed": "La exportación falló: {{error}}",
 		"Library Load Failed": "{{library}} no se cargó, así que no se puede exportar. Es posible que tu red bloquee cdn.jsdelivr.net. Si usas un proxy o una VPN, haz que jsdelivr.net pase por ella y vuelve a instalar el script.",
+		"Screenshot Unavailable for Dot": "La captura de pantalla no está disponible para las conversaciones de Dot.",
+		"This Dot conversation has no messages to export.": "Esta conversación de Dot no tiene mensajes para exportar.",
+		"Could not load the full Dot conversation history.": "No se pudo cargar el historial completo de la conversación de Dot.",
 		"Shift Select Hint": "Consejo: Shift+clic para seleccionar un rango",
 		Export: "Exportar",
 		Error: "Error",
@@ -10588,6 +10768,9 @@
 		"Save to Folder Description": "Écrit les fichiers directement dans le dossier choisi, en remplaçant les anciennes copies, au lieu de télécharger un ZIP. Les noms incluent l’id du chat, chaque conversation garde donc un seul fichier.",
 		"Export Failed": "L’export a échoué : {{error}}",
 		"Library Load Failed": "{{library}} n’a pas pu être chargé, l’export est donc impossible. Votre réseau bloque peut-être cdn.jsdelivr.net. Si vous utilisez un proxy ou un VPN, faites passer jsdelivr.net par celui-ci, puis réinstallez le script.",
+		"Screenshot Unavailable for Dot": "La capture d’écran n’est pas disponible pour les conversations Dot.",
+		"This Dot conversation has no messages to export.": "Cette conversation Dot ne contient aucun message à exporter.",
+		"Could not load the full Dot conversation history.": "Impossible de charger l’historique complet de la conversation Dot.",
 		"Shift Select Hint": "Astuce : Maj+clic pour sélectionner une plage",
 		Export: "Exporter",
 		Error: "Erreur",
@@ -10713,6 +10896,9 @@
 		"Save to Folder Description": "Tulis file langsung ke folder pilihan Anda, menggantikan salinan lama, alih-alih mengunduh ZIP. Nama file menyertakan id chat, jadi setiap percakapan hanya punya satu file.",
 		"Export Failed": "Ekspor gagal: {{error}}",
 		"Library Load Failed": "{{library}} gagal dimuat, jadi ekspor tidak bisa dijalankan. Jaringan Anda mungkin memblokir cdn.jsdelivr.net. Jika Anda memakai proxy atau VPN, arahkan jsdelivr.net melaluinya, lalu pasang ulang skripnya.",
+		"Screenshot Unavailable for Dot": "Tangkapan layar tidak tersedia untuk percakapan Dot.",
+		"This Dot conversation has no messages to export.": "Percakapan Dot ini tidak memiliki pesan untuk diekspor.",
+		"Could not load the full Dot conversation history.": "Tidak dapat memuat seluruh riwayat percakapan Dot.",
 		"Shift Select Hint": "Tips: Shift+klik untuk memilih rentang",
 		Export: "Ekspor",
 		Error: "Kesalahan",
@@ -10838,6 +11024,9 @@
 		"Save to Folder Description": "ZIP をダウンロードする代わりに、選んだフォルダへ直接ファイルを書き込み、古いコピーを置き換えます。ファイル名にチャット ID が入るため、会話ごとにファイルは 1 つです。",
 		"Export Failed": "エクスポートに失敗しました: {{error}}",
 		"Library Load Failed": "{{library}} を読み込めなかったため、エクスポートできません。ネットワークが cdn.jsdelivr.net をブロックしている可能性があります。プロキシや VPN を使っている場合は、jsdelivr.net をそれ経由にしてから、スクリプトを再インストールしてください。",
+		"Screenshot Unavailable for Dot": "Dot の会話ではスクリーンショットを使用できません。",
+		"This Dot conversation has no messages to export.": "この Dot の会話にはエクスポートできるメッセージがありません。",
+		"Could not load the full Dot conversation history.": "Dot の会話履歴をすべて読み込めませんでした。",
 		"Shift Select Hint": "ヒント: Shift+クリックで範囲選択",
 		Export: "エクスポート",
 		Error: "エラー",
@@ -10963,6 +11152,9 @@
 		"Save to Folder Description": "Записывает файлы прямо в выбранную папку, заменяя старые копии, вместо загрузки ZIP. В имена файлов входит id чата, поэтому у каждого разговора остаётся один файл.",
 		"Export Failed": "Не удалось экспортировать: {{error}}",
 		"Library Load Failed": "Не удалось загрузить {{library}}, поэтому экспорт невозможен. Возможно, ваша сеть блокирует cdn.jsdelivr.net. Если вы используете прокси или VPN, пустите jsdelivr.net через него и переустановите скрипт.",
+		"Screenshot Unavailable for Dot": "Скриншот недоступен для разговоров с Dot.",
+		"This Dot conversation has no messages to export.": "В этом разговоре с Dot нет сообщений для экспорта.",
+		"Could not load the full Dot conversation history.": "Не удалось загрузить всю историю разговора с Dot.",
 		"Shift Select Hint": "Совет: Shift+клик выбирает диапазон",
 		Export: "Экспорт",
 		Error: "Ошибка",
@@ -11088,6 +11280,9 @@
 		"Save to Folder Description": "ZIP indirmek yerine dosyaları seçtiğiniz klasöre doğrudan yazar ve eski kopyaların yerine koyar. Dosya adları sohbet kimliğini içerir, böylece her konuşmanın tek bir dosyası olur.",
 		"Export Failed": "Dışa aktarma başarısız oldu: {{error}}",
 		"Library Load Failed": "{{library}} yüklenemediği için dışa aktarma yapılamıyor. Ağınız cdn.jsdelivr.net adresini engelliyor olabilir. Proxy veya VPN kullanıyorsanız jsdelivr.net trafiğini onun üzerinden geçirin, ardından betiği yeniden yükleyin.",
+		"Screenshot Unavailable for Dot": "Ekran görüntüsü Dot konuşmalarında kullanılamaz.",
+		"This Dot conversation has no messages to export.": "Bu Dot konuşmasında dışa aktarılacak mesaj yok.",
+		"Could not load the full Dot conversation history.": "Dot konuşma geçmişinin tamamı yüklenemedi.",
 		"Shift Select Hint": "İpucu: Aralık seçmek için Shift+tık",
 		Export: "Dışa Aktar",
 		Error: "Hata",
@@ -11213,6 +11408,9 @@
 		"Save to Folder Description": "不下载 ZIP，直接把文件写入你选择的文件夹，并替换旧的副本。文件名会包含对话 ID，每个对话只保留一个文件。",
 		"Export Failed": "导出失败：{{error}}",
 		"Library Load Failed": "{{library}} 没有加载，所以无法导出。你的网络可能连不上 cdn.jsdelivr.net。如果你在用代理、梯子或加速器，请在分流规则里让 jsdelivr.net 走代理，或者临时切到全局模式，然后重新安装脚本。",
+		"Screenshot Unavailable for Dot": "Dot 对话不支持截图。",
+		"This Dot conversation has no messages to export.": "这个 Dot 对话没有可导出的消息。",
+		"Could not load the full Dot conversation history.": "无法加载完整的 Dot 对话记录。",
 		"Shift Select Hint": "提示：Shift+点击可选择范围",
 		Export: "导出",
 		Error: "错误",
@@ -11338,6 +11536,9 @@
 		"Save to Folder Description": "不下載 ZIP，直接把檔案寫入你選擇的資料夾，並取代舊的副本。檔名會包含對話 ID，每個對話只保留一個檔案。",
 		"Export Failed": "匯出失敗：{{error}}",
 		"Library Load Failed": "{{library}} 沒有載入，所以無法匯出。你的網路可能連不上 cdn.jsdelivr.net。如果你使用代理或 VPN，請讓 jsdelivr.net 經過它連線，再重新安裝腳本。",
+		"Screenshot Unavailable for Dot": "Dot 對話不支援截圖。",
+		"This Dot conversation has no messages to export.": "這個 Dot 對話沒有可匯出的訊息。",
+		"Could not load the full Dot conversation history.": "無法載入完整的 Dot 對話紀錄。",
 		"Shift Select Hint": "提示：Shift+點擊可選取範圍",
 		Export: "匯出",
 		Error: "錯誤",
@@ -12146,7 +12347,7 @@
 			const message = node.message;
 			if (!message?.content) continue;
 			for (const attachment of getFileAttachments(message)) add(attachment.id, {
-				download: () => fetchAttachmentFile(attachment.id),
+				download: () => fetchAttachmentFile(attachment.id, conversation.dot_room_id),
 				fallbackName: attachment.name,
 				fallbackId: attachment.id,
 				replace: (path) => {
@@ -12414,7 +12615,7 @@
 	}
 	function transformAuthor(author) {
 		switch (author.role) {
-			case "assistant":
+			case "assistant": return author.name || "ChatGPT";
 			case "tool": return "ChatGPT";
 			case "user": return "You";
 			default: return author.role;
@@ -12436,6 +12637,9 @@
         ${metaList.map(([name, value]) => `<div class="metadata_item"><div>${escapeHtml(name)}</div><div>${escapeHtml(value)}</div></div>`).join("\n")}
     </div>
 </details>`;
+	}
+	function getConversationSource(baseUrl, id) {
+		return id.startsWith("__dot__") ? `${baseUrl}/dots/${id.slice(DOT_CHAT_ID_PREFIX.length)}` : `${baseUrl}/c/${id}`;
 	}
 	function getMetaVariables({ title, model, modelSlug, createTime, updateTime }, source, date = dateStr()) {
 		return {
@@ -12566,7 +12770,7 @@
 		}).filter(Boolean).join("\n\n");
 		const date = dateStr();
 		const time = new Date().toISOString();
-		const source = `${baseUrl}/c/${id}`;
+		const source = getConversationSource(baseUrl, id);
 		const lang = document.documentElement.lang ?? "en";
 		const theme = getColorScheme();
 		const _metaList = resolveMetaList(metaList, getMetaVariables(conversation, source, date));
@@ -13772,7 +13976,7 @@
 	}
 	function conversationToMarkdown(conversation, metaList, imageMode) {
 		const { id, title, conversationNodes } = conversation;
-		const _metaList = resolveMetaList(metaList, getMetaVariables(conversation, `${baseUrl}/c/${id}`)).map(([name, val]) => `${name}: ${val}`);
+		const _metaList = resolveMetaList(metaList, getMetaVariables(conversation, getConversationSource(baseUrl, id))).map(([name, val]) => `${name}: ${val}`);
 		const frontMatter = _metaList.length > 0 ? `---\n${_metaList.join("\n")}\n---\n\n` : "";
 		const enableTimestamp = ScriptStorage.get("exporter:enable_timestamp") ?? false;
 		const timeStampMarkdown = ScriptStorage.get("exporter:timestamp_markdown") ?? false;
@@ -13891,6 +14095,10 @@
 		return `<details>\n<summary>${durationLabel}</summary>\n\n${body}\n\n</details>\n\n`;
 	}
 	function copyToClipboard(text) {
+		if (typeof _GM_setClipboard === "function") {
+			_GM_setClipboard(text, "text");
+			return;
+		}
 		try {
 			navigator.clipboard.writeText(text);
 		} catch {
@@ -16114,7 +16322,7 @@
 		const [succeed, setSucceed] = h(false);
 		const handleClick = typeof onClick === "function" ? async (e) => {
 			e.preventDefault();
-			if (loading) return;
+			if (loading || disabled) return;
 			try {
 				setLoading(true);
 				if (await onClick()) {
@@ -16124,6 +16332,7 @@
 			} catch (error) {
 				console.error(error);
 				if (error instanceof LibraryLoadError) alert(error.message);
+				else if (error instanceof DotExportError) alert(i18n.t(error.message));
 			} finally {
 				setLoading(false);
 			}
@@ -16627,7 +16836,7 @@
 		});
 	};
 	_css("/*\n * The exporter owns all of its styles. The only things it takes from\n * ChatGPT are the theme variables below, each with a fallback so the UI\n * still works when ChatGPT renames or drops one, and the light/dark switch.\n */\n\nhtml {\n    --ce-text-primary: var(--color-text-primary, #0d0d0d);\n    --ce-text-secondary: var(--color-text-secondary, #5d5d5d);\n    --ce-text-tertiary: var(--color-text-tertiary, #8f8f8f);\n    --ce-border: var(--color-token-border-default, #0000001a);\n    --ce-border-light: var(--color-token-border-light, #0000000d);\n    --ce-hover: var(--color-token-list-hover-background, #0000000d);\n    /* ChatGPT's switches use this, and it follows the accent in Appearance. */\n    --ce-accent: var(--color-chart-blue, #3a83f7);\n    --ce-danger: var(--color-text-danger, #fa423e);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #ececec);\n\n    --ce-control-border: #6f6e77;\n    --ce-menu-surface: #ffffff;\n    --ce-menu-border: #0d0d0d26;\n    --ce-dialog-surface: #f3f3f3;\n    --ce-dialog-surface-plain: #ffffff;\n    --ce-card-surface: #ffffff;\n    --ce-input-surface: #fafafa;\n    --ce-track: rgb(229 231 235);\n    --ce-list-header-surface: #f9fafb;\n}\n\n:is(.dark, [data-theme=\"dark\"]) {\n    --ce-text-primary: var(--color-text-primary, #ededed);\n    --ce-text-secondary: var(--color-text-secondary, #cdcdcd);\n    --ce-text-tertiary: var(--color-text-tertiary, #afafaf);\n    --ce-border: var(--color-token-border-default, #ffffff26);\n    --ce-border-light: var(--color-token-border-light, #ffffff0d);\n    --ce-hover: var(--color-token-list-hover-background, #ffffff1a);\n    --ce-menu-arrow: var(--sidebar-surface-secondary, #212121);\n    --ce-danger: var(--color-text-danger, #ff6764);\n\n    --ce-menu-surface: #2a2a2a;\n    --ce-menu-border: var(--color-token-border-default, #ffffff26);\n    --ce-dialog-surface: #2a2a2a;\n    --ce-dialog-surface-plain: #2a2a2a;\n    --ce-card-surface: rgb(255 255 255 / 5%);\n    --ce-input-surface: #2f2f2f;\n    --ce-track: rgb(255 255 255 / 10%);\n    --ce-list-header-surface: #1f2937;\n}\n\n/*\n * Reset everything under our roots, so ChatGPT's base styles neither help\n * nor break us. :where() keeps it at zero specificity, so any of our own\n * class rules win over it.\n */\n:where(.ce-root, .ce-root *, .ce-root ::before, .ce-root ::after) {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n    border: 0 solid;\n}\n\n:where(.ce-root :is(button, input, select, textarea)) {\n    font: inherit;\n    color: inherit;\n}\n\n/* A background drops the native look of a range input, so leave it alone. */\n:where(.ce-root :is(button, input:not([type=\"range\"]), select, textarea)) {\n    background-color: transparent;\n}\n\n:where(.ce-root :is(button, select, [role=\"button\"])) {\n    cursor: pointer;\n}\n\n:where(.ce-root :is(ul, ol)) {\n    list-style: none;\n}\n\n:where(.ce-root svg) {\n    display: block;\n    flex-shrink: 0;\n}\n\n:where(.ce-root [hidden]) {\n    display: none;\n}\n\n.ce-icon {\n    width: 1rem;\n    height: 1rem;\n}\n\n.ce-icon-sm {\n    width: 0.75rem;\n    height: 0.75rem;\n}\n\n.ce-icon-md {\n    width: 1.25rem;\n    height: 1.25rem;\n}\n\n.ce-icon-lg {\n    width: 1.5rem;\n    height: 1.5rem;\n}\n\n.ce-hstack {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.ce-mt-2 {\n    margin-top: 0.5rem;\n}\n\n.ce-truncate {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n@keyframes ce-fade-in {\n    from {\n        opacity: 0;\n    }\n    to {\n        opacity: 1;\n    }\n}\n\n@keyframes ce-slide-up {\n    from {\n        transform: translateY(100%);\n    }\n    to {\n        transform: translateY(0);\n    }\n}\n\n@keyframes ce-pointer-fade-in {\n    from {\n        opacity: 0;\n        pointer-events: none;\n    }\n    to {\n        opacity: 1;\n        pointer-events: auto;\n    }\n}\n\n@keyframes ce-rotate {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ce-circular-dash {\n    0% {\n        stroke-dasharray: 1px, 200px;\n        stroke-dashoffset: 0;\n    }\n    50% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -15px;\n    }\n    100% {\n        stroke-dasharray: 100px, 200px;\n        stroke-dashoffset: -125px;\n    }\n}\n");
-	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n/* HoverCard sets data-side from the page's direction, not the card's: the\n   arrow points at the trigger, whatever language the menu is in. */\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-card[data-side=\"left\"] .ce-card-arrow {\n    left: auto;\n    right: -8px;\n    transform: scaleX(-1);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
+	_css(".ce-timestamp {\n    display: block;\n    width: 100%;\n    font-size: 0.875rem;\n    line-height: 1.25rem;\n    text-align: right;\n    color: var(--ce-text-tertiary);\n}\n\nspan[data-time-format] {\n    display: none;\n}\n\nbody[data-time-format=\"12\"] span[data-time-format=\"12\"] {\n    display: inline;\n}\n\nbody[data-time-format=\"24\"] span[data-time-format=\"24\"] {\n    display: inline;\n}\n\n.ce-menu-item {\n    display: flex;\n    flex-shrink: 0;\n    align-items: center;\n    gap: 12px;\n    height: 46px;\n    border: 1px solid var(--ce-menu-border);\n    border-radius: 8px;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\n.ce-menu-item[disabled] {\n    cursor: not-allowed;\n    filter: brightness(0.5);\n}\n\n.ce-menu-item:not([disabled]):hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-menu-item-loading {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 100%;\n}\n\n.ce-nav-trigger {\n    min-width: 0;\n    border: 0;\n    color: var(--ce-text-primary);\n}\n\n/* Mark the trigger while its menu is open, like ChatGPT's selected rail items. */\n[data-state=\"open\"] > .ce-nav-trigger {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-hover);\n}\n\n.ce-nav-trigger .ce-menu-item-text {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Same box as ChatGPT's sidebar rows, so the icon lines up with theirs. */\n.ce-nav-trigger-expanded {\n    margin: 0 0 8px;\n    padding-inline: 10px;\n}\n\n.ce-nav-trigger-collapsed {\n    width: 32px;\n    height: 32px;\n    margin: 0 auto 0.5rem;\n    padding: 0;\n    justify-content: center;\n    gap: 0;\n    border-radius: 8px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-nav-trigger-collapsed .ce-menu-item-text {\n    display: none;\n}\n\n.ce-divider {\n    height: 1px;\n    background-color: var(--ce-border-light);\n}\n\n.ce-card {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 4px;\n    padding: 8px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-menu-surface);\n    border-radius: 1rem;\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);\n    transition: opacity 0.2s;\n    animation: ce-fade-in 0.3s;\n}\n\n.ce-card-mobile {\n    animation: ce-slide-up 0.3s;\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-card {\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);\n}\n\n.ce-card .ce-menu-item {\n    column-gap: 8px;\n    padding-inline: 8px;\n}\n\n.ce-dialog .ce-menu-item {\n    padding-inline-start: 8px;\n}\n\n/* HoverCard sets left/top. ChatGPT's main column carries its own z-index,\n   so raise the card above it. Dialogs sit in the top layer, above this. */\n.ce-card {\n    position: fixed;\n    z-index: 999;\n}\n\n/* HoverCard sets data-side from the page's direction, not the card's: the\n   arrow points at the trigger, whatever language the menu is in. */\n.ce-card-arrow {\n    position: absolute;\n    left: -8px;\n    fill: var(--ce-menu-arrow);\n    stroke: var(--ce-menu-border);\n}\n\n.ce-card[data-side=\"left\"] .ce-card-arrow {\n    left: auto;\n    right: -8px;\n    transform: scaleX(-1);\n}\n\n.ce-row-half {\n    grid-column: auto / span 1;\n}\n\n.ce-row-full {\n    grid-column: auto / span 2;\n}\n\n.ce-backdrop {\n    display: block;\n    position: fixed;\n    inset: 0;\n    background-color: rgba(0, 0, 0, 0.5);\n    animation: ce-pointer-fade-in 0.3s;\n}\n");
 	_css("/* Native <dialog>: the backdrop replaces a separate overlay element. */\n.ce-dialog::backdrop {\n    background-color: rgba(0, 0, 0, 0.44);\n    animation: ce-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);\n}\n\n.ce-dialog {\n    color: var(--ce-text-primary);\n    background-color: var(--ce-dialog-surface);\n    border-radius: 6px;\n    box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px;\n    position: fixed;\n    /* The UA sheet sets inset: 0 and margin: auto on a modal <dialog>. */\n    inset: 50% auto auto 50%;\n    margin: 0;\n    border: 0;\n    transform: translate(-50%, -50%);\n    width: 90vw;\n    max-width: 560px;\n    max-height: 85vh;\n    overflow: hidden;\n    padding: 16px 24px;\n    outline: none;\n    animation: ce-content-show 150ms cubic-bezier(0.16, 1, 0.3, 1);\n    display: flex;\n    flex-direction: column;\n}\n\n/* display: flex above would otherwise show a closed <dialog>. */\n.ce-dialog:not([open]) {\n    display: none;\n}\n\n.ce-dialog-plain {\n    background-color: var(--ce-dialog-surface-plain);\n}\n\n:is(.dark, [data-theme=\"dark\"]) .ce-dialog {\n    border: 1px solid #40414f;\n}\n\n.ce-dialog-title {\n    margin: 0 0 16px 0;\n    font-weight: 500;\n    font-size: 20px;\n    line-height: 1.5;\n    flex-shrink: 0;\n}\n\n.ce-dialog-body {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    overflow-x: hidden;\n}\n\n.ce-dialog-footer {\n    display: flex;\n    flex-shrink: 0;\n    justify-content: flex-end;\n    padding-top: 16px;\n}\n\n.ce-button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 15px;\n    font-size: 15px;\n    line-height: 1;\n    height: 35px;\n}\n.ce-button-strong {\n    font-weight: 700;\n}\n.ce-button-green {\n    background-color: #ddf3e4;\n    color: #18794e;\n}\n.ce-button-green:hover {\n    background-color: #ccebd7;\n}\n.ce-button-red {\n    background-color: #f9d9d9;\n    color: #a71d2a;\n}\n.ce-button-neutral {\n    color: #6f6e77;\n    border: 1px solid #6f6e77;\n    font-size: 13px;\n    height: 26px;\n    padding: 0 8px;\n}\n.ce-button-neutral:hover {\n    background-color: rgba(111, 110, 119, 0.1);\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral {\n    color: #a0a0a8;\n    border-color: #a0a0a8;\n}\n:is(.dark, [data-theme=\"dark\"]) .ce-button-neutral:hover {\n    background-color: rgba(160, 160, 168, 0.1);\n}\n.ce-button:disabled,\n.ce-button:disabled:hover {\n    opacity: 0.5;\n    color: #6f6e77;\n    background-color: #e0e0e0;\n    cursor: not-allowed;\n}\n\n.ce-icon-button {\n    border-radius: 100%;\n    height: 25px;\n    width: 25px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ce-text-secondary);\n}\n.ce-icon-button:hover {\n    background-color: var(--ce-hover);\n}\n\n.ce-close-button {\n    position: absolute;\n    top: 10px;\n    inset-inline-end: 10px;\n}\n\n.ce-input {\n    width: 100%;\n    flex: 1;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 4px;\n    padding: 0 10px;\n    font-size: 15px;\n    line-height: 1;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n    height: 35px;\n    outline: none;\n}\n\n.ce-select {\n    appearance: none;\n    height: 2rem;\n    padding-block: 0;\n    padding-inline: 0.5rem 2rem;\n    width: auto;\n    min-width: 7.5rem;\n    border-radius: 4px;\n    color: var(--ce-text-primary);\n    background-color: var(--ce-input-surface);\n    /* Our own chevron, since appearance: none drops the native one. */\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E\");\n    background-repeat: no-repeat;\n    background-position: right 0.5rem center;\n    background-size: 1rem;\n    box-shadow: 0 0 0 1px var(--ce-control-border);\n}\n\n/* background-position has no logical keywords. */\n.ce-select:dir(rtl) {\n    background-position: left 0.5rem center;\n}\n\n.ce-select:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n}\n\n/* ── Export dialog ── */\n\n.ce-export-source {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-bottom: 12px;\n    margin-bottom: 12px;\n    border-bottom: 1px solid var(--ce-border);\n    color: var(--ce-text-secondary);\n}\n\n.ce-project-select {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    margin-bottom: 12px;\n    color: var(--ce-text-secondary);\n}\n\n.ce-select-search {\n    width: 100%;\n    padding: 8px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    border-radius: 4px 4px 0 0;\n    font-size: 14px;\n    outline: none;\n    flex-shrink: 0;\n}\n.ce-select-search::placeholder {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-toolbar {\n    display: flex;\n    align-items: center;\n    /* Minimum breathing room between the select-all label and the right\n       group once the auto margin collapses under pressure */\n    gap: 12px;\n    padding: 12px 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    flex-shrink: 0;\n}\n\n/* CJK labels wrap per-character when the row is squeezed — never shrink it */\n.ce-select-toolbar .ce-checkbox {\n    white-space: nowrap;\n    flex-shrink: 0;\n}\n\n.ce-select-toolbar-end {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    margin-inline-start: auto;\n    min-width: 0;\n}\n\n.ce-toolbar-loading {\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    min-width: 0;\n    overflow: hidden;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-toolbar-status {\n    flex-shrink: 0;\n    height: auto;\n    font-size: 0.75rem;\n    padding-block: 2px;\n    padding-inline: 0.5rem 2rem;\n    width: 8.5rem;\n    text-overflow: ellipsis;\n}\n\n.ce-toolbar-hint {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.75rem;\n    color: var(--ce-text-tertiary);\n    /* Highest shrink factor: the hint collapses before the loading\n       indicator starts truncating */\n    flex-shrink: 99;\n}\n\n.ce-toolbar-count {\n    flex-shrink: 0;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-list {\n    position: relative;\n    width: 100%;\n    flex: 1;\n    min-height: 120px;\n    padding: 12px 16px;\n    overflow-x: hidden;\n    overflow-y: auto;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 0 0 4px 4px;\n    white-space: nowrap;\n}\n\n.ce-select-item {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    overflow: hidden;\n}\n\n.ce-select-item-empty {\n    color: var(--ce-text-tertiary);\n}\n\n.ce-select-item .ce-checkbox {\n    flex: 1;\n    min-width: 0;\n}\n\n.ce-select-item .ce-checkbox-label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ce-starred {\n    flex-shrink: 0;\n    color: #f59e0b;\n}\n\n.ce-select-item-meta {\n    flex-shrink: 0;\n    font-size: 0.7rem;\n    color: var(--ce-text-tertiary);\n    white-space: nowrap;\n    font-variant-numeric: tabular-nums;\n    min-width: 6.5rem;\n    text-align: end;\n}\n.ce-select-item-meta-active {\n    color: var(--ce-text-secondary);\n    font-weight: 600;\n}\n\n/* ── Sortable column header row ── */\n.ce-list-header {\n    display: flex;\n    align-items: center;\n    padding: 0 16px;\n    border: 1px solid var(--ce-control-border);\n    border-bottom: none;\n    background: var(--ce-list-header-surface);\n    user-select: none;\n    flex-shrink: 0;\n}\n\n.ce-list-header-cell {\n    flex-shrink: 0;\n    font-size: 0.68rem;\n    font-weight: 600;\n    color: var(--ce-text-tertiary);\n    letter-spacing: 0.03em;\n    text-transform: uppercase;\n    padding: 5px 4px;\n    white-space: nowrap;\n    min-width: 6.5rem;\n    text-align: end;\n}\n.ce-list-header-cell:hover {\n    color: var(--ce-text-primary);\n}\n.ce-list-header-cell-title {\n    flex: 1;\n    text-align: start;\n    padding-inline-start: 28px; /* align with checkbox label */\n}\n.ce-list-header-cell-active {\n    color: var(--ce-accent);\n}\n\n.ce-load-more {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-muted-count {\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-action-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    margin-top: 12px;\n}\n\n.ce-action-bar > .ce-select {\n    flex-shrink: 0;\n}\n\n/* The buttons wrap as one group, so Export never sits alone on its own row.\n   They only wrap among themselves when long labels overflow a full row. */\n.ce-action-buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    flex-shrink: 0;\n    gap: 8px;\n    max-width: 100%;\n    margin-inline-start: auto;\n}\n\n.ce-batch-note {\n    margin-top: 6px;\n    font-size: 0.75rem;\n    text-align: end;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-folder-option {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    margin-top: 10px;\n}\n\n.ce-help {\n    position: relative;\n    display: inline-flex;\n}\n\n.ce-help-trigger {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 16px;\n    height: 16px;\n    border: 1px solid var(--ce-text-tertiary);\n    border-radius: 50%;\n    font-size: 11px;\n    font-weight: 600;\n    line-height: 1;\n    color: var(--ce-text-tertiary);\n    cursor: help;\n}\n\n.ce-help-trigger:hover,\n.ce-help-trigger:focus-visible {\n    border-color: var(--ce-text-secondary);\n    color: var(--ce-text-secondary);\n}\n\n/* Opens upward: the option sits at the bottom of the dialog, which clips. */\n.ce-help-tooltip {\n    position: absolute;\n    bottom: calc(100% + 6px);\n    inset-inline-start: -8px;\n    z-index: 1;\n    width: max-content;\n    max-width: 320px;\n    padding: 8px 10px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-menu-surface);\n    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);\n    font-size: 0.75rem;\n    line-height: 1.45;\n    color: var(--ce-text-primary);\n    visibility: hidden;\n    opacity: 0;\n    transition: opacity 120ms;\n    pointer-events: none;\n}\n\n.ce-help:hover .ce-help-tooltip,\n.ce-help-trigger:focus + .ce-help-tooltip {\n    visibility: visible;\n    opacity: 1;\n}\n\n.ce-progress-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin: 8px 0 4px;\n}\n\n.ce-progress-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-progress-count {\n    flex-shrink: 0;\n    font-size: 0.875rem;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-tertiary);\n}\n\n.ce-progress {\n    width: 100%;\n    height: 10px;\n    margin-bottom: 16px;\n    border-radius: 9999px;\n    background-color: var(--ce-track);\n}\n\n.ce-progress-bar {\n    height: 100%;\n    border-radius: 9999px;\n    background-color: var(--ce-accent);\n}\n\n.ce-progress-bar-waiting {\n    background-color: #f59e0b;\n}\n\n/* Shrinks and scrolls on its own, so a long report does not push the\n   options below it out of the dialog, which clips instead of scrolling. */\n.ce-export-report {\n    flex-shrink: 1;\n    min-height: 96px;\n    overflow-y: auto;\n    margin-top: 12px;\n    padding: 12px 14px;\n    border: 1px solid var(--ce-control-border);\n    border-radius: 6px;\n    background-color: var(--ce-list-header-surface);\n    font-size: 0.85rem;\n    color: var(--ce-text-primary);\n}\n\n.ce-export-report-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 6px;\n}\n\n.ce-export-report-title {\n    font-weight: 600;\n    font-size: 0.92rem;\n}\n\n.ce-export-report-warning {\n    margin-bottom: 6px;\n    color: var(--ce-danger);\n    font-size: 0.8rem;\n}\n\n.ce-export-report-stats {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    font-variant-numeric: tabular-nums;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-ok {\n    margin-top: 6px;\n    font-size: 0.8rem;\n    color: var(--ce-accent);\n}\n\n.ce-export-report-failures-title {\n    margin-top: 10px;\n    margin-bottom: 4px;\n    font-weight: 600;\n    font-size: 0.8rem;\n    color: var(--ce-text-secondary);\n}\n\n.ce-export-report-list {\n    max-height: 140px;\n    overflow-y: auto;\n    padding: 6px 8px;\n    border: 1px solid var(--ce-border);\n    border-radius: 4px;\n    background-color: var(--ce-input-surface);\n    font-size: 0.76rem;\n    line-height: 1.45;\n}\n\n.ce-export-report-item {\n    padding: 4px 0;\n    border-bottom: 1px solid var(--ce-border);\n    word-break: break-word;\n}\n\n.ce-export-report-item:last-child {\n    border-bottom: none;\n}\n\n.ce-export-report-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    margin-top: 8px;\n}\n\n@media (max-width: 480px) {\n    .ce-dialog { max-height: 90vh; }\n    .ce-list-header-cell:last-child { display: none; }\n    .ce-select-item-meta:last-child { display: none; }\n    .ce-action-bar > .ce-select { width: 100%; }\n}\n\n@keyframes ce-content-show {\n    from {\n        opacity: 0;\n        transform: translate(-50%, -48%) scale(0.96);\n    }\n    to {\n        opacity: 1;\n        transform: translate(-50%, -50%) scale(1);\n    }\n}\n\n/* What the user types takes its own direction, so a Latin file name stays\n   left to right in the Arabic UI. dir=\"auto\" would do the same, but it\n   turns an empty field left to right and moves the placeholder with it. */\n.ce-input,\n.ce-select-search {\n    unicode-bidi: plaintext;\n}\n");
 	function useCollapsedSidebar(container, isMobile) {
 		const [isCollapsed, setIsCollapsed] = h(false);
@@ -16705,6 +16914,7 @@
 		const onClickOoba = T$1(() => exportToOoba(format), [format]);
 		const isMobile = useWindowResize(() => window.innerWidth) < 768;
 		const isCollapsedSidebar = useCollapsedSidebar(container, isMobile);
+		const isDot = isDotPage();
 		return o(k$1, { children: [
 			isMobile && open && o("div", {
 				className: "ce-backdrop",
@@ -16748,6 +16958,8 @@
 						text: t("Screenshot"),
 						icon: IconCamera,
 						className: "ce-row-half",
+						disabled: isDot,
+						title: isDot ? t("Screenshot Unavailable for Dot") : void 0,
 						onClick: onClickPng
 					}),
 					o(MenuItem, {
