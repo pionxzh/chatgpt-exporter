@@ -1,6 +1,7 @@
 import urlcatImport from 'urlcat'
 import { apiUrl, baseUrl } from './constants'
-import { getChatIdFromUrl, getConversationFromSharePage, isSharePage, isTemporaryChat } from './page'
+import { DOT_CHAT_ID_PREFIX, DotExportError, loadDotConversation } from './dot'
+import { getChatIdFromUrl, getConversationFromSharePage, getDotIdFromUrl, isDotPage, isSharePage, isTemporaryChat } from './page'
 import { loadShareConversation } from './share'
 import { getTemporaryChatId } from './temporaryChat'
 import { replayCanvases } from './utils/canvas'
@@ -503,6 +504,12 @@ const projectConversationsApi = (gizmo: string, cursor: string | number, limit: 
 const accountsCheckApi = urlcat(apiUrl, '/accounts/check/v4-2023-04-27')
 
 export async function getCurrentChatId(): Promise<string> {
+    if (isDotPage()) {
+        const dotId = getDotIdFromUrl()
+        if (!dotId) throw new DotExportError('Open a Dot conversation first.')
+        return `${DOT_CHAT_ID_PREFIX}${dotId}`
+    }
+
     if (isSharePage()) {
         const shareId = getChatIdFromUrl()
         if (!shareId) throw new Error('No share id found.')
@@ -804,6 +811,10 @@ function replaceImageAssets(conversation: ApiConversation): Promise<void> {
 }
 
 export async function fetchConversation(chatId: string): Promise<ApiConversationWithId> {
+    if (chatId.startsWith(DOT_CHAT_ID_PREFIX)) {
+        return loadDotConversation(chatId.slice(DOT_CHAT_ID_PREFIX.length), path => fetchApi(`${apiUrl}${path}`))
+    }
+
     if (chatId.startsWith('__share__')) {
         const id = chatId.replace('__share__', '')
         const shareConversation = await loadShareConversation(

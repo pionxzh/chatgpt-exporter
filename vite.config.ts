@@ -45,6 +45,8 @@ export default defineConfig({
                     'https://chatgpt.com/',
                     'https://chatgpt.com/?*',
                     'https://chatgpt.com/c/*',
+                    'https://chatgpt.com/dots',
+                    'https://chatgpt.com/dots/*',
                     'https://chatgpt.com/g/*',
                     'https://chatgpt.com/gpts',
                     'https://chatgpt.com/gpts/*',

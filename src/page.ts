@@ -50,6 +50,16 @@ export function getChatIdFromUrl() {
     return null
 }
 
+export function isDotPage() {
+    return /^\/dots(?:\/|$)/i.test(location.pathname)
+}
+
+export function getDotIdFromUrl() {
+    const id = /^\/dots\/([a-z0-9_-]+(?:~[a-z0-9_-]+)?)\/?$/i.exec(location.pathname)?.[1]
+    if (!id || ['home', 'start', 'new', 'claim-email', 'approve'].includes(id.toLowerCase())) return null
+    return id
+}
+
 /**
  * Temporary chats are hidden from the history list and their id never reaches
  * the URL, although the conversation API still serves them once the id is
@@ -88,6 +98,9 @@ export async function getUserAvatar(): Promise<string> {
 }
 
 export function checkIfConversationStarted() {
+    // Dot exports can read history before the message list has rendered.
+    if (isDotPage()) return getDotIdFromUrl() !== null
+
     // ChatGPT keeps previous conversations mounted under hidden ancestors;
     // only a visible match means there is a conversation to export.
     return Array.from(document.querySelectorAll<HTMLElement>([

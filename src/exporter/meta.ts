@@ -1,6 +1,13 @@
+import { DOT_CHAT_ID_PREFIX } from '../dot'
 import { dateStr, timestamp, unixTimestampToISOString } from '../utils/utils'
 import type { ConversationResult } from '../api'
 import type { ExportMeta } from '../ui/SettingContext'
+
+export function getConversationSource(baseUrl: string, id: string) {
+    return id.startsWith(DOT_CHAT_ID_PREFIX)
+        ? `${baseUrl}/dots/${id.slice(DOT_CHAT_ID_PREFIX.length)}`
+        : `${baseUrl}/c/${id}`
+}
 
 export function getMetaVariables(
     { title, model, modelSlug, createTime, updateTime }: ConversationResult,

@@ -18,7 +18,7 @@ import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta } from '../ui/SettingContext'
 import type { PartInfo } from '../utils/download'
 import { escapeHtml, fillTemplate, metaDetailsHtml } from './htmlTemplate'
-import { getMetaVariables, resolveMetaList } from './meta'
+import { getConversationSource, getMetaVariables, resolveMetaList } from './meta'
 
 export async function exportToHtml(fileNameFormat: string, metaList: ExportMeta[]) {
     if (!checkIfConversationStarted()) {
@@ -151,7 +151,7 @@ function conversationToHtml(conversation: ConversationResult, avatar: string, me
 
     const date = dateStr()
     const time = new Date().toISOString()
-    const source = `${baseUrl}/c/${id}`
+    const source = getConversationSource(baseUrl, id)
     const lang = document.documentElement.lang ?? 'en'
     const theme = getColorScheme()
 
