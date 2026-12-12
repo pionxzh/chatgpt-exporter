@@ -103,6 +103,7 @@ export async function loadDotConversation(
         return {
             id,
             conversation_id: id,
+            dot_room_id: dot.messaging_room_id,
             title: dot.display_name || 'Dot conversation',
             create_time: Date.parse(room.created_at) / 1000,
             update_time: Date.parse(room.updated_at) / 1000,
