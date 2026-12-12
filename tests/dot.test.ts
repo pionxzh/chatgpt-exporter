@@ -11,6 +11,7 @@ vi.stubGlobal('location', new URL(`https://chatgpt.com/dots/${dotId}`))
 
 const { fetchAttachmentFile, fetchConversation, getCurrentChatId, processConversation } = await import('../src/api')
 const { checkIfConversationStarted } = await import('../src/page')
+const { transformAuthor } = await import('../src/utils/author')
 
 function message(id: string, text: string, fromDot = false) {
     return {
@@ -78,6 +79,7 @@ describe('exporting Dot conversations', () => {
             ['assistant', { content_type: 'text', parts: ['Yes, I can.'] }],
             ['assistant', { content_type: 'text', parts: ['The work is ready.'] }],
         ])
+        expect(result.conversationNodes.map(({ message }) => transformAuthor(message!.author))).toEqual(['You', 'Sample Dot', 'Sample Dot'])
 
         const beforeValues = fetch.mock.calls
             .map(([url]) => new URL(url))
