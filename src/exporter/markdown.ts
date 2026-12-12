@@ -20,7 +20,7 @@ import type { ConversationFiles, SkippedFile } from '../utils/conversationFiles'
 import type { BatchExportResult, ExportTarget } from '../utils/exportTarget'
 import type { ExportMeta, ImageMode } from '../ui/SettingContext'
 import type { PartInfo } from '../utils/download'
-import { getMetaVariables, resolveMetaList } from './meta'
+import { getConversationSource, getMetaVariables, resolveMetaList } from './meta'
 
 /** Omitted images skip the download, the other modes need the image data */
 function loadImages<T extends ApiConversation>(conversation: T, imageMode: ImageMode): Promise<T> {
@@ -123,7 +123,7 @@ function generateZip(zip: JSZip) {
 
 function conversationToMarkdown(conversation: ConversationResult, metaList: ExportMeta[] | undefined, imageMode: ImageMode) {
     const { id, title, conversationNodes } = conversation
-    const source = `${baseUrl}/c/${id}`
+    const source = getConversationSource(baseUrl, id)
 
     const _metaList = resolveMetaList(metaList, getMetaVariables(conversation, source))
         .map(([name, val]) => `${name}: ${val}`)

@@ -1,6 +1,8 @@
 import type { SnapdomPlugin, snapdom } from '@zumer/snapdom'
+import { fetchConversation, getCurrentChatId, getFileAttachmentNames, processConversation, withImageAssets } from '../api'
 import i18n from '../i18n'
-import { checkIfConversationStarted, getChatIdFromUrl } from '../page'
+import { checkIfConversationStarted, getChatIdFromUrl, getDotIdFromUrl } from '../page'
+import { transformAuthor } from '../utils/author'
 import { getBase64FromImg } from '../utils/dom'
 import { downloadFile, getFileNameWithFormat } from '../utils/download'
 import { Effect } from '../utils/effect'
@@ -8,6 +10,7 @@ import { dropRemoteFontFaces } from '../utils/fontFaces'
 import { createZip, getSnapdom } from '../utils/libraries'
 import { encodePng } from '../utils/png'
 import { getColorScheme, sleep } from '../utils/utils'
+import type { ConversationResult } from '../api'
 import { escapeHtml } from './htmlTemplate'
 
 const MAX_SCREENSHOT_DIMENSION = 16_000
@@ -800,13 +803,18 @@ export async function exportToPng(fileNameFormat: string) {
 
     const effect = new Effect()
     const isDarkMode = getColorScheme() === 'dark'
+    const dot = getDotIdFromUrl()
+        ? processConversation(await withImageAssets(await fetchConversation(await getCurrentChatId())))
+        : null
     // ChatGPT keeps previous conversations mounted under hidden ancestors.
     // Capture the visible thread, not the first cached conversation in the DOM.
     const redesignedThread = Array.from(document.querySelectorAll<HTMLElement>(REDESIGNED_THREAD_SELECTOR))
         .find(thread => thread.offsetHeight > 0)
-    const source = redesignedThread
-        ? await prepareRedesignedThread(redesignedThread, effect, isDarkMode)
-        : await prepareLegacyThread(effect, isDarkMode)
+    const source = dot
+        ? await prepareDotTranscript(dot, effect, isDarkMode)
+        : redesignedThread
+            ? await prepareRedesignedThread(redesignedThread, effect, isDarkMode)
+            : await prepareLegacyThread(effect, isDarkMode)
     if (!source) {
         effect.dispose()
         alert(i18n.t('Failed to export to PNG. Failed to find the element node.'))
@@ -826,8 +834,10 @@ export async function exportToPng(fileNameFormat: string) {
     }
     effect.dispose()
 
-    const chatId = getChatIdFromUrl() || undefined
-    const fileName = getFileNameWithFormat(fileNameFormat, 'png', { chatId })
+    const fileMeta = dot
+        ? { chatId: dot.id, title: dot.title, createTime: dot.createTime, updateTime: dot.updateTime }
+        : { chatId: getChatIdFromUrl() || undefined }
+    const fileName = getFileNameWithFormat(fileNameFormat, 'png', fileMeta)
     if (pngs.length === 1) {
         downloadFile(fileName, 'image/png', pngs[0])
         return true
@@ -842,9 +852,71 @@ export async function exportToPng(fileNameFormat: string) {
     // PNGs are already compressed.
     // A DOS-made zip makes macOS `unzip` garble non-ASCII file names
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', platform: 'UNIX' })
-    downloadFile(getFileNameWithFormat(fileNameFormat, 'zip', { chatId }), 'application/zip', blob)
+    downloadFile(getFileNameWithFormat(fileNameFormat, 'zip', fileMeta), 'application/zip', blob)
 
     return true
+}
+
+async function prepareDotTranscript(conversation: ConversationResult, effect: Effect, isDarkMode: boolean): Promise<ScreenshotSource> {
+    const backgroundColor = isDarkMode ? '#212121' : '#fff'
+    const transcript = document.createElement('div')
+    transcript.setAttribute('aria-hidden', 'true')
+    Object.assign(transcript.style, {
+        position: 'absolute',
+        left: '-100000px',
+        top: '0',
+        width: '800px',
+        padding: '24px',
+        boxSizing: 'border-box',
+        pointerEvents: 'none',
+        backgroundColor,
+        color: isDarkMode ? '#ececec' : '#0d0d0d',
+        font: '16px/1.5 system-ui, sans-serif',
+        overflowWrap: 'anywhere',
+    })
+
+    for (const { message } of conversation.conversationNodes) {
+        if (!message) continue
+        const { content } = message
+        if (content.content_type !== 'text' && content.content_type !== 'multimodal_text') continue
+
+        const turn = document.createElement('section')
+        turn.style.padding = '12px 0'
+        const author = document.createElement('strong')
+        author.textContent = message.author.role === 'assistant' ? conversation.title : transformAuthor(message.author)
+        turn.append(author)
+        for (const part of content.parts) {
+            if (typeof part === 'string') {
+                const paragraph = document.createElement('div')
+                paragraph.dir = 'auto'
+                paragraph.style.whiteSpace = 'pre-wrap'
+                paragraph.textContent = part
+                turn.append(paragraph)
+            }
+            else if (part.content_type === 'image_asset_pointer') {
+                if (!part.asset_pointer.startsWith('data:image/')) {
+                    turn.append(document.createElement('br'), '[image]')
+                    continue
+                }
+                const image = document.createElement('img')
+                image.src = part.asset_pointer
+                image.style.maxWidth = '100%'
+                turn.append(image)
+            }
+        }
+        for (const name of getFileAttachmentNames(message)) {
+            turn.append(document.createElement('br'), name)
+        }
+        transcript.append(turn)
+    }
+
+    effect.add(() => {
+        document.body.append(transcript)
+        return () => transcript.remove()
+    })
+    effect.run()
+    await waitForImages(transcript)
+    return { screenshotEls: splitIntoParts(transcript, effect), backgroundColor }
 }
 
 async function renderPng(screenshotEl: HTMLElement, effect: Effect, backgroundColor: string): Promise<Blob | null> {
