@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.43.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.42.1...userscript-v2.43.0) (2026-12-12)
+
+
+### Features
+
+* export Dot conversations ([#438](https://github.com/pionxzh/chatgpt-exporter/issues/438)) ([263f8ec](https://github.com/pionxzh/chatgpt-exporter/commit/263f8ec08f9cf805f49124a8c2b36dc377726636))
+
+
+### Bug Fixes
+
+* disable Screenshot on Dot pages ([#438](https://github.com/pionxzh/chatgpt-exporter/issues/438)) ([e74eb17](https://github.com/pionxzh/chatgpt-exporter/commit/e74eb175e34e3fca372074685c61b3e34c3850ba))
+* label Dot replies with the Dot's name ([#438](https://github.com/pionxzh/chatgpt-exporter/issues/438)) ([f6eb3df](https://github.com/pionxzh/chatgpt-exporter/commit/f6eb3dfeedfc78dbd2b4d40bf8e6d0033e97fb59))
+* preserve Dot attachments and clipboard exports ([fd3816b](https://github.com/pionxzh/chatgpt-exporter/commit/fd3816b6527c7795a6ec815c36abfcc1d1e4dd48))
+* translate the Dot export errors ([#438](https://github.com/pionxzh/chatgpt-exporter/issues/438)) ([59a7d88](https://github.com/pionxzh/chatgpt-exporter/commit/59a7d88a1e3ea273b0c32b1f93ecf1602fd3a9d7))
+
+
+### Performance Improvements
+
+* reuse loaded Dot history between exports ([#438](https://github.com/pionxzh/chatgpt-exporter/issues/438)) ([a530f0d](https://github.com/pionxzh/chatgpt-exporter/commit/a530f0d4e6c43fe4ebb465d818373bf04a611482))
+
 ## [2.42.1](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.42.0...userscript-v2.42.1) (2026-12-09)
 
 
