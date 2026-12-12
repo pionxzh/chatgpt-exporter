@@ -23,6 +23,8 @@
   "Export Failed": "Export failed: {{error}}",
   "Library Load Failed": "{{library}} did not load, so this export cannot run. Your network may be blocking cdn.jsdelivr.net. If you use a proxy or VPN, send jsdelivr.net through it, then reinstall the script.",
   "Screenshot Unavailable for Dot": "Screenshot is not available for Dot conversations.",
+  "This Dot conversation has no messages to export.": "This Dot conversation has no messages to export.",
+  "Could not load the full Dot conversation history.": "Could not load the full Dot conversation history.",
   "Shift Select Hint": "Tip: Shift+click to select a range",
   "Export": "Export",
   "Error": "Error",

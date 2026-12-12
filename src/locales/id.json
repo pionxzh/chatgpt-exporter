@@ -23,6 +23,8 @@
   "Export Failed": "Ekspor gagal: {{error}}",
   "Library Load Failed": "{{library}} gagal dimuat, jadi ekspor tidak bisa dijalankan. Jaringan Anda mungkin memblokir cdn.jsdelivr.net. Jika Anda memakai proxy atau VPN, arahkan jsdelivr.net melaluinya, lalu pasang ulang skripnya.",
   "Screenshot Unavailable for Dot": "Tangkapan layar tidak tersedia untuk percakapan Dot.",
+  "This Dot conversation has no messages to export.": "Percakapan Dot ini tidak memiliki pesan untuk diekspor.",
+  "Could not load the full Dot conversation history.": "Tidak dapat memuat seluruh riwayat percakapan Dot.",
   "Shift Select Hint": "Tips: Shift+klik untuk memilih rentang",
   "Export": "Ekspor",
   "Error": "Kesalahan",

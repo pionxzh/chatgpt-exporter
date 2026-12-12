@@ -23,6 +23,8 @@
   "Export Failed": "匯出失敗：{{error}}",
   "Library Load Failed": "{{library}} 沒有載入，所以無法匯出。你的網路可能連不上 cdn.jsdelivr.net。如果你使用代理或 VPN，請讓 jsdelivr.net 經過它連線，再重新安裝腳本。",
   "Screenshot Unavailable for Dot": "Dot 對話不支援截圖。",
+  "This Dot conversation has no messages to export.": "這個 Dot 對話沒有可匯出的訊息。",
+  "Could not load the full Dot conversation history.": "無法載入完整的 Dot 對話紀錄。",
   "Shift Select Hint": "提示：Shift+點擊可選取範圍",
   "Export": "匯出",
   "Error": "錯誤",

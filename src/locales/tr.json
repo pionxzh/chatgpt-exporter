@@ -23,6 +23,8 @@
   "Export Failed": "Dışa aktarma başarısız oldu: {{error}}",
   "Library Load Failed": "{{library}} yüklenemediği için dışa aktarma yapılamıyor. Ağınız cdn.jsdelivr.net adresini engelliyor olabilir. Proxy veya VPN kullanıyorsanız jsdelivr.net trafiğini onun üzerinden geçirin, ardından betiği yeniden yükleyin.",
   "Screenshot Unavailable for Dot": "Ekran görüntüsü Dot konuşmalarında kullanılamaz.",
+  "This Dot conversation has no messages to export.": "Bu Dot konuşmasında dışa aktarılacak mesaj yok.",
+  "Could not load the full Dot conversation history.": "Dot konuşma geçmişinin tamamı yüklenemedi.",
   "Shift Select Hint": "İpucu: Aralık seçmek için Shift+tık",
   "Export": "Dışa Aktar",
   "Error": "Hata",

@@ -23,6 +23,8 @@
   "Export Failed": "La exportación falló: {{error}}",
   "Library Load Failed": "{{library}} no se cargó, así que no se puede exportar. Es posible que tu red bloquee cdn.jsdelivr.net. Si usas un proxy o una VPN, haz que jsdelivr.net pase por ella y vuelve a instalar el script.",
   "Screenshot Unavailable for Dot": "La captura de pantalla no está disponible para las conversaciones de Dot.",
+  "This Dot conversation has no messages to export.": "Esta conversación de Dot no tiene mensajes para exportar.",
+  "Could not load the full Dot conversation history.": "No se pudo cargar el historial completo de la conversación de Dot.",
   "Shift Select Hint": "Consejo: Shift+clic para seleccionar un rango",
   "Export": "Exportar",
   "Error": "Error",

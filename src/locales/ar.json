@@ -23,6 +23,8 @@
   "Export Failed": "تعذّر التصدير: {{error}}",
   "Library Load Failed": "تعذّر تحميل {{library}}، لذا لا يمكن التصدير. ربما تحظر شبكتك cdn.jsdelivr.net. إذا كنت تستخدم وكيلًا أو VPN، فمرّر jsdelivr.net عبره، ثم أعد تثبيت السكربت.",
   "Screenshot Unavailable for Dot": "لقطة الشاشة غير متاحة لمحادثات Dot.",
+  "This Dot conversation has no messages to export.": "لا تحتوي محادثة Dot هذه على رسائل للتصدير.",
+  "Could not load the full Dot conversation history.": "تعذّر تحميل سجل محادثة Dot بالكامل.",
   "Shift Select Hint": "نصيحة: اضغط Shift مع النقر لتحديد نطاق",
   "Export": "تصدير",
   "Error": "خطأ",

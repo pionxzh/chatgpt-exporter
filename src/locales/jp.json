@@ -23,6 +23,8 @@
   "Export Failed": "エクスポートに失敗しました: {{error}}",
   "Library Load Failed": "{{library}} を読み込めなかったため、エクスポートできません。ネットワークが cdn.jsdelivr.net をブロックしている可能性があります。プロキシや VPN を使っている場合は、jsdelivr.net をそれ経由にしてから、スクリプトを再インストールしてください。",
   "Screenshot Unavailable for Dot": "Dot の会話ではスクリーンショットを使用できません。",
+  "This Dot conversation has no messages to export.": "この Dot の会話にはエクスポートできるメッセージがありません。",
+  "Could not load the full Dot conversation history.": "Dot の会話履歴をすべて読み込めませんでした。",
   "Shift Select Hint": "ヒント: Shift+クリックで範囲選択",
   "Export": "エクスポート",
   "Error": "エラー",

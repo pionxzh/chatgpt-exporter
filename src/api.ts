@@ -508,7 +508,7 @@ const accountsCheckApi = urlcat(apiUrl, '/accounts/check/v4-2023-04-27')
 export async function getCurrentChatId(): Promise<string> {
     if (isDotPage()) {
         const dotId = getDotIdFromUrl()
-        if (!dotId) throw new DotExportError('Open a Dot conversation first.')
+        if (!dotId) throw new DotExportError('Please start a conversation first')
         return `${DOT_CHAT_ID_PREFIX}${dotId}`
     }
 

@@ -23,6 +23,8 @@
   "Export Failed": "Не удалось экспортировать: {{error}}",
   "Library Load Failed": "Не удалось загрузить {{library}}, поэтому экспорт невозможен. Возможно, ваша сеть блокирует cdn.jsdelivr.net. Если вы используете прокси или VPN, пустите jsdelivr.net через него и переустановите скрипт.",
   "Screenshot Unavailable for Dot": "Скриншот недоступен для разговоров с Dot.",
+  "This Dot conversation has no messages to export.": "В этом разговоре с Dot нет сообщений для экспорта.",
+  "Could not load the full Dot conversation history.": "Не удалось загрузить всю историю разговора с Dot.",
   "Shift Select Hint": "Совет: Shift+клик выбирает диапазон",
   "Export": "Экспорт",
   "Error": "Ошибка",
