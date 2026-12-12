@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { DotExportError } from '../dot'
 import type { FC } from '../type'
 import { LibraryLoadError } from '../utils/libraries'
 import { IconLoading } from './Icons'
@@ -35,7 +36,7 @@ export const MenuItem: FC<MenuItemProps> = ({ text, successText, disabled = fals
             }
             catch (error) {
                 console.error(error)
-                if (error instanceof LibraryLoadError) alert(error.message)
+                if (error instanceof LibraryLoadError || error instanceof DotExportError) alert(error.message)
             }
             finally {
                 setLoading(false)
