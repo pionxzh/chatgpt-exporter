@@ -42,6 +42,11 @@ interface DotHistoryPage {
     prev_cursor?: string | null
 }
 
+/**
+ * An export error to show the user. The message is an English translation
+ * key, and the menu translates it. This keeps i18n, which loads the
+ * userscript storage, out of api.ts and this module.
+ */
 export class DotExportError extends Error {}
 
 export async function loadDotConversation(

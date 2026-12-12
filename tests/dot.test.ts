@@ -103,7 +103,7 @@ describe('exporting Dot conversations', () => {
         const fetch = mockDotHistory({})
 
         expect(checkIfConversationStarted()).toBe(false)
-        await expect(getCurrentChatId()).rejects.toThrow('Open a Dot conversation first.')
+        await expect(getCurrentChatId()).rejects.toThrow('Please start a conversation first')
         expect(fetch).not.toHaveBeenCalled()
     })
 
