@@ -65,10 +65,12 @@ describe('exporting Dot conversations', () => {
         const answer = message('answer', 'Yes, I can.', true)
         const update = message('update', 'The work is ready.', true)
         const deleted = { ...message('deleted', 'Deleted draft'), deleted_at: updatedAt }
+        // Matches the live API: prev_cursor stays null, `before` leaves out the
+        // message it names, and the history ends with an empty page.
         const fetch = mockDotHistory({
             latest: { items: [answer, update], prev_cursor: null },
-            answer: { items: [question, deleted, answer], prev_cursor: 'older' },
-            older: { items: [] },
+            answer: { items: [question, deleted], prev_cursor: null },
+            question: { items: [], prev_cursor: null },
         })
 
         expect(checkIfConversationStarted()).toBe(true)
@@ -85,7 +87,7 @@ describe('exporting Dot conversations', () => {
             .map(([url]) => new URL(url))
             .filter(url => url.pathname.endsWith('/messages'))
             .map(url => url.searchParams.get('before'))
-        expect(beforeValues).toEqual([null, 'answer', 'older'])
+        expect(beforeValues).toEqual([null, 'answer', 'question'])
     })
 
     it('fails clearly when the history cursor repeats', async () => {

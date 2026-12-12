@@ -75,8 +75,10 @@ export async function loadDotConversation(
                 return true
             }))
 
-            // Pages are oldest first internally, but the newest page arrives
-            // first. Some rooms omit prev_cursor even when older messages exist.
+            // The newest page comes first, and each page lists its messages
+            // oldest first. `before` takes a message id and leaves that message
+            // out. Rooms send prev_cursor as null while older messages exist,
+            // so the oldest id on the page is the cursor. An empty page ends.
             const before = page.prev_cursor ?? page.items[0]?.id
             if (!before) break
             if (seenCursors.has(before)) throw new Error('The Dot history cursor repeated.')
