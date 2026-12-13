@@ -991,22 +991,20 @@ export async function fetchHiddenProjectConversations(
     }
 }
 
-export async function archiveConversation(chatId: string, signal?: AbortSignal): Promise<boolean> {
+export async function archiveConversation(chatId: string): Promise<boolean> {
     const url = conversationApi(chatId)
     const { success } = await fetchApi<{ success: boolean }>(url, {
         method: 'PATCH',
-        signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_archived: true }),
     })
     return success
 }
 
-export async function deleteConversation(chatId: string, signal?: AbortSignal): Promise<boolean> {
+export async function deleteConversation(chatId: string): Promise<boolean> {
     const url = conversationApi(chatId)
     const { success } = await fetchApi<{ success: boolean }>(url, {
         method: 'PATCH',
-        signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_visible: false }),
     })
