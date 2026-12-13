@@ -22,13 +22,13 @@ const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '../..')
 
 // ChatGPT's option in Settings > General > Language (null: "Auto detect",
-// the first option, whose label is translated), the exporter locale (null:
-// none, so Korean falls back to English), and the greeting.
+// the first option, whose label is translated), the exporter locale, and the
+// greeting.
 const LANGUAGES = {
     'en': [null, 'en-US', 'Good ideas shouldn\'t stay in a tab.'],
     'fr': ['français (France)', 'fr', 'Ne laissez pas vos idées dans un onglet.'],
     'id': ['Indonesia', 'id-ID', 'Jangan biarkan ide bagus terjebak di tab.'],
-    'ko': ['한국어', null, '좋은 아이디어, 탭에만 두지 마세요.'],
+    'ko': ['한국어', 'ko', '좋은 아이디어, 탭에만 두지 마세요.'],
     'tr': ['Türkçe', 'tr-TR', 'Güzel fikirler sekmede kalmasın.'],
     'zh-Hans': ['简体中文', 'zh-Hans', '灵感不该困在标签页里'],
     'zh-Hant': ['繁體中文（台灣）', 'zh-Hant', '靈感不該困在分頁裡'],
@@ -128,6 +128,11 @@ async function shoot(theme, greeting, out) {
                 // Suggestions under the composer come from the user's calendar and apps.
                 document.querySelectorAll('[class*="group/home-suggestion-list-item"]').forEach((item) => {
                     item.parentElement.style.visibility = 'hidden'
+                })
+                // Some regions, such as Korea, list OpenAI's business details
+                // under the composer.
+                document.querySelectorAll('[data-markdown-copy="exclude"]').forEach((note) => {
+                    if (!note.closest('form')) note.style.display = 'none'
                 })
                 const avatar = document.querySelector('[data-app-navigation-rail] button[aria-haspopup="menu"] img')
                 if (avatar) {

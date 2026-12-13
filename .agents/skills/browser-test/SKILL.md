@@ -131,8 +131,7 @@ node scripts/browser-test/readme-hero.mjs fr ko    # only some
   the account is back on "Auto detect" if a run fails.
 - Greetings and ChatGPT's option labels live in `LANGUAGES` at the top of
   the script. A greeting should read like one of ChatGPT's own, short and
-  conversational, not a slogan. The exporter has no Korean locale, so the
-  Korean hero keeps the English menu.
+  conversational, not a slogan.
 - Add a language there, in the README language bars and as a README file.
 
 ## Screenshot bugs
