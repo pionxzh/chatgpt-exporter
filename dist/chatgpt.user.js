@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.43.0
+// @version            2.44.0
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -9546,83 +9546,116 @@
 			...await fetchApi(conversationApi(chatId))
 		};
 	}
-	async function fetchProjects() {
+	async function fetchProjects(signal) {
 		let cursor = null;
-		const allItems = [];
+		const seen = new Set();
+		const projects = new Map();
 		while (true) {
-			const { items, cursor: nextCursor = null } = await fetchApi(projectsApi(cursor));
+			const url = projectsApi(cursor);
+			signal?.throwIfAborted();
+			const { items, cursor: nextCursor = null } = await fetchApi(url, { signal });
+			signal?.throwIfAborted();
 			cursor = nextCursor;
-			allItems.push(...items);
+			for (const { gizmo: { gizmo } } of items) projects.set(gizmo.id, gizmo);
 			if (nextCursor === null) break;
+			if (seen.has(nextCursor)) throw new Error("Repeated project list cursor");
+			seen.add(nextCursor);
 		}
-		return allItems.map((gizmo) => gizmo.gizmo.gizmo);
+		return [...projects.values()];
 	}
-	async function fetchConversations(offset = 0, limit = 20, project = null) {
-		if (project) return fetchProjectConversations(project, offset, limit);
-		return fetchApi(conversationsApi(offset, limit));
+	function validateConversationItems(items) {
+		if (!Array.isArray(items) || items.some((item) => !item || typeof item.id !== "string" || !item.id)) throw new Error("Invalid conversation list items");
 	}
-	async function fetchProjectConversations(project, cursor = 0, limit = 20) {
-		const { items, cursor: nextCursor } = await fetchApi(projectConversationsApi(project, cursor, limit));
+	function fetchConversations(offset = 0, limit = 20, signal) {
+		return fetchApi(conversationsApi(offset, limit), { signal });
+	}
+	async function fetchConversationsPage(offset, limit, signal) {
+		const page = await fetchConversations(offset, limit, signal);
+		signal?.throwIfAborted();
+		validateConversationItems(page?.items);
+		if (page.total !== null && (!Number.isSafeInteger(page.total) || page.total < 0)) throw new Error("Invalid conversation list total");
+		const hasMore = page.items.length > 0 && page.total !== null && page.total > offset + page.items.length;
 		return {
-			has_missing_conversations: false,
-			items,
-			limit,
-			offset: typeof cursor === "number" ? cursor : 0,
-			total: null,
-			cursor: nextCursor ?? null
+			items: page.items,
+			hasMore
 		};
 	}
-	async function fetchConversationsPage(project, offset, limit) {
-		return fetchConversations(offset, limit, project);
+	async function fetchProjectConversationsPage(project, cursor, limit, signal) {
+		const page = await fetchApi(projectConversationsApi(project, cursor ?? 0, Math.min(limit, 50)), { signal });
+		signal?.throwIfAborted();
+		validateConversationItems(page?.items);
+		if (page.cursor != null && typeof page.cursor !== "string") throw new Error("Invalid project conversation cursor");
+		return {
+			items: page.items,
+			cursor: page.items.length > 0 ? page.cursor ?? null : null
+		};
 	}
-	async function fetchAllConversations(project = null, maxConversations = 1e3, onBatch, onHasMore, onError) {
-		const conversations = [];
-		const limit = project === null ? 100 : 50;
-		let offset = 0;
-		let cursor = 0;
-		while (true) try {
-			const result = project === null ? await fetchConversations(offset, limit) : await fetchProjectConversations(project, cursor, limit);
-			if (!result.items) {
-				console.warn("fetchAllConversations received no items at offset:", offset);
-				break;
-			}
-			conversations.push(...result.items);
-			if (result.items.length === 0) break;
-			onBatch?.(result.items);
-			if (result.total == null && result.cursor == null) break;
-			if (result.total !== null && offset + limit >= result.total) break;
-			if (conversations.length >= maxConversations) break;
-			if (result.cursor != null) cursor = result.cursor;
-			else offset += limit;
-		} catch (error) {
-			console.error("Error fetching conversations batch:", error);
-			onError?.(error);
-			break;
+	function newConversations(items, loadedIds, limit = 1e400) {
+		const batch = [];
+		for (const item of items) {
+			if (loadedIds.has(item.id)) continue;
+			if (batch.length === limit) return {
+				items: batch,
+				truncated: true
+			};
+			loadedIds.add(item.id);
+			batch.push(item);
 		}
-		const result = conversations.slice(0, maxConversations);
-		onHasMore?.(result.length >= maxConversations);
-		return result;
+		return {
+			items: batch,
+			truncated: false
+		};
 	}
-	async function fetchHiddenProjectConversations(projects, inMainList, maxConversations, onBatch) {
-		const found = [];
-		for (const project of projects) {
-			let cursor = 0;
-			let firstPage = true;
-			while (found.length < maxConversations) {
-				const page = await fetchProjectConversations(project.id, cursor, 50);
-				const items = page.items ?? [];
-				const missing = items.filter((c) => !inMainList(c.id));
-				if (firstPage && items.length > 0 && missing.length === 0) break;
-				firstPage = false;
-				if (missing.length > 0) {
-					found.push(...missing);
-					onBatch?.(missing);
-				}
-				if (items.length === 0 || page.cursor == null) break;
-				cursor = page.cursor;
-			}
+	function advanceProjectCursor(project, cursor) {
+		if (cursor !== null && project.seenCursors.has(cursor)) {
+			project.cursor = null;
+			return new Error("Repeated project conversation cursor");
 		}
-		return found;
+		project.cursor = cursor;
+		if (cursor !== null) project.seenCursors.add(cursor);
+	}
+	async function fetchConversationListPage(project, loadedIds, limit, signal) {
+		if (project === null) {
+			const page = await fetchConversationsPage(loadedIds.size, 100, signal);
+			const { items, truncated } = newConversations(page.items, loadedIds, limit);
+			if (page.hasMore && items.length === 0) return {
+				items,
+				hasMore: true,
+				error: new Error("Conversation list did not advance")
+			};
+			return {
+				items,
+				hasMore: page.hasMore || truncated
+			};
+		}
+		const page = await fetchProjectConversationsPage(project.id, project.cursor, limit, signal);
+		const { items } = newConversations(page.items, loadedIds);
+		const error = advanceProjectCursor(project, page.cursor);
+		return {
+			items,
+			hasMore: project.cursor !== null,
+			error
+		};
+	}
+	async function fetchHiddenProjectConversations(scan, mainIds, maxConversations, onBatch, signal) {
+		let loaded = 0;
+		while (loaded < maxConversations && scan.pending.length > 0) {
+			const project = scan.pending[0];
+			const page = await fetchProjectConversationsPage(project.id, project.cursor, 50, signal);
+			const missing = page.items.filter(({ id }) => !mainIds.has(id));
+			if (project.cursor === null && missing.length === 0) {
+				scan.pending.shift();
+				continue;
+			}
+			const { items } = newConversations(missing, scan.loadedIds);
+			if (items.length > 0) {
+				loaded += items.length;
+				onBatch(items);
+			}
+			const error = advanceProjectCursor(project, page.cursor);
+			if (project.cursor === null) scan.pending.shift();
+			if (error) throw error;
+		}
 	}
 	async function archiveConversation(chatId) {
 		const { success } = await fetchApi(conversationApi(chatId), {
@@ -9646,9 +9679,10 @@
 		constructor(retryAfterHeader) {
 			super("Too Many Requests (429)");
 			this.name = "RateLimitError";
-			const secs = retryAfterHeader != null ? Number.parseInt(retryAfterHeader, 10) : NaN;
-			this.retryAfterFromServer = Number.isFinite(secs) && secs > 0;
-			this.retryAfterMs = this.retryAfterFromServer ? secs * 1e3 : 3e4;
+			const header = retryAfterHeader?.trim() ?? "";
+			const wait = /^\d+$/.test(header) ? Number(header) * 1e3 : /^[a-z]{3}, /i.test(header) ? Date.parse(header) - Date.now() : NaN;
+			this.retryAfterFromServer = Number.isFinite(wait) && wait > 0;
+			this.retryAfterMs = this.retryAfterFromServer ? wait : 3e4;
 		}
 	};
 	var RATE_LIMIT_HEADERS = [
@@ -9671,6 +9705,7 @@
 	async function fetchApi(url, options) {
 		const accessToken = await getAccessToken();
 		const accountId = await getTeamAccountId();
+		options?.signal?.throwIfAborted();
 		const response = await fetch(url, {
 			...options,
 			headers: {
@@ -9701,22 +9736,16 @@
 			const val = response.headers.get(h);
 			if (val != null) rateLimitHeaders[h] = val;
 		}
-		if (!response.ok) {
-			if (response.status === 429) {
-				const secs = response.headers.get("retry-after");
-				return {
-					ok: false,
-					retryAfterMs: secs ? Number.parseInt(secs, 10) * 1e3 : 6e4,
-					rateLimitHeaders
-				};
-			}
+		if (response.status === 429) {
+			const error = new RateLimitError(response.headers.get("Retry-After"));
 			return {
-				ok: false,
+				status: "rate_limited",
+				retryAfterMs: error.retryAfterFromServer ? error.retryAfterMs : void 0,
 				rateLimitHeaders
 			};
 		}
 		return {
-			ok: true,
+			status: response.ok ? "ok" : "error",
 			rateLimitHeaders
 		};
 	}
@@ -10398,14 +10427,12 @@
 		"Export Dialog Title": "تصدير المحادثات",
 		"Invalid File Format": "تنسيق الملف غير صالح",
 		"Export from official export file": "تصدير من ملف التصدير الرسمي",
-		"Export from API": "تصدير من واجهة برمجة التطبيقات (API)",
 		"Available variables": "المتغيرات المتاحة",
 		"Conversation Timestamp": "الطابع الزمني للمحادثة",
 		"Conversation Timestamp Description": "سيظهر في الصفحة.",
 		"Enable on HTML": "تفعيل في ملفات HTML",
 		"Enable on Markdown": "تفعيل في ملفات Markdown",
 		"Use 24-hour format": "استخدام تنسيق 24 ساعةً (مثال: 23:59)",
-		"Export Format": "تنسيق التصدير",
 		"Export Metadata": "تصدير البيانات الوصفية",
 		"Export Metadata Description": "إضافة البيانات الوصفية إلى ملفات Markdown و HTML المُصدَّرة.",
 		"Export Thinking Process": "تصدير عملية التفكير",
@@ -10434,16 +10461,13 @@
 		"Please start a conversation first": "يرجى بدء محادثة أولًا.",
 		"Temporary chat could not be captured": "تعذّر قراءة هذه المحادثة المؤقتة. ربما بدأت قبل تحميل المُصدِّر. يمكنك مع ذلك تصديرها كلقطة شاشة PNG.",
 		"Select Project": "تحديد مشروع",
-		"(no project)": "(بدون مشروع)",
 		"Export All Limit": "حد تصدير الكل",
 		"Export All Limit Description": "حدِّد أقصى عدد من المحادثات يُحمَّل. تعمل عمليات التصدير على دفعات من 100 محادثة للبقاء ضمن حدود معدل واجهة برمجة التطبيقات.",
-		"Select a source to load conversations": "حدِّد مشروعًا أعلاه لتحميل المحادثات.",
 		Search: "بحث",
 		"No results": "لا توجد نتائج",
 		"Batch progress": "الدفعة {{current}} من {{total}}",
 		"All conversations": "جميع المحادثات",
 		"Load more conversations": "تحميل {{n}} أخرى",
-		"Load more conversations remaining": "تحميل {{n}} أخرى · المتبقي {{remaining}}",
 		"Export Complete": "تم التصدير",
 		"Export Cancelled": "أُلغي التصدير",
 		"Export Stopped": "توقّف التصدير",
@@ -10488,6 +10512,129 @@
 		"Batch Note": "عدد التنزيلات: {{n}} · {{size}} محادثة لكل تنزيل",
 		"Export Rate Limited Wait": "تم تقييد الطلبات · انتظار {{n}} ث"
 	};
+	var de_default = {
+		title: "ChatGPT Exporter",
+		ExportHelper: "Exportieren",
+		Setting: "Einstellungen",
+		Language: "Sprache",
+		"Copy Text": "Text kopieren",
+		"Copied!": "Kopiert!",
+		Screenshot: "Screenshot",
+		Markdown: "Markdown",
+		HTML: "HTML",
+		JSON: "JSON",
+		Archive: "Archivieren",
+		Save: "Speichern",
+		Delete: "Löschen",
+		Cancel: "Abbrechen",
+		"Select All": "Alle auswählen",
+		"Select...": "Auswählen...",
+		"Select Not Exported": "Nicht exportierte auswählen",
+		"Select Updated": "Aktualisierte auswählen",
+		"Select Not Exported or Updated": "Nicht exportierte oder aktualisierte auswählen",
+		"Save to Folder": "In Ordner speichern",
+		"Save to Folder Description": "Die Dateien direkt in einem ausgewählten Ordner speichern und ältere Kopien ersetzen, statt eine ZIP-Datei herunterzuladen. Die Dateinamen enthalten die Chat-ID, sodass für jede Unterhaltung eine Datei erhalten bleibt.",
+		"Export Failed": "Export fehlgeschlagen: {{error}}",
+		"Library Load Failed": "{{library}} wurde nicht geladen, daher ist dieser Export nicht möglich. Möglicherweise blockiert dein Netzwerk cdn.jsdelivr.net. Wenn du einen Proxy oder VPN nutzt, leite den Datenverkehr zu jsdelivr.net darüber und installiere das Skript erneut.",
+		"Screenshot Unavailable for Dot": "Screenshots sind für Dot-Unterhaltungen nicht verfügbar.",
+		"This Dot conversation has no messages to export.": "Diese Dot-Unterhaltung enthält keine Nachrichten zum Exportieren.",
+		"Could not load the full Dot conversation history.": "Der vollständige Verlauf der Dot-Unterhaltung konnte nicht geladen werden.",
+		"Shift Select Hint": "Tipp: Umschalttaste gedrückt halten und klicken, um einen Bereich auszuwählen",
+		Export: "Exportieren",
+		Error: "Fehler",
+		Loading: "Wird geladen",
+		Preview: "Vorschau",
+		"File Name": "Dateiname",
+		"Export All": "Alle exportieren",
+		"Exporter Settings": "Exporteinstellungen",
+		"Export Dialog Title": "Unterhaltungen exportieren",
+		"Invalid File Format": "Ungültiges Dateiformat",
+		"Export from official export file": "Aus offizieller Exportdatei exportieren",
+		"Available variables": "Verfügbare Variablen",
+		"Conversation Timestamp": "Zeitstempel der Unterhaltung",
+		"Conversation Timestamp Description": "Wird auf der Seite angezeigt.",
+		"Enable on HTML": "Für HTML-Dateien aktivieren",
+		"Enable on Markdown": "Für Markdown-Dateien aktivieren",
+		"Use 24-hour format": "24-Stunden-Format verwenden (z. B. 23:59)",
+		"Export Metadata": "Metadaten exportieren",
+		"Export Metadata Description": "Metadaten zu exportierten Markdown- und HTML-Dateien hinzufügen.",
+		"Export Thinking Process": "Denkprozess exportieren",
+		"Export Thinking Process Description": "Den Denk- und Schlussfolgerungsprozess des Modells in exportierte Markdown- und HTML-Dateien aufnehmen.",
+		"Export Sources": "Quellen exportieren",
+		"Export Sources Description": "Die am Ende jeder Antwort angezeigte Quellenliste in exportierte Markdown- und HTML-Dateien aufnehmen.",
+		"Prompt Headings": "Überschriften für Prompts",
+		"Prompt Headings Description": "In Markdown-Exporten die ersten Wörter jedes Prompts als Überschrift verwenden, damit die Dokumentgliederung deine Prompts statt „Du“ und „ChatGPT“ auflistet.",
+		"Prompt Heading Fallback": "Prompt {{n}}",
+		Images: "Bilder",
+		"Images Description": "Legt fest, wie Bilder in Markdown- und JSON-Exporten (ZIP) gespeichert werden. Werden sie weggelassen, zeigt Markdown stattdessen [image] an. HTML bettet Bilder immer ein.",
+		"Images Embed": "In die Datei einbetten (base64)",
+		"Images Omit": "Bilder weglassen",
+		"Images Files": "Als separate Dateien speichern (.zip)",
+		"Export Files": "Dateien speichern",
+		"Export Files Description": "Von dir hochgeladene und von ChatGPT erstellte Dateien, etwa PDF- oder DOCX-Dateien, in einem Dateiordner in Markdown- und JSON-Exporten (ZIP) speichern.",
+		Sources: "Quellen",
+		"Canvas Created": "Canvas: {{title}}",
+		"Canvas Updated": "Canvas: {{title}} (bearbeitet)",
+		"Canvas Edit Unavailable": "Diese Bearbeitung konnte nicht auf den vorherigen Text angewendet werden. Daher wird nur der neue Text angezeigt.",
+		"OpenAI Official Format": "Offizielles OpenAI-Format",
+		"Conversation Archive Alert": "Möchtest du wirklich alle ausgewählten Unterhaltungen archivieren?",
+		"Conversation Archived Message": "Alle ausgewählten Unterhaltungen wurden archiviert. Lade die Seite neu, um die Änderungen zu sehen.",
+		"Conversation Delete Alert": "Möchtest du wirklich alle ausgewählten Unterhaltungen löschen?",
+		"Conversation Deleted Message": "Alle ausgewählten Unterhaltungen wurden gelöscht. Lade die Seite neu, um die Änderungen zu sehen.",
+		"Please start a conversation first": "Starte zuerst eine Unterhaltung.",
+		"Temporary chat could not be captured": "Dieser temporäre Chat konnte nicht gelesen werden. Möglicherweise wurde er gestartet, bevor das Exportskript geladen wurde. Du kannst ihn weiterhin als PNG-Screenshot exportieren.",
+		"Select Project": "Projekt auswählen",
+		"Export All Limit": "Limit für Gesamtexport",
+		"Export All Limit Description": "Maximale Anzahl zu ladender Unterhaltungen festlegen. Exporte erfolgen in Gruppen von je 100 Unterhaltungen, um die API-Anfragelimits einzuhalten.",
+		Search: "Suchen",
+		"No results": "Keine Ergebnisse",
+		"Batch progress": "Stapel {{current}}/{{total}}",
+		"All conversations": "Alle Unterhaltungen",
+		"Load more conversations": "{{n}} weitere laden",
+		"Export Complete": "Export abgeschlossen",
+		"Export Cancelled": "Export abgebrochen",
+		"Export Stopped": "Export gestoppt",
+		"Export Stopped Reason": "Der Export wurde nach diesem Fehler gestoppt: {{error}}",
+		"Export Report Total": "Unterhaltungen insgesamt: {{n}}",
+		"Export Report Succeeded": "Erfolgreich exportiert: {{n}}",
+		"Export Report Failed": "Fehlgeschlagen: {{n}}",
+		"Export Report All Succeeded": "Alle {{n}} Unterhaltungen wurden erfolgreich exportiert.",
+		"Export Report Failed Records": "Fehlgeschlagene Einträge:",
+		"Export Report Title Label": "Titel",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Grund",
+		"Export Report File Label": "Datei",
+		"Export Report Files Skipped": "Nicht gespeicherte Dateien: {{n}}",
+		"Export Report Files Skipped Records": "Nicht gespeicherte Dateien:",
+		"Files Not Saved": "Einige Dateien konnten nicht gespeichert werden. Der Export behält ihre ursprünglichen Links bei.\n\n{{list}}",
+		"Download Failures JSON": "Fehlerliste herunterladen (JSON)",
+		"Download Failures TXT": "Fehlerliste herunterladen (TXT)",
+		"List Rate Limited Wait": "API-Anfragelimit erreicht · {{n}} s warten und erneut versuchen",
+		"List Rate Limited": "API-Anfragelimit erreicht · später erneut versuchen",
+		"List Load Failed": "Unterhaltungen konnten nicht geladen werden",
+		"List Column Title": "Titel",
+		"List Column Created": "Erstellt",
+		"List Column Updated": "Aktualisiert",
+		"Created Time": "Erstellt: {{time}}",
+		"Updated Time": "Aktualisiert: {{time}}",
+		Starred: "Favoriten",
+		"Select by Export Status": "Unterhaltungen nach Exportstatus auswählen",
+		"Stop Export Hint": "Export stoppen. Bereits heruntergeladene Stapel bleiben erhalten.",
+		"Export In Progress": "Export läuft",
+		"Close During Export Hint": "Klicke auf „Abbrechen“, um den Export zu stoppen",
+		Close: "Schließen",
+		Add: "Hinzufügen",
+		Remove: "Entfernen",
+		"Test API": "API testen",
+		"Test API Description": "Prüfen, ob die API derzeit Anfragen begrenzt",
+		"Test API Headers": "Header zum Anfragelimit: {{headers}}",
+		"Test API Testing": "Wird getestet…",
+		"Test API Ready": "API bereit",
+		"Test API Rate Limited": "Anfragelimit erreicht",
+		"Test API Rate Limited Wait": "Anfragelimit erreicht · {{n}} s warten",
+		"Batch Note": "{{n}} Downloads · je {{size}} Unterhaltungen",
+		"Export Rate Limited Wait": "Anfragelimit erreicht · Wartezeit {{n}} s"
+	};
 	var en_default = {
 		title: "ChatGPT Exporter",
 		ExportHelper: "Export",
@@ -10526,14 +10673,12 @@
 		"Export Dialog Title": "Export Conversations",
 		"Invalid File Format": "Invalid File Format",
 		"Export from official export file": "Export from official export file",
-		"Export from API": "Export from API",
 		"Available variables": "Available variables",
 		"Conversation Timestamp": "Conversation Timestamp",
 		"Conversation Timestamp Description": "Will show on the page.",
 		"Enable on HTML": "Enable on HTML files",
 		"Enable on Markdown": "Enable on Markdown files",
 		"Use 24-hour format": "Use 24-hour format (eg. 23:59)",
-		"Export Format": "Export Format",
 		"Export Metadata": "Export Metadata",
 		"Export Metadata Description": "Add metadata to exported Markdown and HTML files.",
 		"Export Thinking Process": "Export Thinking Process",
@@ -10562,16 +10707,13 @@
 		"Please start a conversation first": "Please start a conversation first.",
 		"Temporary chat could not be captured": "This temporary chat could not be read. It may have started before the exporter was loaded. You can still export it as a PNG screenshot.",
 		"Select Project": "Select Project",
-		"(no project)": "(no project)",
 		"Export All Limit": "Export All Limit",
 		"Export All Limit Description": "Set the maximum number of conversations to load. Exports run in waves of 100 conversations to stay within API rate limits.",
-		"Select a source to load conversations": "Select a project above to load conversations.",
 		Search: "Search",
 		"No results": "No results",
 		"Batch progress": "Batch {{current}}/{{total}}",
 		"All conversations": "All conversations",
 		"Load more conversations": "Load {{n}} more",
-		"Load more conversations remaining": "Load {{n}} more · {{remaining}} left",
 		"Export Complete": "Export complete",
 		"Export Cancelled": "Export cancelled",
 		"Export Stopped": "Export stopped",
@@ -10654,14 +10796,12 @@
 		"Export Dialog Title": "Exportar Conversaciones",
 		"Invalid File Format": "Formato de archivo inválido",
 		"Export from official export file": "Exportar desde archivo de exportación oficial",
-		"Export from API": "Exportar desde API",
 		"Available variables": "Variables Disponibles",
 		"Conversation Timestamp": "Marca de Tiempo",
 		"Conversation Timestamp Description": "Aparecerá en la página.",
 		"Enable on HTML": "Habilitar en archivos HTML",
 		"Enable on Markdown": "Habilitar en archivos Markdown",
 		"Use 24-hour format": "Usar formato de 24 horas (ej. 23:59)",
-		"Export Format": "Formato de Exportación",
 		"Export Metadata": "Exportar Metadatos",
 		"Export Metadata Description": "Añadir Metadatos a los archivos Markdown y HTML exportados.",
 		"Export Thinking Process": "Exportar Proceso de Pensamiento",
@@ -10690,16 +10830,13 @@
 		"Please start a conversation first": "Por favor empieza una conversación antes.",
 		"Temporary chat could not be captured": "No se pudo leer este chat temporal. Es posible que haya comenzado antes de que se cargara el exportador. Aún puedes exportarlo como una captura de pantalla PNG.",
 		"Select Project": "Seleccionar proyecto",
-		"(no project)": "(sin proyecto)",
 		"Export All Limit": "Límite de Exportar Todos",
 		"Export All Limit Description": "Establece el número máximo de conversaciones a cargar en el diálogo 'Exportar Todos'.",
-		"Select a source to load conversations": "Selecciona un proyecto arriba para cargar conversaciones.",
 		Search: "Buscar",
 		"No results": "Sin resultados",
 		"Batch progress": "Lote {{current}}/{{total}}",
 		"All conversations": "Todas las conversaciones",
 		"Load more conversations": "Cargar {{n}} más",
-		"Load more conversations remaining": "Cargar {{n}} más · quedan {{remaining}}",
 		"Export Complete": "Exportación completada",
 		"Export Cancelled": "Exportación cancelada",
 		"Export Stopped": "Exportación detenida",
@@ -10782,14 +10919,12 @@
 		"Export Dialog Title": "Exporter les conversations",
 		"Invalid File Format": "Format de fichier invalide",
 		"Export from official export file": "Exporter depuis un fichier officiel",
-		"Export from API": "Exporter depuis l'API",
 		"Available variables": "Variables disponibles",
 		"Conversation Timestamp": "Horodatage de la conversation",
 		"Conversation Timestamp Description": "S'affichera sur la page.",
 		"Enable on HTML": "Activer sur les fichiers HTML",
 		"Enable on Markdown": "Activer sur les fichiers Markdown",
 		"Use 24-hour format": "Utiliser le format 24 heures (ex. 23:59)",
-		"Export Format": "Format d'exportation",
 		"Export Metadata": "Exporter les métadonnées",
 		"Export Metadata Description": "Ajouter des métadonnées aux fichiers Markdown et HTML exportés.",
 		"Export Thinking Process": "Exporter le processus de réflexion",
@@ -10818,16 +10953,13 @@
 		"Please start a conversation first": "Veuillez commencer une conversation d'abord.",
 		"Temporary chat could not be captured": "Ce chat éphémère n'a pas pu être lu. Il a peut-être commencé avant le chargement de l'exportateur. Vous pouvez toujours l'exporter en capture d'écran PNG.",
 		"Select Project": "Sélectionner un projet",
-		"(no project)": "(aucun projet)",
 		"Export All Limit": "Limite d'Exportation Multiple",
 		"Export All Limit Description": "Définit le nombre maximal de conversations à charger dans la boîte de dialogue 'Tout exporter'.",
-		"Select a source to load conversations": "Sélectionnez un projet ci-dessus pour charger les conversations.",
 		Search: "Rechercher",
 		"No results": "Aucun résultat",
 		"Batch progress": "Lot {{current}}/{{total}}",
 		"All conversations": "Toutes les conversations",
 		"Load more conversations": "Charger {{n}} de plus",
-		"Load more conversations remaining": "Charger {{n}} de plus · {{remaining}} restantes",
 		"Export Complete": "Export terminé",
 		"Export Cancelled": "Export annulé",
 		"Export Stopped": "Export interrompu",
@@ -10910,14 +11042,12 @@
 		"Export Dialog Title": "Ekspor Percakapan",
 		"Invalid File Format": "Format File Tidak Valid",
 		"Export from official export file": "Ekspor dari file ekspor resmi",
-		"Export from API": "Ekspor dari API",
 		"Available variables": "Variabel yang Tersedia",
 		"Conversation Timestamp": "Timestamp Percakapan",
 		"Conversation Timestamp Description": "Akan ditampilkan pada halaman.",
 		"Enable on HTML": "Aktifkan pada file HTML",
 		"Enable on Markdown": "Aktifkan pada file Markdown",
 		"Use 24-hour format": "Gunakan format 24 jam (contohnya: 23:59)",
-		"Export Format": "Format Ekspor",
 		"Export Metadata": "Ekspor Metada",
 		"Export Metadata Description": "Tambahkan metadata ke file Markdown dan HTML yang diekspor.",
 		"Export Thinking Process": "Ekspor Proses Berpikir",
@@ -10946,16 +11076,13 @@
 		"Please start a conversation first": "Harap mulai percakapan terlebih dahulu.",
 		"Temporary chat could not be captured": "Obrolan sementara ini tidak dapat dibaca. Mungkin obrolan dimulai sebelum pengekspor dimuat. Anda masih dapat mengekspornya sebagai tangkapan layar PNG.",
 		"Select Project": "Pilih Proyek",
-		"(no project)": "(tidak ada proyek)",
 		"Export All Limit": "Batas Ekspor Semua",
 		"Export All Limit Description": "Atur jumlah maksimum percakapan yang akan dimuat dalam dialog 'Ekspor Semua'.",
-		"Select a source to load conversations": "Pilih proyek di atas untuk memuat percakapan.",
 		Search: "Cari",
 		"No results": "Tidak ada hasil",
 		"Batch progress": "Kelompok {{current}}/{{total}}",
 		"All conversations": "Semua percakapan",
 		"Load more conversations": "Muat {{n}} lagi",
-		"Load more conversations remaining": "Muat {{n}} lagi · tersisa {{remaining}}",
 		"Export Complete": "Ekspor selesai",
 		"Export Cancelled": "Ekspor dibatalkan",
 		"Export Stopped": "Ekspor dihentikan",
@@ -11000,6 +11127,129 @@
 		"Batch Note": "{{n}} unduhan · masing-masing {{size}} percakapan",
 		"Export Rate Limited Wait": "Dibatasi oleh API · menunggu {{n}} dtk"
 	};
+	var it_default = {
+		title: "ChatGPT Exporter",
+		ExportHelper: "Esporta",
+		Setting: "Impostazioni",
+		Language: "Lingua",
+		"Copy Text": "Copia testo",
+		"Copied!": "Copiato!",
+		Screenshot: "Screenshot",
+		Markdown: "Markdown",
+		HTML: "HTML",
+		JSON: "JSON",
+		Archive: "Archivia",
+		Save: "Salva",
+		Delete: "Elimina",
+		Cancel: "Annulla",
+		"Select All": "Seleziona tutto",
+		"Select...": "Seleziona...",
+		"Select Not Exported": "Seleziona le conversazioni non esportate",
+		"Select Updated": "Seleziona le conversazioni aggiornate",
+		"Select Not Exported or Updated": "Seleziona le conversazioni non esportate o aggiornate",
+		"Save to Folder": "Salva nella cartella",
+		"Save to Folder Description": "Salva i file direttamente in una cartella a tua scelta, sostituendo le copie precedenti, anziché scaricare un archivio ZIP. I nomi dei file includono l'ID della chat, così ogni conversazione mantiene un solo file.",
+		"Export Failed": "Esportazione non riuscita: {{error}}",
+		"Library Load Failed": "{{library}} non è stata caricata, quindi non è possibile eseguire l'esportazione. La tua rete potrebbe bloccare cdn.jsdelivr.net. Se usi un proxy o una VPN, instrada il traffico verso jsdelivr.net tramite tale servizio, quindi reinstalla lo script.",
+		"Screenshot Unavailable for Dot": "Gli screenshot non sono disponibili per le conversazioni con i Dot.",
+		"This Dot conversation has no messages to export.": "Questa conversazione con il Dot non contiene messaggi da esportare.",
+		"Could not load the full Dot conversation history.": "Impossibile caricare l'intera cronologia della conversazione con il Dot.",
+		"Shift Select Hint": "Suggerimento: tieni premuto Maiusc e fai clic per selezionare un intervallo",
+		Export: "Esporta",
+		Error: "Errore",
+		Loading: "Caricamento",
+		Preview: "Anteprima",
+		"File Name": "Nome del file",
+		"Export All": "Esporta tutto",
+		"Exporter Settings": "Impostazioni di esportazione",
+		"Export Dialog Title": "Esporta conversazioni",
+		"Invalid File Format": "Formato file non valido",
+		"Export from official export file": "Esporta da un file di esportazione ufficiale",
+		"Available variables": "Variabili disponibili",
+		"Conversation Timestamp": "Data e ora della conversazione",
+		"Conversation Timestamp Description": "Verranno mostrate nella pagina.",
+		"Enable on HTML": "Abilita per i file HTML",
+		"Enable on Markdown": "Abilita per i file Markdown",
+		"Use 24-hour format": "Usa il formato a 24 ore (ad es. 23:59)",
+		"Export Metadata": "Esporta metadati",
+		"Export Metadata Description": "Aggiungi metadati ai file Markdown e HTML esportati.",
+		"Export Thinking Process": "Esporta il processo di ragionamento",
+		"Export Thinking Process Description": "Includi il processo di pensiero/ragionamento del modello nei file Markdown e HTML esportati.",
+		"Export Sources": "Esporta le fonti",
+		"Export Sources Description": "Includi l'elenco delle fonti mostrato alla fine di ogni risposta nei file Markdown e HTML esportati.",
+		"Prompt Headings": "Intestazioni dei prompt",
+		"Prompt Headings Description": "Nelle esportazioni Markdown, usa le prime parole di ciascun prompt come intestazione, così la struttura del documento elenca i tuoi prompt anziché «Tu» e «ChatGPT».",
+		"Prompt Heading Fallback": "Prompt {{n}}",
+		Images: "Immagini",
+		"Images Description": "Modalità di salvataggio delle immagini nelle esportazioni Markdown e JSON (ZIP). Se omesse, Markdown mostra [image] al loro posto. HTML incorpora sempre le immagini.",
+		"Images Embed": "Incorpora nel file (base64)",
+		"Images Omit": "Ometti le immagini",
+		"Images Files": "Salva come file separati (.zip)",
+		"Export Files": "Salva i file",
+		"Export Files Description": "Salva i file che hai caricato e quelli generati da ChatGPT, ad esempio PDF o DOCX, in una cartella per i file nelle esportazioni Markdown e JSON (ZIP).",
+		Sources: "Fonti",
+		"Canvas Created": "Canvas: {{title}}",
+		"Canvas Updated": "Canvas: {{title}} (modificato)",
+		"Canvas Edit Unavailable": "Non è stato possibile applicare questa modifica al testo precedente, quindi viene mostrato solo il nuovo testo.",
+		"OpenAI Official Format": "Formato ufficiale OpenAI",
+		"Conversation Archive Alert": "Vuoi davvero archiviare tutte le conversazioni selezionate?",
+		"Conversation Archived Message": "Tutte le conversazioni selezionate sono state archiviate. Ricarica la pagina per vedere le modifiche.",
+		"Conversation Delete Alert": "Vuoi davvero eliminare tutte le conversazioni selezionate?",
+		"Conversation Deleted Message": "Tutte le conversazioni selezionate sono state eliminate. Ricarica la pagina per vedere le modifiche.",
+		"Please start a conversation first": "Avvia prima una conversazione.",
+		"Temporary chat could not be captured": "Impossibile leggere questa chat temporanea. Potrebbe essere stata avviata prima del caricamento dello script di esportazione. Puoi comunque esportarla come screenshot PNG.",
+		"Select Project": "Seleziona progetto",
+		"Export All Limit": "Limite per l'esportazione completa",
+		"Export All Limit Description": "Imposta il numero massimo di conversazioni da caricare. Le esportazioni avvengono in gruppi di 100 conversazioni per rispettare i limiti di richieste dell'API.",
+		Search: "Cerca",
+		"No results": "Nessun risultato",
+		"Batch progress": "Lotto {{current}}/{{total}}",
+		"All conversations": "Tutte le conversazioni",
+		"Load more conversations": "Caricane altre {{n}}",
+		"Export Complete": "Esportazione completata",
+		"Export Cancelled": "Esportazione annullata",
+		"Export Stopped": "Esportazione interrotta",
+		"Export Stopped Reason": "L'esportazione si è interrotta dopo questo errore: {{error}}",
+		"Export Report Total": "Conversazioni totali: {{n}}",
+		"Export Report Succeeded": "Esportate correttamente: {{n}}",
+		"Export Report Failed": "Non riuscite: {{n}}",
+		"Export Report All Succeeded": "Tutte le {{n}} conversazioni sono state esportate correttamente.",
+		"Export Report Failed Records": "Elementi con errori:",
+		"Export Report Title Label": "Titolo",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Motivo",
+		"Export Report File Label": "File",
+		"Export Report Files Skipped": "File non salvati: {{n}}",
+		"Export Report Files Skipped Records": "File non salvati:",
+		"Files Not Saved": "Non è stato possibile salvare alcuni file. L'esportazione mantiene i loro link originali.\n\n{{list}}",
+		"Download Failures JSON": "Scarica l'elenco degli errori (JSON)",
+		"Download Failures TXT": "Scarica l'elenco degli errori (TXT)",
+		"List Rate Limited Wait": "Limite di richieste API raggiunto · attendi {{n}} s e riprova",
+		"List Rate Limited": "Limite di richieste API raggiunto · riprova tra poco",
+		"List Load Failed": "Impossibile caricare le conversazioni",
+		"List Column Title": "Titolo",
+		"List Column Created": "Creazione",
+		"List Column Updated": "Aggiornamento",
+		"Created Time": "Data di creazione: {{time}}",
+		"Updated Time": "Data di aggiornamento: {{time}}",
+		Starred: "Preferite",
+		"Select by Export Status": "Seleziona le conversazioni in base allo stato di esportazione",
+		"Stop Export Hint": "Interrompi l'esportazione. I lotti già scaricati vengono conservati.",
+		"Export In Progress": "Esportazione in corso",
+		"Close During Export Hint": "Fai clic su Annulla per interrompere l'esportazione",
+		Close: "Chiudi",
+		Add: "Aggiungi",
+		Remove: "Rimuovi",
+		"Test API": "Verifica API",
+		"Test API Description": "Verifica se l'API sta limitando le richieste",
+		"Test API Headers": "Intestazioni del limite di richieste: {{headers}}",
+		"Test API Testing": "Verifica in corso…",
+		"Test API Ready": "API pronta",
+		"Test API Rate Limited": "Limite di richieste raggiunto",
+		"Test API Rate Limited Wait": "Limite di richieste raggiunto · attendi {{n}} s",
+		"Batch Note": "{{n}} download · {{size}} conversazioni ciascuno",
+		"Export Rate Limited Wait": "Limite di richieste raggiunto · attesa di {{n}} s"
+	};
 	var jp_default = {
 		title: "ChatGPTエクスポーター",
 		ExportHelper: "エクスポート",
@@ -11038,14 +11288,12 @@
 		"Export Dialog Title": "会話をエクスポート",
 		"Invalid File Format": "無効なファイル形式",
 		"Export from official export file": "公式エクスポートファイルからエクスポートする",
-		"Export from API": "APIからエクスポートする",
 		"Available variables": "使用可能な変数",
 		"Conversation Timestamp": "会話のタイムスタンプ",
 		"Conversation Timestamp Description": "ページに表示されます。",
 		"Enable on HTML": "HTML ファイルで有効にする",
 		"Enable on Markdown": "Markdown ファイルで有効にする",
 		"Use 24-hour format": "24時間形式を使用する (例: 23:59)",
-		"Export Format": "エクスポートフォーマット",
 		"Export Metadata": "メタデータをエクスポート",
 		"Export Metadata Description": "エクスポートされたMarkdownおよびHTMLファイルにメタデータを追加します。",
 		"Export Thinking Process": "思考プロセスをエクスポート",
@@ -11074,16 +11322,13 @@
 		"Please start a conversation first": "まず会話を開始してください。",
 		"Temporary chat could not be captured": "この一時チャットを読み取れませんでした。エクスポーターが読み込まれる前に開始された可能性があります。PNG スクリーンショットとしてエクスポートすることは可能です。",
 		"Select Project": "プロジェクトを選択",
-		"(no project)": "（プロジェクトなし）",
 		"Export All Limit": "すべてエクスポートの上限",
 		"Export All Limit Description": "「すべてエクスポート」ダイアログで読み込む会話の最大数を設定します。",
-		"Select a source to load conversations": "上からプロジェクトを選択して会話を読み込んでください。",
 		Search: "検索",
 		"No results": "結果なし",
 		"Batch progress": "バッチ {{current}}/{{total}}",
 		"All conversations": "すべての会話",
 		"Load more conversations": "さらに {{n}} 件読み込む",
-		"Load more conversations remaining": "さらに {{n}} 件読み込む · 残り {{remaining}} 件",
 		"Export Complete": "エクスポート完了",
 		"Export Cancelled": "エクスポートをキャンセルしました",
 		"Export Stopped": "エクスポートを中断しました",
@@ -11128,6 +11373,252 @@
 		"Batch Note": "{{n}} 回のダウンロード · 各 {{size}} 件の会話",
 		"Export Rate Limited Wait": "リクエストが多すぎます · {{n}} 秒待機中"
 	};
+	var ko_default = {
+		title: "ChatGPT Exporter",
+		ExportHelper: "내보내기",
+		Setting: "설정",
+		Language: "언어",
+		"Copy Text": "텍스트 복사",
+		"Copied!": "복사 완료!",
+		Screenshot: "스크린샷",
+		Markdown: "Markdown",
+		HTML: "HTML",
+		JSON: "JSON",
+		Archive: "보관",
+		Save: "저장",
+		Delete: "삭제",
+		Cancel: "취소",
+		"Select All": "모두 선택",
+		"Select...": "선택...",
+		"Select Not Exported": "내보내지 않은 대화 선택",
+		"Select Updated": "업데이트된 대화 선택",
+		"Select Not Exported or Updated": "내보내지 않았거나 업데이트된 대화 선택",
+		"Save to Folder": "폴더에 저장",
+		"Save to Folder Description": "ZIP 파일을 다운로드하는 대신 선택한 폴더에 파일을 직접 저장하고 기존 파일을 덮어씁니다. 파일 이름에는 채팅 ID가 포함되므로 대화마다 파일 하나가 유지됩니다.",
+		"Export Failed": "내보내기 실패: {{error}}",
+		"Library Load Failed": "{{library}} 라이브러리를 불러오지 못해 내보낼 수 없습니다. 네트워크에서 cdn.jsdelivr.net을 차단하고 있을 수 있습니다. 프록시 또는 VPN을 사용한다면 jsdelivr.net으로 연결하는 트래픽을 해당 서비스를 통해 보내고 스크립트를 다시 설치하세요.",
+		"Screenshot Unavailable for Dot": "Dot 대화에서는 스크린샷을 사용할 수 없습니다.",
+		"This Dot conversation has no messages to export.": "이 Dot 대화에는 내보낼 메시지가 없습니다.",
+		"Could not load the full Dot conversation history.": "Dot 대화의 전체 기록을 불러오지 못했습니다.",
+		"Shift Select Hint": "팁: Shift 키를 누른 상태에서 클릭하여 범위를 선택하세요.",
+		Export: "내보내기",
+		Error: "오류",
+		Loading: "불러오는 중",
+		Preview: "미리보기",
+		"File Name": "파일 이름",
+		"Export All": "모두 내보내기",
+		"Exporter Settings": "내보내기 설정",
+		"Export Dialog Title": "대화 내보내기",
+		"Invalid File Format": "잘못된 파일 형식",
+		"Export from official export file": "공식 내보내기 파일에서 내보내기",
+		"Available variables": "사용 가능한 변수",
+		"Conversation Timestamp": "대화 날짜 및 시간",
+		"Conversation Timestamp Description": "페이지에 표시됩니다.",
+		"Enable on HTML": "HTML 파일에 표시",
+		"Enable on Markdown": "Markdown 파일에 표시",
+		"Use 24-hour format": "24시간제 사용(예: 23:59)",
+		"Export Metadata": "메타데이터 내보내기",
+		"Export Metadata Description": "내보낸 Markdown 및 HTML 파일에 메타데이터를 추가합니다.",
+		"Export Thinking Process": "추론 과정 내보내기",
+		"Export Thinking Process Description": "내보낸 Markdown 및 HTML 파일에 모델의 사고 및 추론 과정을 포함합니다.",
+		"Export Sources": "출처 내보내기",
+		"Export Sources Description": "각 답변 끝에 표시되는 출처 목록을 내보낸 Markdown 및 HTML 파일에 포함합니다.",
+		"Prompt Headings": "프롬프트 제목",
+		"Prompt Headings Description": "Markdown으로 내보낼 때 각 프롬프트의 첫 몇 단어를 제목으로 사용하여 문서 개요에 '나'와 'ChatGPT' 대신 프롬프트가 표시되도록 합니다.",
+		"Prompt Heading Fallback": "프롬프트 {{n}}",
+		Images: "이미지",
+		"Images Description": "Markdown 및 JSON(ZIP)으로 내보낼 때 이미지를 저장하는 방식입니다. 이미지를 제외하면 Markdown에 대신 [image]가 표시됩니다. HTML에는 이미지가 항상 포함됩니다.",
+		"Images Embed": "파일에 삽입(base64)",
+		"Images Omit": "이미지 제외",
+		"Images Files": "별도 파일로 저장(.zip)",
+		"Export Files": "파일 저장",
+		"Export Files Description": "업로드한 파일과 ChatGPT에서 생성한 PDF, DOCX 등의 파일을 Markdown 및 JSON(ZIP) 내보내기의 파일 폴더에 저장합니다.",
+		Sources: "출처",
+		"Canvas Created": "Canvas: {{title}}",
+		"Canvas Updated": "Canvas: {{title}}(편집됨)",
+		"Canvas Edit Unavailable": "이 편집 내용을 이전 텍스트에 적용할 수 없어 새 텍스트만 표시됩니다.",
+		"OpenAI Official Format": "OpenAI 공식 형식",
+		"Conversation Archive Alert": "선택한 모든 대화를 보관하시겠습니까?",
+		"Conversation Archived Message": "선택한 모든 대화를 보관했습니다. 변경 사항을 확인하려면 페이지를 새로고침하세요.",
+		"Conversation Delete Alert": "선택한 모든 대화를 삭제하시겠습니까?",
+		"Conversation Deleted Message": "선택한 모든 대화를 삭제했습니다. 변경 사항을 확인하려면 페이지를 새로고침하세요.",
+		"Please start a conversation first": "먼저 대화를 시작하세요.",
+		"Temporary chat could not be captured": "이 임시 채팅을 읽을 수 없습니다. 내보내기 스크립트가 로드되기 전에 시작된 채팅일 수 있습니다. PNG 스크린샷으로는 여전히 내보낼 수 있습니다.",
+		"Select Project": "프로젝트 선택",
+		"Export All Limit": "전체 내보내기 한도",
+		"Export All Limit Description": "불러올 최대 대화 수를 설정합니다. API 요청 한도를 준수하기 위해 대화를 100개씩 나누어 내보냅니다.",
+		Search: "검색",
+		"No results": "결과 없음",
+		"Batch progress": "일괄 작업 {{current}}/{{total}}",
+		"All conversations": "모든 대화",
+		"Load more conversations": "{{n}}개 더 불러오기",
+		"Export Complete": "내보내기 완료",
+		"Export Cancelled": "내보내기 취소됨",
+		"Export Stopped": "내보내기 중단됨",
+		"Export Stopped Reason": "다음 오류로 내보내기가 중단되었습니다: {{error}}",
+		"Export Report Total": "전체 대화 수: {{n}}",
+		"Export Report Succeeded": "내보내기 성공: {{n}}",
+		"Export Report Failed": "실패: {{n}}",
+		"Export Report All Succeeded": "대화 {{n}}개를 모두 성공적으로 내보냈습니다.",
+		"Export Report Failed Records": "실패 항목:",
+		"Export Report Title Label": "제목",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "이유",
+		"Export Report File Label": "파일",
+		"Export Report Files Skipped": "저장하지 못한 파일: {{n}}개",
+		"Export Report Files Skipped Records": "저장하지 못한 파일:",
+		"Files Not Saved": "일부 파일을 저장하지 못했습니다. 내보낸 데이터에는 원래 링크가 유지됩니다.\n\n{{list}}",
+		"Download Failures JSON": "실패 목록 다운로드(JSON)",
+		"Download Failures TXT": "실패 목록 다운로드(TXT)",
+		"List Rate Limited Wait": "API 요청 한도에 도달함 · {{n}}초 후 다시 시도하세요.",
+		"List Rate Limited": "API 요청 한도에 도달함 · 잠시 후 다시 시도하세요.",
+		"List Load Failed": "대화를 불러오지 못했습니다.",
+		"List Column Title": "제목",
+		"List Column Created": "생성일",
+		"List Column Updated": "수정일",
+		"Created Time": "생성: {{time}}",
+		"Updated Time": "수정: {{time}}",
+		Starred: "즐겨찾기",
+		"Select by Export Status": "내보내기 상태별로 대화 선택",
+		"Stop Export Hint": "내보내기를 중단합니다. 이미 다운로드한 파일은 유지됩니다.",
+		"Export In Progress": "내보내는 중",
+		"Close During Export Hint": "내보내기를 중단하려면 취소를 클릭하세요.",
+		Close: "닫기",
+		Add: "추가",
+		Remove: "제거",
+		"Test API": "API 테스트",
+		"Test API Description": "API에서 현재 요청을 제한하는지 확인합니다.",
+		"Test API Headers": "요청 한도 헤더: {{headers}}",
+		"Test API Testing": "테스트 중…",
+		"Test API Ready": "API 사용 가능",
+		"Test API Rate Limited": "요청 한도 도달",
+		"Test API Rate Limited Wait": "요청 한도 도달 · {{n}}초 기다리세요.",
+		"Batch Note": "다운로드 {{n}}회 · 회당 대화 {{size}}개",
+		"Export Rate Limited Wait": "요청 한도 도달 · {{n}}초 대기 중"
+	};
+	var pt_BR_default = {
+		title: "ChatGPT Exporter",
+		ExportHelper: "Exportar",
+		Setting: "Configurações",
+		Language: "Idioma",
+		"Copy Text": "Copiar texto",
+		"Copied!": "Copiado!",
+		Screenshot: "Captura de tela",
+		Markdown: "Markdown",
+		HTML: "HTML",
+		JSON: "JSON",
+		Archive: "Arquivar",
+		Save: "Salvar",
+		Delete: "Excluir",
+		Cancel: "Cancelar",
+		"Select All": "Selecionar tudo",
+		"Select...": "Selecionar...",
+		"Select Not Exported": "Selecionar não exportadas",
+		"Select Updated": "Selecionar atualizadas",
+		"Select Not Exported or Updated": "Selecionar não exportadas ou atualizadas",
+		"Save to Folder": "Salvar em pasta",
+		"Save to Folder Description": "Salve os arquivos diretamente em uma pasta de sua escolha, substituindo as cópias antigas, em vez de baixar um ZIP. Os nomes dos arquivos incluem o ID da conversa, para manter um arquivo por conversa.",
+		"Export Failed": "Falha na exportação: {{error}}",
+		"Library Load Failed": "{{library}} não foi carregada, portanto não é possível realizar esta exportação. Sua rede pode estar bloqueando cdn.jsdelivr.net. Se você usa um proxy ou VPN, encaminhe o tráfego para jsdelivr.net por esse serviço e reinstale o script.",
+		"Screenshot Unavailable for Dot": "A captura de tela não está disponível para conversas com Dots.",
+		"This Dot conversation has no messages to export.": "Esta conversa com o Dot não tem mensagens para exportar.",
+		"Could not load the full Dot conversation history.": "Não foi possível carregar todo o histórico da conversa com o Dot.",
+		"Shift Select Hint": "Dica: mantenha Shift pressionado e clique para selecionar um intervalo",
+		Export: "Exportar",
+		Error: "Erro",
+		Loading: "Carregando",
+		Preview: "Prévia",
+		"File Name": "Nome do arquivo",
+		"Export All": "Exportar tudo",
+		"Exporter Settings": "Configurações de exportação",
+		"Export Dialog Title": "Exportar conversas",
+		"Invalid File Format": "Formato de arquivo inválido",
+		"Export from official export file": "Exportar do arquivo de exportação oficial",
+		"Available variables": "Variáveis disponíveis",
+		"Conversation Timestamp": "Data e hora da conversa",
+		"Conversation Timestamp Description": "Serão exibidas na página.",
+		"Enable on HTML": "Ativar em arquivos HTML",
+		"Enable on Markdown": "Ativar em arquivos Markdown",
+		"Use 24-hour format": "Usar formato de 24 horas (ex.: 23:59)",
+		"Export Metadata": "Exportar metadados",
+		"Export Metadata Description": "Adicionar metadados aos arquivos Markdown e HTML exportados.",
+		"Export Thinking Process": "Exportar processo de raciocínio",
+		"Export Thinking Process Description": "Incluir o processo de pensamento/raciocínio do modelo nos arquivos Markdown e HTML exportados.",
+		"Export Sources": "Exportar fontes",
+		"Export Sources Description": "Incluir a lista de fontes exibida ao final de cada resposta nos arquivos Markdown e HTML exportados.",
+		"Prompt Headings": "Títulos dos prompts",
+		"Prompt Headings Description": "Nas exportações Markdown, usar as primeiras palavras de cada prompt como título, para que a estrutura do documento liste seus prompts em vez de Você e ChatGPT.",
+		"Prompt Heading Fallback": "Prompt {{n}}",
+		Images: "Imagens",
+		"Images Description": "Define como as imagens são salvas nas exportações Markdown e JSON (ZIP). Quando omitidas, o Markdown exibe [image] no lugar delas. O HTML sempre incorpora as imagens.",
+		"Images Embed": "Incorporar no arquivo (base64)",
+		"Images Omit": "Omitir imagens",
+		"Images Files": "Salvar como arquivos separados (.zip)",
+		"Export Files": "Salvar arquivos",
+		"Export Files Description": "Salvar os arquivos enviados por você e os gerados pelo ChatGPT, como PDF ou DOCX, em uma pasta de arquivos nas exportações Markdown e JSON (ZIP).",
+		Sources: "Fontes",
+		"Canvas Created": "Canvas: {{title}}",
+		"Canvas Updated": "Canvas: {{title}} (editado)",
+		"Canvas Edit Unavailable": "Não foi possível aplicar esta edição ao texto anterior, por isso apenas o novo texto é exibido.",
+		"OpenAI Official Format": "Formato oficial da OpenAI",
+		"Conversation Archive Alert": "Tem certeza de que deseja arquivar todas as conversas selecionadas?",
+		"Conversation Archived Message": "Todas as conversas selecionadas foram arquivadas. Atualize a página para ver as alterações.",
+		"Conversation Delete Alert": "Tem certeza de que deseja excluir todas as conversas selecionadas?",
+		"Conversation Deleted Message": "Todas as conversas selecionadas foram excluídas. Atualize a página para ver as alterações.",
+		"Please start a conversation first": "Inicie uma conversa primeiro.",
+		"Temporary chat could not be captured": "Não foi possível ler esta conversa temporária. Ela pode ter começado antes de o script de exportação ser carregado. Você ainda pode exportá-la como uma captura de tela PNG.",
+		"Select Project": "Selecionar projeto",
+		"Export All Limit": "Limite de exportação total",
+		"Export All Limit Description": "Defina o número máximo de conversas a carregar. As exportações são feitas em lotes de 100 conversas para respeitar os limites de requisições da API.",
+		Search: "Pesquisar",
+		"No results": "Nenhum resultado",
+		"Batch progress": "Lote {{current}}/{{total}}",
+		"All conversations": "Todas as conversas",
+		"Load more conversations": "Carregar mais {{n}}",
+		"Export Complete": "Exportação concluída",
+		"Export Cancelled": "Exportação cancelada",
+		"Export Stopped": "Exportação interrompida",
+		"Export Stopped Reason": "A exportação foi interrompida após este erro: {{error}}",
+		"Export Report Total": "Total de conversas: {{n}}",
+		"Export Report Succeeded": "Exportadas com sucesso: {{n}}",
+		"Export Report Failed": "Falhas: {{n}}",
+		"Export Report All Succeeded": "Todas as {{n}} conversas foram exportadas com sucesso.",
+		"Export Report Failed Records": "Registros com falha:",
+		"Export Report Title Label": "Título",
+		"Export Report Id Label": "ID",
+		"Export Report Reason Label": "Motivo",
+		"Export Report File Label": "Arquivo",
+		"Export Report Files Skipped": "Arquivos não salvos: {{n}}",
+		"Export Report Files Skipped Records": "Arquivos não salvos:",
+		"Files Not Saved": "Não foi possível salvar alguns arquivos. A exportação mantém os links originais.\n\n{{list}}",
+		"Download Failures JSON": "Baixar lista de falhas (JSON)",
+		"Download Failures TXT": "Baixar lista de falhas (TXT)",
+		"List Rate Limited Wait": "Limite de requisições da API atingido · aguarde {{n}} s e tente novamente",
+		"List Rate Limited": "Limite de requisições da API atingido · tente novamente em instantes",
+		"List Load Failed": "Falha ao carregar conversas",
+		"List Column Title": "Título",
+		"List Column Created": "Criação",
+		"List Column Updated": "Atualização",
+		"Created Time": "Criada em: {{time}}",
+		"Updated Time": "Atualizada em: {{time}}",
+		Starred: "Favoritas",
+		"Select by Export Status": "Selecionar conversas pelo status da exportação",
+		"Stop Export Hint": "Interrompa a exportação. Os lotes já baixados serão mantidos.",
+		"Export In Progress": "Exportação em andamento",
+		"Close During Export Hint": "Clique em Cancelar para interromper a exportação",
+		Close: "Fechar",
+		Add: "Adicionar",
+		Remove: "Remover",
+		"Test API": "Testar API",
+		"Test API Description": "Verificar se a API está limitando as requisições no momento",
+		"Test API Headers": "Cabeçalhos de limite de requisições: {{headers}}",
+		"Test API Testing": "Testando…",
+		"Test API Ready": "API disponível",
+		"Test API Rate Limited": "Limite de requisições atingido",
+		"Test API Rate Limited Wait": "Limite de requisições atingido · aguarde {{n}} s",
+		"Batch Note": "{{n}} downloads · {{size}} conversas por download",
+		"Export Rate Limited Wait": "Limite de requisições atingido · aguardando {{n}} s"
+	};
 	var ru_default = {
 		title: "ChatGPT Exporter",
 		ExportHelper: "Export",
@@ -11166,14 +11657,12 @@
 		"Export Dialog Title": "Экспортировать беседы",
 		"Invalid File Format": "Неверный формат файла",
 		"Export from official export file": "Экспорт из официального файла",
-		"Export from API": "Экспорт из API",
 		"Available variables": "Доступные переменные",
 		"Conversation Timestamp": "Временная метка разговора",
 		"Conversation Timestamp Description": "Будет отображаться на странице.",
 		"Enable on HTML": "Включить для HTML-файлов",
 		"Enable on Markdown": "Включить для файлов Markdown",
 		"Use 24-hour format": "Использовать 24-часовой формат (например, 23:59)",
-		"Export Format": "Формат экспорта",
 		"Export Metadata": "Экспорт метаданных",
 		"Export Metadata Description": "Добавляйте метаданные в экспортированные файлы Markdown и HTML.",
 		"Export Thinking Process": "Экспорт процесса мышления",
@@ -11202,16 +11691,13 @@
 		"Please start a conversation first": "Пожалуйста, начните разговор первым.",
 		"Temporary chat could not be captured": "Не удалось прочитать этот временный чат. Возможно, он был начат до загрузки экспортёра. Вы всё ещё можете экспортировать его как PNG-скриншот.",
 		"Select Project": "Выберите проект",
-		"(no project)": "(нет проекта)",
 		"Export All Limit": "Лимит экспорта всех",
 		"Export All Limit Description": "Установите максимальное количество бесед для загрузки в диалоге 'Экспортировать все'.",
-		"Select a source to load conversations": "Выберите проект выше, чтобы загрузить беседы.",
 		Search: "Поиск",
 		"No results": "Нет результатов",
 		"Batch progress": "Партия {{current}}/{{total}}",
 		"All conversations": "Все разговоры",
 		"Load more conversations": "Загрузить ещё {{n}}",
-		"Load more conversations remaining": "Загрузить ещё {{n}} · осталось {{remaining}}",
 		"Export Complete": "Экспорт завершён",
 		"Export Cancelled": "Экспорт отменён",
 		"Export Stopped": "Экспорт остановлен",
@@ -11294,14 +11780,12 @@
 		"Export Dialog Title": "Konuşmaları Dışa Aktar",
 		"Invalid File Format": "Dosya Biçimi Geçersiz",
 		"Export from official export file": "Resmi dışa aktarma dosyasından dışa aktar",
-		"Export from API": "API'den dışa aktar",
 		"Available variables": "Kullanılabilir değişkenler",
 		"Conversation Timestamp": "Konuşma zaman bilgisi",
 		"Conversation Timestamp Description": "Sayfada gösterilir.",
 		"Enable on HTML": "HTML dosyalarında etkinleştir",
 		"Enable on Markdown": "Markdown dosyalarında etkinleştir",
 		"Use 24-hour format": "24 saat biçimini kullan (örn. 23:59)",
-		"Export Format": "Dışa Aktarma Formatı",
 		"Export Metadata": "Üst veriyi dışa aktar",
 		"Export Metadata Description": "Dışa aktarılan Markdown ve HTML dosyalarına üst veri ekle",
 		"Export Thinking Process": "Düşünme Sürecini Dışa Aktar",
@@ -11330,16 +11814,13 @@
 		"Please start a conversation first": "Lütfen önce bir konuşma başlatın.",
 		"Temporary chat could not be captured": "Bu geçici sohbet okunamadı. Dışa aktarıcı yüklenmeden önce başlamış olabilir. Yine de PNG ekran görüntüsü olarak dışa aktarabilirsiniz.",
 		"Select Project": "Proje Seç",
-		"(no project)": "(proje yok)",
 		"Export All Limit": "Tümünü Dışa Aktarma Limiti",
 		"Export All Limit Description": "'Tümünü Dışa Aktar' iletişim kutusunda yüklenecek maksimum konuşma sayısını ayarlayın.",
-		"Select a source to load conversations": "Konuşmaları yüklemek için yukarıdan bir proje seçin.",
 		Search: "Ara",
 		"No results": "Sonuç yok",
 		"Batch progress": "Grup {{current}}/{{total}}",
 		"All conversations": "Tüm konuşmalar",
 		"Load more conversations": "{{n}} tane daha yükle",
-		"Load more conversations remaining": "{{n}} tane daha yükle · {{remaining}} kaldı",
 		"Export Complete": "Dışa aktarma tamamlandı",
 		"Export Cancelled": "Dışa aktarma iptal edildi",
 		"Export Stopped": "Dışa aktarma durduruldu",
@@ -11422,14 +11903,12 @@
 		"Export Dialog Title": "导出对话",
 		"Invalid File Format": "无效的文件格式",
 		"Export from official export file": "从官方导出文件导出",
-		"Export from API": "从 API 导出",
 		"Available variables": "可用变量",
 		"Conversation Timestamp": "对话时间戳",
 		"Conversation Timestamp Description": "会显示在页面上。",
 		"Enable on HTML": "在 HTML 文件上启用",
 		"Enable on Markdown": "在 Markdown 文件上启用",
 		"Use 24-hour format": "使用24小时制 (例如 23:59)",
-		"Export Format": "导出格式",
 		"Export Metadata": "导出元数据",
 		"Export Metadata Description": "会添加至 Markdown 以及 HTML 导出。",
 		"Export Thinking Process": "导出思考过程",
@@ -11458,16 +11937,13 @@
 		"Please start a conversation first": "请先开始对话。",
 		"Temporary chat could not be captured": "无法读取此临时聊天，它可能在导出工具加载前就已开始。你仍可以将其导出为 PNG 截图。",
 		"Select Project": "选择项目",
-		"(no project)": "（无项目）",
 		"Export All Limit": "批量导出上限",
 		"Export All Limit Description": "设置“批量导出”对话框中加载的最大对话数量。",
-		"Select a source to load conversations": "请在上方选择一个项目以加载对话。",
 		Search: "搜索",
 		"No results": "无结果",
 		"Batch progress": "第 {{current}}/{{total}} 批",
 		"All conversations": "全部对话",
 		"Load more conversations": "再加载 {{n}} 条",
-		"Load more conversations remaining": "再加载 {{n}} 条 · 剩余 {{remaining}} 条",
 		"Export Complete": "导出完成",
 		"Export Cancelled": "已取消导出",
 		"Export Stopped": "导出已中止",
@@ -11550,14 +12026,12 @@
 		"Export Dialog Title": "匯出對話",
 		"Invalid File Format": "無效的檔案格式",
 		"Export from official export file": "從官方匯出檔案匯出",
-		"Export from API": "從 API 匯出",
 		"Available variables": "可用變數",
 		"Conversation Timestamp": "對話時間戳",
 		"Conversation Timestamp Description": "會顯示在頁面上。",
 		"Enable on HTML": "在 HTML 檔案上啟用",
 		"Enable on Markdown": "在 Markdown 檔案上啟用",
 		"Use 24-hour format": "使用24小時制 (例如 23:59)",
-		"Export Format": "匯出格式",
 		"Export Metadata": "匯出元資料",
 		"Export Metadata Description": "會添加至 Markdown 以及 HTML 匯出。",
 		"Export Thinking Process": "匯出思考過程",
@@ -11586,16 +12060,13 @@
 		"Please start a conversation first": "請先開始對話。",
 		"Temporary chat could not be captured": "無法讀取此暫存對話，它可能在匯出工具載入前就已開始。你仍可以將其匯出為 PNG 截圖。",
 		"Select Project": "選擇專案",
-		"(no project)": "（無專案）",
 		"Export All Limit": "批量匯出上限",
 		"Export All Limit Description": "設定「批量匯出」對話方塊中載入的最大對話數量。",
-		"Select a source to load conversations": "請在上方選擇一個專案以載入對話。",
 		Search: "搜尋",
 		"No results": "無結果",
 		"Batch progress": "第 {{current}}/{{total}} 批",
 		"All conversations": "全部對話",
 		"Load more conversations": "再載入 {{n}} 筆",
-		"Load more conversations remaining": "再載入 {{n}} 筆 · 剩餘 {{remaining}} 筆",
 		"Export Complete": "匯出完成",
 		"Export Cancelled": "已取消匯出",
 		"Export Stopped": "匯出已中止",
@@ -11732,6 +12203,11 @@
 		dir: "rtl",
 		resource: ar_default
 	};
+	var DE = {
+		name: "Deutsch",
+		code: "de",
+		resource: de_default
+	};
 	var ES = {
 		name: "Español",
 		code: "es",
@@ -11747,10 +12223,25 @@
 		code: "id-ID",
 		resource: id_default
 	};
+	var IT = {
+		name: "Italiano",
+		code: "it",
+		resource: it_default
+	};
 	var JA_JP = {
 		name: "日本語",
 		code: "ja-JP",
 		resource: jp_default
+	};
+	var KO = {
+		name: "한국어",
+		code: "ko",
+		resource: ko_default
+	};
+	var PT_BR = {
+		name: "Português (Brasil)",
+		code: "pt-BR",
+		resource: pt_BR_default
 	};
 	var RU = {
 		name: "Русский",
@@ -11775,10 +12266,14 @@
 	var LOCALES = [
 		EN_US,
 		AR,
+		DE,
 		ES,
 		FR,
 		ID_ID,
+		IT,
 		JA_JP,
+		KO,
+		PT_BR,
 		RU,
 		TR_TR,
 		ZH_Hans,
@@ -11790,6 +12285,8 @@
 		"ar": AR.code,
 		"ar-SA": AR.code,
 		"ar-EG": AR.code,
+		"de": DE.code,
+		"de-DE": DE.code,
 		"es": ES.code,
 		"es-ES": ES.code,
 		"es-AR": ES.code,
@@ -11801,8 +12298,15 @@
 		"fr-FR": FR.code,
 		"id": ID_ID.code,
 		"id-ID": ID_ID.code,
+		"it": IT.code,
+		"it-IT": IT.code,
 		"ja": JA_JP.code,
 		"ja-JP": JA_JP.code,
+		"ko": KO.code,
+		"ko-KR": KO.code,
+		"pt": PT_BR.code,
+		"pt-BR": PT_BR.code,
+		"pt-PT": PT_BR.code,
 		"ru": RU.code,
 		"ru-RU": RU.code,
 		"tr": TR_TR.code,
@@ -14293,32 +14797,27 @@
 	}
 	var Divider = () => o("div", { className: "ce-divider" });
 	async function refreshConversationList(cached, fetchPage, pageSize, maxItems) {
-		const known = new Map(cached.map((c) => [c.id, c.update_time]));
-		const fresh = [];
-		let total = null;
-		let offset = 0;
-		while (offset < maxItems) {
+		const known = new Map(cached.items.map((c) => [c.id, c.update_time]));
+		const head = new Map();
+		let hasMore = false;
+		while (head.size < maxItems) {
+			const offset = head.size;
 			const page = await fetchPage(offset, pageSize);
-			const items = page.items ?? [];
-			total = page.total;
-			const firstUnchanged = items.findIndex((c) => known.has(c.id) && known.get(c.id) === c.update_time);
-			if (firstUnchanged !== -1) {
-				fresh.push(...items.slice(0, firstUnchanged));
-				break;
+			for (const item of page.items) {
+				if (known.has(item.id) && known.get(item.id) === item.update_time) return {
+					items: [...head.values(), ...cached.items.filter((c) => !head.has(c.id))],
+					hasMore: cached.hasMore
+				};
+				if (!head.has(item.id)) head.set(item.id, item);
 			}
-			fresh.push(...items);
-			if (items.length < pageSize) break;
-			offset += pageSize;
+			hasMore = page.hasMore;
+			if (!hasMore) break;
+			if (head.size === offset) throw new Error("Conversation list refresh did not advance");
 		}
 		return {
-			head: fresh,
-			total
+			items: [...head.values()],
+			hasMore
 		};
-	}
-	function applyHead(head, items) {
-		if (head.length === 0) return items;
-		const headIds = new Set(head.map((c) => c.id));
-		return [...head, ...items.filter((c) => !headIds.has(c.id))];
 	}
 	function useGMStorage(key, initialValue) {
 		const [storedValue, setStoredValue] = h(() => ScriptStorage.get(key) ?? initialValue);
@@ -14949,10 +15448,8 @@
 	var exportingRef = { current: false };
 	var conversationCache = new Map();
 	var listCache = null;
-	function dropFromListCache(removed) {
-		if (!listCache) return;
-		const ids = new Set(removed.map((c) => c.id));
-		listCache = {
+	function dropFromListCache(ids) {
+		if (listCache) listCache = {
 			...listCache,
 			items: listCache.items.filter((c) => !ids.has(c.id))
 		};
@@ -15037,7 +15534,6 @@
 	}
 	function describeListLoadError(error) {
 		if (error instanceof RateLimitError) return error.retryAfterFromServer ? i18n.t("List Rate Limited Wait", { n: Math.ceil(error.retryAfterMs / 1e3) }) : i18n.t("List Rate Limited");
-		if (error instanceof Error && error.message) return error.message;
 		return i18n.t("List Load Failed");
 	}
 	var ProjectSelect = ({ projects, selected, setSelected, disabled, loading }) => {
@@ -15344,6 +15840,7 @@
 		const [projects, setProjects] = h([]);
 		const [selectedProjectId, setSelectedProjectId] = h(null);
 		const [projectsLoading, setProjectsLoading] = h(false);
+		const projectsRequestRef = _$1(null);
 		const selectedProject = projects.find((p) => p.id === selectedProjectId) ?? null;
 		const [loading, setLoading] = h(false);
 		const [error, setError] = h("");
@@ -15356,8 +15853,13 @@
 		const targetRef = _$1({ kind: "zip" });
 		const disabled = processing || selected.length === 0;
 		const [hasMore, setHasMore] = h(false);
+		const [hasMoreHidden, setHasMoreHidden] = h(false);
 		const [loadingMore, setLoadingMore] = h(false);
-		const [totalAvailable, setTotalAvailable] = h(null);
+		const loadMoreRequestRef = _$1(null);
+		const projectListRef = _$1(null);
+		const hiddenProjectScanRef = _$1(null);
+		const listAbortRef = _$1(null);
+		const [listRevision, setListRevision] = h(0);
 		const requestQueue = F$1(() => new RequestQueue(200, 1600), []);
 		const archiveQueue = F$1(() => new RequestQueue(200, 1600), []);
 		const deleteQueue = F$1(() => new RequestQueue(200, 1600), []);
@@ -15565,33 +16067,49 @@
 			startApiBatch,
 			finishExport
 		]);
+		const reloadAfterCancelledRemoval = T$1(() => {
+			setListRevision((revision) => revision + 1);
+		}, []);
+		const removeConversations = T$1((results) => {
+			const ids = new Set(results.filter((id) => id !== null));
+			setApiConversations((prev) => prev.filter((c) => !ids.has(c.id)));
+			setHiddenConversations((prev) => prev.filter((c) => !ids.has(c.id)));
+			dropFromListCache(ids);
+			setSelected([]);
+		}, []);
 		p(() => {
-			const off = archiveQueue.on("done", () => {
+			const off = archiveQueue.on("done", (results) => {
 				setProcessing(false);
-				setApiConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
-				setHiddenConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
-				dropFromListCache(selected);
-				setSelected([]);
-				alert(t("Conversation Archived Message"));
+				if (cancelledRef.current) {
+					reloadAfterCancelledRemoval();
+					return;
+				}
+				removeConversations(results);
+				alert(results.length === selected.length && results.every((id) => id !== null) ? t("Conversation Archived Message") : t("Error"));
 			});
 			return () => off();
 		}, [
 			archiveQueue,
+			reloadAfterCancelledRemoval,
+			removeConversations,
 			selected,
 			t
 		]);
 		p(() => {
-			const off = deleteQueue.on("done", () => {
+			const off = deleteQueue.on("done", (results) => {
 				setProcessing(false);
-				setApiConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
-				setHiddenConversations((prev) => prev.filter((c) => !selected.some((s) => s.id === c.id)));
-				dropFromListCache(selected);
-				setSelected([]);
-				alert(t("Conversation Deleted Message"));
+				if (cancelledRef.current) {
+					reloadAfterCancelledRemoval();
+					return;
+				}
+				removeConversations(results);
+				alert(results.length === selected.length && results.every((id) => id !== null) ? t("Conversation Deleted Message") : t("Error"));
 			});
 			return () => off();
 		}, [
 			deleteQueue,
+			reloadAfterCancelledRemoval,
+			removeConversations,
 			selected,
 			t
 		]);
@@ -15721,35 +16239,43 @@
 			t
 		]);
 		const deleteAll = T$1(() => {
-			if (disabled) return;
+			if (disabled || loading || loadingMore) return;
 			if (!confirm(t("Conversation Delete Alert"))) return;
+			cancelledRef.current = false;
+			listCache = null;
 			deleteQueue.clear();
 			selected.forEach(({ id, title }) => {
 				deleteQueue.add({
 					name: title,
-					request: () => deleteConversation(id)
+					request: () => deleteConversation(id).then((success) => success ? id : null)
 				});
 			});
 			deleteQueue.start();
 		}, [
 			disabled,
+			loading,
+			loadingMore,
 			selected,
 			deleteQueue,
 			t
 		]);
 		const archiveAll = T$1(() => {
-			if (disabled) return;
+			if (disabled || loading || loadingMore) return;
 			if (!confirm(t("Conversation Archive Alert"))) return;
+			cancelledRef.current = false;
+			listCache = null;
 			archiveQueue.clear();
 			selected.forEach(({ id, title }) => {
 				archiveQueue.add({
 					name: title,
-					request: () => archiveConversation(id)
+					request: () => archiveConversation(id).then((success) => success ? id : null)
 				});
 			});
 			archiveQueue.start();
 		}, [
 			disabled,
+			loading,
+			loadingMore,
 			selected,
 			archiveQueue,
 			t
@@ -15759,6 +16285,7 @@
 			return () => {
 				exportingRef.current = false;
 				genRef.current++;
+				listAbortRef.current?.abort();
 				requestQueue.clear();
 				archiveQueue.clear();
 				deleteQueue.clear();
@@ -15772,103 +16299,156 @@
 			exportingRef.current = processing;
 		}, [processing]);
 		p(() => {
+			const controller = new AbortController();
 			setProjectsLoading(true);
-			fetchProjects().then(setProjects).catch((err) => console.error("Error fetching projects:", err)).finally(() => setProjectsLoading(false));
+			const request = fetchProjects(controller.signal);
+			projectsRequestRef.current = request;
+			request.then((items) => {
+				if (!controller.signal.aborted) setProjects(items);
+			}).catch((err) => {
+				if (!controller.signal.aborted) console.error("Error fetching projects:", err);
+			}).finally(() => {
+				if (!controller.signal.aborted) setProjectsLoading(false);
+			});
+			return () => controller.abort();
+		}, []);
+		const loadHiddenProjects = T$1(async (mainItems, limit, signal) => {
+			if (!hiddenProjectScanRef.current) {
+				const projects = await projectsRequestRef.current;
+				if (!projects || signal.aborted) return;
+				hiddenProjectScanRef.current = {
+					pending: projects.map(({ id }) => ({
+						id,
+						cursor: null,
+						seenCursors: new Set()
+					})),
+					loadedIds: new Set()
+				};
+			}
+			const scan = hiddenProjectScanRef.current;
+			const mainIds = new Set(mainItems.map(({ id }) => id));
+			try {
+				await fetchHiddenProjectConversations(scan, mainIds, limit, (batch) => {
+					if (!signal.aborted) setHiddenConversations((previous) => [...previous, ...batch]);
+				}, signal);
+			} finally {
+				if (!signal.aborted) setHasMoreHidden(scan.pending.length > 0);
+			}
 		}, []);
 		p(() => {
 			const gen = ++fetchGenRef.current;
-			const alive = () => gen === fetchGenRef.current;
+			const controller = new AbortController();
+			listAbortRef.current = controller;
+			const { signal } = controller;
+			const alive = () => gen === fetchGenRef.current && !signal.aborted;
+			const project = selectedProjectId === null ? null : {
+				id: selectedProjectId,
+				cursor: null,
+				seenCursors: new Set()
+			};
+			projectListRef.current = project;
+			hiddenProjectScanRef.current = null;
+			const cache = project === null && listCache?.limit === exportAllLimit ? listCache : null;
 			setSelected([]);
 			setHiddenConversations([]);
-			const loadHiddenProjectConversations = async (mainIds) => {
-				const projects = await fetchProjects();
-				if (!alive()) return;
-				await fetchHiddenProjectConversations(projects, (id) => mainIds.has(id), exportAllLimit, (batch) => {
-					if (alive()) setHiddenConversations((prev) => [...prev, ...batch]);
-				});
-			};
-			const cache = selectedProjectId === null && listCache?.limit === exportAllLimit ? listCache : null;
-			if (cache) {
-				setApiConversations(cache.items);
-				setHasMore(cache.hasMore);
-				setTotalAvailable(cache.total);
-				setError("");
-				setLoading(true);
-				loadHiddenProjectConversations(new Set(cache.items.map((c) => c.id))).catch((err) => {
-					console.error("Error fetching project conversations:", err);
-					if (alive()) setError(describeListLoadError(err));
-				}).finally(() => {
-					if (alive()) setLoading(false);
-				});
-				refreshConversationList(cache.items, (offset, limit) => fetchConversationsPage(null, offset, limit), 100, exportAllLimit).then(({ head, total }) => {
-					if (listCache) listCache = {
-						...listCache,
-						items: applyHead(head, listCache.items),
-						total: listCache.total !== null ? total : null
-					};
-					if (!alive() || !listCache) return;
-					setApiConversations((prev) => applyHead(head, prev));
-					setTotalAvailable(listCache.total);
-					const byId = new Map(head.map((c) => [c.id, c]));
-					setSelected((prev) => prev.map((c) => byId.get(c.id) ?? c));
-				}).catch((err) => console.error("Error refreshing conversations:", err));
-				return;
-			}
-			setApiConversations([]);
-			setHasMore(false);
-			setTotalAvailable(null);
+			setLoadingMore(false);
+			setApiConversations(cache?.items ?? []);
+			setHasMore(cache?.hasMore ?? false);
+			setHasMoreHidden(false);
 			setError("");
 			setLoading(true);
-			let loadedHasMore = false;
-			let loadFailed = false;
-			fetchAllConversations(selectedProjectId, exportAllLimit, (batch) => {
-				if (alive()) setApiConversations((prev) => [...prev, ...batch]);
-			}, (hasMore) => {
-				loadedHasMore = hasMore;
-				if (alive()) setHasMore(hasMore);
-			}, (error) => {
-				loadFailed = true;
-				if (alive()) setError(describeListLoadError(error));
-			}).then(async (items) => {
-				if (selectedProjectId === null && items.length > 0 && !loadFailed) listCache = {
+			const load = async () => {
+				let items = [];
+				let hasMore = false;
+				if (cache) {
+					const refreshed = await refreshConversationList(cache, (offset, limit) => fetchConversationsPage(offset, limit, signal), 100, exportAllLimit);
+					if (!alive()) return;
+					items = refreshed.items;
+					hasMore = refreshed.hasMore;
+					setApiConversations(items);
+					setHasMore(hasMore);
+					const byId = new Map(items.map((item) => [item.id, item]));
+					setSelected((previous) => previous.flatMap(({ id }) => {
+						const refreshedItem = byId.get(id);
+						return refreshedItem ? [refreshedItem] : [];
+					}));
+				} else {
+					const loadedIds = new Set();
+					while (items.length < exportAllLimit) {
+						const page = await fetchConversationListPage(project, loadedIds, exportAllLimit - items.length, signal);
+						if (!alive()) return;
+						items.push(...page.items);
+						hasMore = page.hasMore;
+						if (page.items.length > 0) setApiConversations((prev) => [...prev, ...page.items]);
+						setHasMore(hasMore);
+						if (page.error) throw page.error;
+						if (!hasMore) break;
+					}
+				}
+				if (project !== null) return;
+				if (!cache || listCache === cache) listCache = {
 					limit: exportAllLimit,
 					items,
-					hasMore: loadedHasMore,
-					total: null
+					hasMore
 				};
-				if (selectedProjectId === null && !loadFailed && alive()) await loadHiddenProjectConversations(new Set(items.map((c) => c.id)));
-			}).catch((err) => {
+				await loadHiddenProjects(items, exportAllLimit, signal);
+			};
+			load().catch((err) => {
 				if (!alive()) return;
-				console.error("Error fetching conversations:", err);
+				console.error("Error loading conversation list:", err);
 				setError(describeListLoadError(err));
 			}).finally(() => {
 				if (alive()) setLoading(false);
 			});
-		}, [exportAllLimit, selectedProjectId]);
+			return () => controller.abort();
+		}, [
+			exportAllLimit,
+			selectedProjectId,
+			listRevision,
+			loadHiddenProjects
+		]);
 		const loadMore = T$1(async () => {
-			if (loadingMore) return;
+			const signal = listAbortRef.current?.signal;
+			if (!signal || signal.aborted || loadMoreRequestRef.current === signal || !hasMore && !hasMoreHidden) return;
+			loadMoreRequestRef.current = signal;
+			const gen = fetchGenRef.current;
+			const alive = () => gen === fetchGenRef.current && !signal.aborted;
+			const project = projectListRef.current;
 			setLoadingMore(true);
+			setError("");
 			try {
-				const page = await fetchConversationsPage(selectedProjectId, apiConversations.length, 100);
-				setApiConversations((prev) => [...prev, ...page.items]);
-				if (page.total !== null) setTotalAvailable(page.total);
-				const more = page.items.length >= 100 && (page.total === null || apiConversations.length + page.items.length < page.total);
-				setHasMore(more);
-				if (selectedProjectId === null && listCache) listCache = {
-					...listCache,
-					items: [...listCache.items, ...page.items],
-					hasMore: more,
-					total: page.total ?? listCache.total
+				if (!hasMore) {
+					await loadHiddenProjects(apiConversations, 100, signal);
+					return;
+				}
+				const page = await fetchConversationListPage(project, new Set(apiConversations.map((c) => c.id)), 100, signal);
+				if (!alive()) return;
+				const items = [...apiConversations, ...page.items];
+				setApiConversations(items);
+				setHasMore(page.hasMore);
+				if (page.error) throw page.error;
+				if (project !== null) return;
+				listCache = {
+					limit: exportAllLimit,
+					items,
+					hasMore: page.hasMore
 				};
+				if (!hiddenProjectScanRef.current) await loadHiddenProjects(items, exportAllLimit, signal);
 			} catch (err) {
-				console.error("loadMore error", err);
+				if (alive()) {
+					console.error("Error loading more conversations:", err);
+					setError(describeListLoadError(err));
+				}
 			} finally {
-				setLoadingMore(false);
+				if (loadMoreRequestRef.current === signal) loadMoreRequestRef.current = null;
+				if (alive()) setLoadingMore(false);
 			}
 		}, [
-			loadingMore,
-			apiConversations.length,
-			selectedProjectId
+			apiConversations,
+			exportAllLimit,
+			hasMore,
+			hasMoreHidden,
+			loadHiddenProjects
 		]);
 		const totalBatches = Math.ceil(selected.length / 100) || 1;
 		const [probeStatus, setProbeStatus] = h(null);
@@ -15876,14 +16456,12 @@
 		const [probeHeaders, setProbeHeaders] = h({});
 		const runProbe = T$1(async () => {
 			setProbeStatus("testing");
+			setProbeHeaders({});
 			try {
 				const result = await probeApi();
 				setProbeHeaders(result.rateLimitHeaders);
-				if (result.ok) setProbeStatus("ok");
-				else {
-					setProbeStatus("rate_limited");
-					setProbeRetryAfterSecs(result.retryAfterMs != null ? Math.round(result.retryAfterMs / 1e3) : void 0);
-				}
+				setProbeRetryAfterSecs(result.retryAfterMs != null ? Math.ceil(result.retryAfterMs / 1e3) : void 0);
+				setProbeStatus(result.status);
 			} catch {
 				setProbeStatus("error");
 			}
@@ -15911,6 +16489,7 @@
 						}), exportSource === "API" && o("button", {
 							className: "ce-icon-button",
 							"aria-label": t("Export from official export file"),
+							disabled: processing,
 							onClick: () => fileInputRef.current?.click(),
 							children: o(IconUpload, { className: "ce-icon" })
 						})]
@@ -15941,9 +16520,9 @@
 				error,
 				exportType
 			}),
-			exportSource === "API" && !loading && !processing && hasMore && o("div", {
+			exportSource === "API" && !loading && !processing && (hasMore || hasMoreHidden) && o("div", {
 				className: "ce-load-more",
-				children: [o("button", {
+				children: o("button", {
 					className: "ce-button ce-button-neutral",
 					style: {
 						fontSize: "0.8rem",
@@ -15951,18 +16530,8 @@
 					},
 					disabled: loadingMore,
 					onClick: loadMore,
-					children: loadingMore ? `${t("Loading")}...` : totalAvailable !== null ? t("Load more conversations remaining", {
-						n: 100,
-						remaining: totalAvailable - apiConversations.length
-					}) : t("Load more conversations", { n: 100 })
-				}), totalAvailable !== null && !loadingMore && o("span", {
-					className: "ce-muted-count",
-					children: [
-						apiConversations.length,
-						" / ",
-						totalAvailable
-					]
-				})]
+					children: loadingMore ? `${t("Loading")}...` : t("Load more conversations", { n: selectedProjectId === null ? 100 : 50 })
+				})
 			}),
 			o("div", {
 				className: "ce-action-bar",
@@ -15980,13 +16549,13 @@
 					children: [
 						o("button", {
 							className: "ce-button ce-button-red",
-							disabled: disabled || exportSource === "Local",
+							disabled: disabled || loading || loadingMore || exportSource === "Local",
 							onClick: archiveAll,
 							children: t("Archive")
 						}),
 						o("button", {
 							className: "ce-button ce-button-red",
-							disabled: disabled || exportSource === "Local",
+							disabled: disabled || loading || loadingMore || exportSource === "Local",
 							onClick: deleteAll,
 							children: t("Delete")
 						}),
