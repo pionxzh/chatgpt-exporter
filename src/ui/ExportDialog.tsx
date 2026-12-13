@@ -513,7 +513,6 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     const hiddenProjectScanRef = useRef<HiddenProjectScan | null>(null)
     const listAbortRef = useRef<AbortController | null>(null)
     const [listRevision, setListRevision] = useState(0)
-    const pendingRemovalRef = useRef<{ promise: Promise<string | null>, controller: AbortController } | null>(null)
 
     const requestQueue = useMemo(() => new RequestQueue<ApiConversationWithId>(200, 1600), [])
     const archiveQueue = useMemo(() => new RequestQueue<string | null>(200, 1600), [])
@@ -730,66 +729,10 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         return () => off()
     }, [requestQueue, exportBatch, startApiBatch, finishExport])
 
-    const runRemoval = useCallback((id: string, action: (id: string, signal: AbortSignal) => Promise<boolean>) => {
-        const controller = new AbortController()
-        const promise = action(id, controller.signal).then(success => success ? id : null)
-        const pending = { promise, controller }
-        pendingRemovalRef.current = pending
-        const clear = () => {
-            if (pendingRemovalRef.current === pending) pendingRemovalRef.current = null
-        }
-        void promise.then(clear, clear)
-        return promise
-    }, [])
-
-    const refreshAfterCancelledRemoval = useCallback(() => {
-        listCache = null
-        const gen = fetchGenRef.current
-        const finish = () => {
-            listCache = null
-            if (gen !== fetchGenRef.current) return
-            setLoading(true)
-            setHasMore(false)
-            setProcessing(false)
-            setListRevision(revision => revision + 1)
-        }
-        const pending = pendingRemovalRef.current
-        if (!pending) {
-            finish()
-            return
-        }
-        // The server may already have accepted the mutation. Wait briefly for
-        // confirmation, then release the UI and force a fresh list even if the
-        // transport never settles. Do not retry the cancelled mutation.
-        let finished = false
-        let timer: ReturnType<typeof setTimeout>
-        const complete = () => {
-            if (finished) return
-            finished = true
-            clearTimeout(timer)
-            finish()
-        }
-        timer = setTimeout(() => {
-            pending.controller.abort()
-            complete()
-        }, 5000)
-        void pending.promise.then((id) => {
-            if (!finished) {
-                complete()
-                return
-            }
-            // A transport that ignores abort can still confirm success later.
-            // Invalidate the cache, and refresh again only if still in this
-            // scope and no new operation is running.
-            if (id !== null) {
-                listCache = null
-                if (fetchGenRef.current === gen + 1 && !exportingRef.current) {
-                    setLoading(true)
-                    setHasMore(false)
-                    setListRevision(revision => revision + 1)
-                }
-            }
-        }, complete)
+    // The request running at cancel time can still go through, so the list
+    // on screen may be out of date. Load it again.
+    const reloadAfterCancelledRemoval = useCallback(() => {
+        setListRevision(revision => revision + 1)
     }, [])
 
     const removeConversations = useCallback((results: (string | null)[]) => {
@@ -802,37 +745,33 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
     useEffect(() => {
         const off = archiveQueue.on('done', (results) => {
+            setProcessing(false)
             if (cancelledRef.current) {
-                refreshAfterCancelledRemoval()
+                reloadAfterCancelledRemoval()
                 return
             }
-            setProcessing(false)
             removeConversations(results)
-            if (!cancelledRef.current) {
-                alert(results.length === selected.length && results.every(id => id !== null)
-                    ? t('Conversation Archived Message')
-                    : t('Error'))
-            }
+            alert(results.length === selected.length && results.every(id => id !== null)
+                ? t('Conversation Archived Message')
+                : t('Error'))
         })
         return () => off()
-    }, [archiveQueue, refreshAfterCancelledRemoval, removeConversations, selected, t])
+    }, [archiveQueue, reloadAfterCancelledRemoval, removeConversations, selected, t])
 
     useEffect(() => {
         const off = deleteQueue.on('done', (results) => {
+            setProcessing(false)
             if (cancelledRef.current) {
-                refreshAfterCancelledRemoval()
+                reloadAfterCancelledRemoval()
                 return
             }
-            setProcessing(false)
             removeConversations(results)
-            if (!cancelledRef.current) {
-                alert(results.length === selected.length && results.every(id => id !== null)
-                    ? t('Conversation Deleted Message')
-                    : t('Error'))
-            }
+            alert(results.length === selected.length && results.every(id => id !== null)
+                ? t('Conversation Deleted Message')
+                : t('Error'))
         })
         return () => off()
-    }, [deleteQueue, refreshAfterCancelledRemoval, removeConversations, selected, t])
+    }, [deleteQueue, reloadAfterCancelledRemoval, removeConversations, selected, t])
 
     const cancelExport = useCallback(() => {
         cancelledRef.current = true
@@ -944,23 +883,29 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         if (disabled || loading || loadingMore) return
         if (!confirm(t('Conversation Delete Alert'))) return
         cancelledRef.current = false
+        // A cancelled run or a closed dialog can leave the cached list out
+        // of date, so the next open loads the list from the start.
+        listCache = null
         deleteQueue.clear()
         selected.forEach(({ id, title }) => {
-            deleteQueue.add({ name: title, request: () => runRemoval(id, deleteConversation) })
+            deleteQueue.add({ name: title, request: () => deleteConversation(id).then(success => success ? id : null) })
         })
         deleteQueue.start()
-    }, [disabled, loading, loadingMore, selected, deleteQueue, runRemoval, t])
+    }, [disabled, loading, loadingMore, selected, deleteQueue, t])
 
     const archiveAll = useCallback(() => {
         if (disabled || loading || loadingMore) return
         if (!confirm(t('Conversation Archive Alert'))) return
         cancelledRef.current = false
+        // A cancelled run or a closed dialog can leave the cached list out
+        // of date, so the next open loads the list from the start.
+        listCache = null
         archiveQueue.clear()
         selected.forEach(({ id, title }) => {
-            archiveQueue.add({ name: title, request: () => runRemoval(id, archiveConversation) })
+            archiveQueue.add({ name: title, request: () => archiveConversation(id).then(success => success ? id : null) })
         })
         archiveQueue.start()
-    }, [disabled, loading, loadingMore, selected, archiveQueue, runRemoval, t])
+    }, [disabled, loading, loadingMore, selected, archiveQueue, t])
 
     // Cancel any in-flight work when the dialog unmounts to avoid stale-state errors
     useEffect(() => {
@@ -969,10 +914,6 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             exportingRef.current = false
             genRef.current++
             listAbortRef.current?.abort()
-            if (pendingRemovalRef.current) {
-                listCache = null
-                pendingRemovalRef.current.controller.abort()
-            }
             requestQueue.clear()
             archiveQueue.clear()
             deleteQueue.clear()

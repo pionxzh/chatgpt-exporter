@@ -729,7 +729,7 @@ describe('export All conversation-list load', () => {
         expect(requests.at(-1)?.searchParams.get('cursor')).toBe('c5')
     })
 
-    it('refreshes after cancellation once the in-flight deletion settles', async () => {
+    it('reloads the list once a deletion is cancelled', async () => {
         const held = deferred()
         const fetchMock = stubApi({
             list: [page([item('remove'), item('keep')]), page([item('keep')])],
@@ -743,39 +743,10 @@ describe('export All conversation-list load', () => {
         await flush()
         await act(async () => button('Cancel').click())
         await flush()
-        expect(conversationTitles()).toHaveLength(2)
-        held.release(json({ success: true }))
-        await flush()
         expect(conversationTitles()).toEqual(['keep'])
-        expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/conversation/'))).toHaveLength(1)
-    })
-
-    it('recovers from cancellation of a stalled deletion after the timeout', async () => {
-        const held = deferred()
-        const fetchMock = stubApi({
-            list: [page([item('remove')]), page([item('remove')]), page([])],
-            mutation: held.thunk,
-        })
-        vi.stubGlobal('confirm', () => true)
-        vi.stubGlobal('alert', vi.fn())
-        await openDialog()
-        await checkFirstConversation()
-        await act(async () => button('Delete').click())
-        await flush()
-        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-        await act(() => button('Cancel').click())
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(5000)
-        })
-        vi.useRealTimers()
-        await flush()
-        const mutation = fetchMock.mock.calls.find(([url]) => String(url).includes('/conversation/'))
-        expect(mutation?.[1]?.signal?.aborted).toBe(true)
-        expect(conversationTitles()).toEqual(['remove'])
         expect(document.body.querySelector('.ce-progress')).toBeNull()
+        expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/conversation/'))).toHaveLength(1)
         held.release(json({ success: true }))
-        await flush()
-        expect(conversationTitles()).toEqual([])
     })
 
     it('stops a repeating project cursor instead of making unbounded requests', async () => {
