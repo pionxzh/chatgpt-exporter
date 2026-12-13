@@ -1,11 +1,15 @@
 import { useSyncExternalStore } from 'preact/compat'
 import { KEY_LANGUAGE, KEY_OAI_LOCALE } from './constants'
 import ar from './locales/ar.json'
+import de from './locales/de.json'
 import en_US from './locales/en.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
 import id_ID from './locales/id.json'
+import it from './locales/it.json'
 import ja_JP from './locales/jp.json'
+import ko from './locales/ko.json'
+import pt_BR from './locales/pt-BR.json'
 import ru from './locales/ru.json'
 import tr_TR from './locales/tr.json'
 import zh_Hans from './locales/zh-Hans.json'
@@ -34,6 +38,12 @@ const AR: Locale = {
     resource: ar,
 }
 
+const DE = {
+    name: 'Deutsch',
+    code: 'de',
+    resource: de,
+}
+
 const ES = {
     name: 'Español',
     code: 'es',
@@ -52,10 +62,28 @@ const ID_ID = {
     resource: id_ID,
 }
 
+const IT = {
+    name: 'Italiano',
+    code: 'it',
+    resource: it,
+}
+
 const JA_JP = {
     name: '日本語',
     code: 'ja-JP',
     resource: ja_JP,
+}
+
+const KO = {
+    name: '한국어',
+    code: 'ko',
+    resource: ko,
+}
+
+const PT_BR = {
+    name: 'Português (Brasil)',
+    code: 'pt-BR',
+    resource: pt_BR,
 }
 
 const RU = {
@@ -86,10 +114,14 @@ const ZH_Hant = {
 export const LOCALES: Locale[] = [
     EN_US,
     AR,
+    DE,
     ES,
     FR,
     ID_ID,
+    IT,
     JA_JP,
+    KO,
+    PT_BR,
     RU,
     TR_TR,
     ZH_Hans,
@@ -105,6 +137,9 @@ const LanguageMapping: Record<string, string> = {
     'ar-SA': AR.code,
     'ar-EG': AR.code,
 
+    'de': DE.code,
+    'de-DE': DE.code,
+
     'es': ES.code,
     'es-ES': ES.code,
     'es-AR': ES.code,
@@ -119,8 +154,18 @@ const LanguageMapping: Record<string, string> = {
     'id': ID_ID.code,
     'id-ID': ID_ID.code,
 
+    'it': IT.code,
+    'it-IT': IT.code,
+
     'ja': JA_JP.code,
     'ja-JP': JA_JP.code,
+
+    'ko': KO.code,
+    'ko-KR': KO.code,
+
+    'pt': PT_BR.code,
+    'pt-BR': PT_BR.code,
+    'pt-PT': PT_BR.code,
 
     'ru': RU.code,
     'ru-RU': RU.code,
