@@ -1090,7 +1090,7 @@ async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
  * display before the user starts a large export.
  */
 export async function probeApi(): Promise<{
-    ok: boolean
+    status: 'ok' | 'rate_limited' | 'error'
     retryAfterMs?: number
     rateLimitHeaders: Record<string, string>
 }> {
@@ -1112,16 +1112,12 @@ export async function probeApi(): Promise<{
         if (val != null) rateLimitHeaders[h] = val
     }
 
-    if (!response.ok) {
-        if (response.status === 429) {
-            const error = new RateLimitError(response.headers.get('Retry-After'))
-            const retryAfterMs = error.retryAfterFromServer ? error.retryAfterMs : undefined
-            return { ok: false, retryAfterMs, rateLimitHeaders }
-        }
-        return { ok: false, rateLimitHeaders }
+    if (response.status === 429) {
+        const error = new RateLimitError(response.headers.get('Retry-After'))
+        const retryAfterMs = error.retryAfterFromServer ? error.retryAfterMs : undefined
+        return { status: 'rate_limited', retryAfterMs, rateLimitHeaders }
     }
-
-    return { ok: true, rateLimitHeaders }
+    return { status: response.ok ? 'ok' : 'error', rateLimitHeaders }
 }
 
 async function _fetchSession(): Promise<ApiSession> {

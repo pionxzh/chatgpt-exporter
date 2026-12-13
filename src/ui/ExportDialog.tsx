@@ -1147,16 +1147,12 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
     const runProbe = useCallback(async () => {
         setProbeStatus('testing')
+        setProbeHeaders({})
         try {
             const result = await probeApi()
             setProbeHeaders(result.rateLimitHeaders)
-            if (result.ok) {
-                setProbeStatus('ok')
-            }
-            else {
-                setProbeStatus('rate_limited')
-                setProbeRetryAfterSecs(result.retryAfterMs != null ? Math.round(result.retryAfterMs / 1000) : undefined)
-            }
+            setProbeRetryAfterSecs(result.retryAfterMs != null ? Math.ceil(result.retryAfterMs / 1000) : undefined)
+            setProbeStatus(result.status)
         }
         catch {
             setProbeStatus('error')

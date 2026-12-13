@@ -49,7 +49,7 @@ it('reports an HTTP-date wait from the API probe', async () => {
     })
     try {
         await expect(probeApi()).resolves.toEqual({
-            ok: false,
+            status: 'rate_limited',
             retryAfterMs: 90_000,
             rateLimitHeaders: { 'retry-after': retryAfter },
         })
