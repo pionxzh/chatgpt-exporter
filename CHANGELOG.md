@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.44.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.43.0...userscript-v2.44.0) (2026-12-13)
+
+
+### Features
+
+* add four exporter locales ([5c93eec](https://github.com/pionxzh/chatgpt-exporter/commit/5c93eecbd40d1ee0fdadeb62dc2e0d5c72495f6c))
+
+
+### Bug Fixes
+
+* classify export api probe errors accurately ([48d70f0](https://github.com/pionxzh/chatgpt-exporter/commit/48d70f0f5026dff96c3281b65ecccbb78935eafb))
+* honor HTTP-date retry delays in export all ([1c92aa4](https://github.com/pionxzh/chatgpt-exporter/commit/1c92aa4d33845ab080454d82816d25ac18e29ee6))
+* keep bulk conversation pagination consistent ([b97328b](https://github.com/pionxzh/chatgpt-exporter/commit/b97328bbca65fb28bf16064db817626bc14aed5d))
+* reload the list once after a cancelled archive or delete ([b868921](https://github.com/pionxzh/chatgpt-exporter/commit/b8689215731c3a305a903bf70241323b075bb2fc))
+* resume hidden project pages in export all ([a1b6c47](https://github.com/pionxzh/chatgpt-exporter/commit/a1b6c4707b5f8e3fd8a6498d9e5747d104523447))
+
 ## [2.43.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.42.1...userscript-v2.43.0) (2026-12-12)
 
 
