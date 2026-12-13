@@ -328,6 +328,19 @@ describe('export All conversation-list load', () => {
         expect(listError()).toContain('90s')
     })
 
+    it('shows other API probe failures as errors and reserves the wait message for 429', async () => {
+        stubApi({ list: [page([item('main')]), new Response('', { status: 503 }), tooManyRequests('30')] })
+        await openDialog()
+
+        await act(async () => button('Test API').click())
+        await flush()
+        expect(button('⚠️ Error').disabled).toBe(false)
+
+        await act(async () => button('⚠️ Error').click())
+        await flush()
+        expect(button('🚫 Rate limited · wait 30s').disabled).toBe(false)
+    })
+
     it('does not apply a load-more response after switching projects', async () => {
         const first = Array.from({ length: 100 }, (_, i) => item(`a${i}`))
         const second = Array.from({ length: 100 }, (_, i) => item(`b${i}`))
