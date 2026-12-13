@@ -1017,10 +1017,13 @@ export class RateLimitError extends Error {
     constructor(retryAfterHeader: string | null) {
         super('Too Many Requests (429)')
         this.name = 'RateLimitError'
-        const secs = retryAfterHeader != null ? Number.parseInt(retryAfterHeader, 10) : Number.NaN
-        this.retryAfterFromServer = Number.isFinite(secs) && secs > 0
-        // Default to 30 s if the header is missing or unparseable
-        this.retryAfterMs = this.retryAfterFromServer ? secs * 1000 : 30_000
+        const header = retryAfterHeader?.trim() ?? ''
+        const wait = /^\d+$/.test(header)
+            ? Number(header) * 1000
+            : /^[a-z]{3}, /i.test(header) ? Date.parse(header) - Date.now() : Number.NaN
+        this.retryAfterFromServer = Number.isFinite(wait) && wait > 0
+        // Default to 30 s if the header is missing, expired or unparseable
+        this.retryAfterMs = this.retryAfterFromServer ? wait : 30_000
     }
 }
 
@@ -1102,9 +1105,9 @@ export async function probeApi(): Promise<{
 
     if (!response.ok) {
         if (response.status === 429) {
-            const secs = response.headers.get('retry-after')
-            const ms = secs ? Number.parseInt(secs, 10) * 1000 : 60_000
-            return { ok: false, retryAfterMs: ms, rateLimitHeaders }
+            const error = new RateLimitError(response.headers.get('Retry-After'))
+            const retryAfterMs = error.retryAfterFromServer ? error.retryAfterMs : undefined
+            return { ok: false, retryAfterMs, rateLimitHeaders }
         }
         return { ok: false, rateLimitHeaders }
     }
