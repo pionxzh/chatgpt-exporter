@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { ChangeEvent } from 'preact/compat'
 import i18n, { useTranslation } from '../i18n'
-import { RateLimitError, archiveConversation, deleteConversation, fetchAllConversations, fetchConversation, fetchConversationsPage, fetchHiddenProjectConversations, fetchProjects, probeApi, withImageAssets } from '../api'
+import { PROJECT_CONVERSATION_PAGE_SIZE, RateLimitError, archiveConversation, deleteConversation, fetchConversation, fetchConversationListPage, fetchConversationsPage, fetchHiddenProjectConversations, fetchProjects, probeApi, withImageAssets } from '../api'
 import { EXPORT_OPERATION_BATCH, KEY_EXPORT_TO_FOLDER } from '../constants'
 import { exportAllToHtml } from '../exporter/html'
 import { exportAllToJson, exportAllToOfficialJson, exportAllToTavern } from '../exporter/json'
 import { exportAllToMarkdown } from '../exporter/markdown'
-import { applyHead, refreshConversationList } from '../utils/conversationList'
+import { refreshConversationList } from '../utils/conversationList'
 import { useGMStorage } from '../hooks/useGMStorage'
 import { downloadFile } from '../utils/download'
 import { filterByExportStatus, markExported, toMs } from '../utils/exportHistory'
@@ -14,7 +14,7 @@ import { canSaveToFolder, createFolderExportSession, formatExportError, pickExpo
 import { collectConversations } from '../utils/importFiles'
 import { RequestQueue } from '../utils/queue'
 import { sleep, timestamp } from '../utils/utils'
-import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo } from '../api'
+import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo, ConversationListPage, ProjectConversationList } from '../api'
 import type { ExportStatus } from '../utils/exportHistory'
 import type { SkippedFile } from '../utils/conversationFiles'
 import type { BatchExportResult, ExportFailure, ExportTarget } from '../utils/exportTarget'
@@ -42,12 +42,10 @@ const conversationCache = new Map<string, { updateTime: ApiConversationItem['upd
  * dialog reopens and then refreshed from the head. Project lists are not
  * cached: they page by cursor, so the head refresh does not apply as is.
  */
-let listCache: { limit: number, items: ApiConversationItem[], hasMore: boolean, total: number | null } | null = null
+let listCache: (ConversationListPage & { limit: number }) | null = null
 
-function dropFromListCache(removed: ApiConversationItem[]) {
-    if (!listCache) return
-    const ids = new Set(removed.map(c => c.id))
-    listCache = { ...listCache, items: listCache.items.filter(c => !ids.has(c.id)) }
+function dropFromListCache(ids: Set<string>) {
+    if (listCache) listCache = { ...listCache, items: listCache.items.filter(c => !ids.has(c.id)) }
 }
 
 interface ExportReport {
@@ -179,7 +177,6 @@ function describeListLoadError(error: unknown): string {
             ? i18n.t('List Rate Limited Wait', { n: Math.ceil(error.retryAfterMs / 1000) })
             : i18n.t('List Rate Limited')
     }
-    if (error instanceof Error && error.message) return error.message
     return i18n.t('List Load Failed')
 }
 
@@ -509,11 +506,14 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     // "Load more" state
     const [hasMore, setHasMore] = useState(false)
     const [loadingMore, setLoadingMore] = useState(false)
-    const [totalAvailable, setTotalAvailable] = useState<number | null>(null)
+    const projectListRef = useRef<ProjectConversationList | null>(null)
+    const listAbortRef = useRef<AbortController | null>(null)
+    const [listRevision, setListRevision] = useState(0)
+    const pendingRemovalRef = useRef<{ promise: Promise<string | null>, controller: AbortController } | null>(null)
 
     const requestQueue = useMemo(() => new RequestQueue<ApiConversationWithId>(200, 1600), [])
-    const archiveQueue = useMemo(() => new RequestQueue<boolean>(200, 1600), [])
-    const deleteQueue = useMemo(() => new RequestQueue<boolean>(200, 1600), [])
+    const archiveQueue = useMemo(() => new RequestQueue<string | null>(200, 1600), [])
+    const deleteQueue = useMemo(() => new RequestQueue<string | null>(200, 1600), [])
 
     const [progress, setProgress] = useState({
         total: 0,
@@ -726,29 +726,109 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         return () => off()
     }, [requestQueue, exportBatch, startApiBatch, finishExport])
 
-    useEffect(() => {
-        const off = archiveQueue.on('done', () => {
+    const runRemoval = useCallback((id: string, action: (id: string, signal: AbortSignal) => Promise<boolean>) => {
+        const controller = new AbortController()
+        const promise = action(id, controller.signal).then(success => success ? id : null)
+        const pending = { promise, controller }
+        pendingRemovalRef.current = pending
+        const clear = () => {
+            if (pendingRemovalRef.current === pending) pendingRemovalRef.current = null
+        }
+        void promise.then(clear, clear)
+        return promise
+    }, [])
+
+    const refreshAfterCancelledRemoval = useCallback(() => {
+        listCache = null
+        const gen = fetchGenRef.current
+        const finish = () => {
+            listCache = null
+            if (gen !== fetchGenRef.current) return
+            setLoading(true)
+            setHasMore(false)
             setProcessing(false)
-            setApiConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
-            setHiddenConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
-            dropFromListCache(selected)
-            setSelected([])
-            alert(t('Conversation Archived Message'))
-        })
-        return () => off()
-    }, [archiveQueue, selected, t])
+            setListRevision(revision => revision + 1)
+        }
+        const pending = pendingRemovalRef.current
+        if (!pending) {
+            finish()
+            return
+        }
+        // The server may already have accepted the mutation. Wait briefly for
+        // confirmation, then release the UI and force a fresh list even if the
+        // transport never settles. Do not retry the cancelled mutation.
+        let finished = false
+        let timer: ReturnType<typeof setTimeout>
+        const complete = () => {
+            if (finished) return
+            finished = true
+            clearTimeout(timer)
+            finish()
+        }
+        timer = setTimeout(() => {
+            pending.controller.abort()
+            complete()
+        }, 5000)
+        void pending.promise.then((id) => {
+            if (!finished) {
+                complete()
+                return
+            }
+            // A transport that ignores abort can still confirm success later.
+            // Invalidate the cache, and refresh again only if still in this
+            // scope and no new operation is running.
+            if (id !== null) {
+                listCache = null
+                if (fetchGenRef.current === gen + 1 && !exportingRef.current) {
+                    setLoading(true)
+                    setHasMore(false)
+                    setListRevision(revision => revision + 1)
+                }
+            }
+        }, complete)
+    }, [])
+
+    const removeConversations = useCallback((results: (string | null)[]) => {
+        const ids = new Set(results.filter(id => id !== null))
+        setApiConversations(prev => prev.filter(c => !ids.has(c.id)))
+        setHiddenConversations(prev => prev.filter(c => !ids.has(c.id)))
+        dropFromListCache(ids)
+        setSelected([])
+    }, [])
 
     useEffect(() => {
-        const off = deleteQueue.on('done', () => {
+        const off = archiveQueue.on('done', (results) => {
+            if (cancelledRef.current) {
+                refreshAfterCancelledRemoval()
+                return
+            }
             setProcessing(false)
-            setApiConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
-            setHiddenConversations(prev => prev.filter(c => !selected.some(s => s.id === c.id)))
-            dropFromListCache(selected)
-            setSelected([])
-            alert(t('Conversation Deleted Message'))
+            removeConversations(results)
+            if (!cancelledRef.current) {
+                alert(results.length === selected.length && results.every(id => id !== null)
+                    ? t('Conversation Archived Message')
+                    : t('Error'))
+            }
         })
         return () => off()
-    }, [deleteQueue, selected, t])
+    }, [archiveQueue, refreshAfterCancelledRemoval, removeConversations, selected, t])
+
+    useEffect(() => {
+        const off = deleteQueue.on('done', (results) => {
+            if (cancelledRef.current) {
+                refreshAfterCancelledRemoval()
+                return
+            }
+            setProcessing(false)
+            removeConversations(results)
+            if (!cancelledRef.current) {
+                alert(results.length === selected.length && results.every(id => id !== null)
+                    ? t('Conversation Deleted Message')
+                    : t('Error'))
+            }
+        })
+        return () => off()
+    }, [deleteQueue, refreshAfterCancelledRemoval, removeConversations, selected, t])
 
     const cancelExport = useCallback(() => {
         cancelledRef.current = true
@@ -857,24 +937,26 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     }, [disabled, toFolder, exportSource, exportAllFromApi, exportAllFromLocal, t])
 
     const deleteAll = useCallback(() => {
-        if (disabled) return
+        if (disabled || loading || loadingMore) return
         if (!confirm(t('Conversation Delete Alert'))) return
+        cancelledRef.current = false
         deleteQueue.clear()
         selected.forEach(({ id, title }) => {
-            deleteQueue.add({ name: title, request: () => deleteConversation(id) })
+            deleteQueue.add({ name: title, request: () => runRemoval(id, deleteConversation) })
         })
         deleteQueue.start()
-    }, [disabled, selected, deleteQueue, t])
+    }, [disabled, loading, loadingMore, selected, deleteQueue, runRemoval, t])
 
     const archiveAll = useCallback(() => {
-        if (disabled) return
+        if (disabled || loading || loadingMore) return
         if (!confirm(t('Conversation Archive Alert'))) return
+        cancelledRef.current = false
         archiveQueue.clear()
         selected.forEach(({ id, title }) => {
-            archiveQueue.add({ name: title, request: () => archiveConversation(id) })
+            archiveQueue.add({ name: title, request: () => runRemoval(id, archiveConversation) })
         })
         archiveQueue.start()
-    }, [disabled, selected, archiveQueue, t])
+    }, [disabled, loading, loadingMore, selected, archiveQueue, runRemoval, t])
 
     // Cancel any in-flight work when the dialog unmounts to avoid stale-state errors
     useEffect(() => {
@@ -882,6 +964,11 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
         return () => {
             exportingRef.current = false
             genRef.current++
+            listAbortRef.current?.abort()
+            if (pendingRemovalRef.current) {
+                listCache = null
+                pendingRemovalRef.current.controller.abort()
+            }
             requestQueue.clear()
             archiveQueue.clear()
             deleteQueue.clear()
@@ -895,132 +982,126 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
     // Fetch projects on mount
     useEffect(() => {
+        const controller = new AbortController()
         setProjectsLoading(true)
-        fetchProjects()
-            .then(setProjects)
-            .catch(err => console.error('Error fetching projects:', err))
-            .finally(() => setProjectsLoading(false))
+        fetchProjects(controller.signal)
+            .then((items) => {
+                if (!controller.signal.aborted) setProjects(items)
+            })
+            .catch((err) => {
+                if (!controller.signal.aborted) console.error('Error fetching projects:', err)
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setProjectsLoading(false)
+            })
+        return () => controller.abort()
     }, [])
 
     // Auto-load conversations on dialog open (or when project changes)
     useEffect(() => {
         const gen = ++fetchGenRef.current
-        const alive = () => gen === fetchGenRef.current
+        const controller = new AbortController()
+        listAbortRef.current = controller
+        const { signal } = controller
+        const alive = () => gen === fetchGenRef.current && !signal.aborted
+        const project = selectedProjectId === null
+            ? null
+            : { id: selectedProjectId, cursor: null, seenCursors: new Set<string>() }
+        projectListRef.current = project
+        const cache = project === null && listCache?.limit === exportAllLimit ? listCache : null
         setSelected([])
         setHiddenConversations([])
-
-        // Runs once the main list is in, to know which chats it left out
-        const loadHiddenProjectConversations = async (mainIds: Set<string>) => {
-            const projects = await fetchProjects()
-            if (!alive()) return
-            await fetchHiddenProjectConversations(projects, id => mainIds.has(id), exportAllLimit, (batch) => {
-                if (alive()) setHiddenConversations(prev => [...prev, ...batch])
-            })
-        }
-
-        const cache = selectedProjectId === null && listCache?.limit === exportAllLimit ? listCache : null
-        if (cache) {
-            setApiConversations(cache.items)
-            setHasMore(cache.hasMore)
-            setTotalAvailable(cache.total)
-            setError('')
-            setLoading(true)
-            loadHiddenProjectConversations(new Set(cache.items.map(c => c.id)))
-                .catch((err) => {
-                    console.error('Error fetching project conversations:', err)
-                    if (alive()) setError(describeListLoadError(err))
-                })
-                .finally(() => { if (alive()) setLoading(false) })
-            refreshConversationList(
-                cache.items,
-                (offset, limit) => fetchConversationsPage(null, offset, limit),
-                EXPORT_OPERATION_BATCH,
-                exportAllLimit,
-            )
-                .then(({ head, total }) => {
-                    // Merge onto the latest cache: "Load more" may have appended while this ran
-                    if (listCache) {
-                        listCache = {
-                            ...listCache,
-                            items: applyHead(head, listCache.items),
-                            total: listCache.total !== null ? total : null,
-                        }
-                    }
-                    if (!alive() || !listCache) return
-                    setApiConversations(prev => applyHead(head, prev))
-                    setTotalAvailable(listCache.total)
-                    // Selections made before the refresh landed must carry the new update_time
-                    const byId = new Map(head.map(c => [c.id, c]))
-                    setSelected(prev => prev.map(c => byId.get(c.id) ?? c))
-                })
-                .catch(err => console.error('Error refreshing conversations:', err))
-            return
-        }
-
-        setApiConversations([])
-        setHasMore(false)
-        setTotalAvailable(null)
+        setLoadingMore(false)
+        setApiConversations(cache?.items ?? [])
+        setHasMore(cache?.hasMore ?? false)
         setError('')
         setLoading(true)
-        let loadedHasMore = false
-        let loadFailed = false
-        fetchAllConversations(
-            selectedProjectId,
-            exportAllLimit,
-            (batch) => { if (alive()) setApiConversations(prev => [...prev, ...batch]) },
-            (hasMore) => {
-                loadedHasMore = hasMore
-                if (alive()) setHasMore(hasMore)
-            },
-            // The promise still resolves with the partial list, so report the error here.
-            (error) => {
-                loadFailed = true
-                if (alive()) setError(describeListLoadError(error))
-            },
-        )
-            .then(async (items) => {
-                // A list cut short by an error would hide its tail until reload
-                if (selectedProjectId === null && items.length > 0 && !loadFailed) {
-                    listCache = { limit: exportAllLimit, items, hasMore: loadedHasMore, total: null }
-                }
-                if (selectedProjectId === null && !loadFailed && alive()) {
-                    await loadHiddenProjectConversations(new Set(items.map(c => c.id)))
-                }
-            })
-            .catch((err: Error) => {
+
+        const load = async () => {
+            let items: ApiConversationItem[] = []
+            let hasMore = false
+            if (cache) {
+                const refreshed = await refreshConversationList(
+                    cache,
+                    (offset, limit) => fetchConversationsPage(offset, limit, signal),
+                    EXPORT_OPERATION_BATCH,
+                    exportAllLimit,
+                )
                 if (!alive()) return
-                console.error('Error fetching conversations:', err)
+                items = refreshed.items
+                hasMore = refreshed.hasMore
+                setApiConversations(items)
+                setHasMore(hasMore)
+                // Selections made while the refresh was in flight use the refreshed metadata.
+                const byId = new Map(items.map(item => [item.id, item]))
+                setSelected(previous => previous.flatMap(({ id }) => {
+                    const refreshedItem = byId.get(id)
+                    return refreshedItem ? [refreshedItem] : []
+                }))
+            }
+            else {
+                const loadedIds = new Set<string>()
+                while (items.length < exportAllLimit) {
+                    const page = await fetchConversationListPage(project, loadedIds, exportAllLimit - items.length, signal)
+                    if (!alive()) return
+                    items.push(...page.items)
+                    hasMore = page.hasMore
+                    if (page.items.length > 0) setApiConversations(prev => [...prev, ...page.items])
+                    setHasMore(hasMore)
+                    if (page.error) throw page.error
+                    if (!hasMore) break
+                }
+            }
+
+            if (project !== null) return
+            if (!cache || listCache === cache) listCache = { limit: exportAllLimit, items, hasMore }
+            // Use the refreshed main list to identify conversations in hidden projects.
+            const projects = await fetchProjects(signal)
+            if (!alive()) return
+            const mainIds = new Set(items.map(c => c.id))
+            await fetchHiddenProjectConversations(projects, id => mainIds.has(id), exportAllLimit, (batch) => {
+                if (alive()) setHiddenConversations(previous => [...previous, ...batch])
+            }, signal)
+        }
+
+        void load()
+            .catch((err) => {
+                if (!alive()) return
+                console.error('Error loading conversation list:', err)
                 setError(describeListLoadError(err))
             })
             .finally(() => { if (alive()) setLoading(false) })
-    }, [exportAllLimit, selectedProjectId])
+        return () => controller.abort()
+    }, [exportAllLimit, selectedProjectId, listRevision])
 
     const loadMore = useCallback(async () => {
-        if (loadingMore) return
+        const signal = listAbortRef.current?.signal
+        if (!signal || signal.aborted || loadingMore || !hasMore) return
+        const gen = fetchGenRef.current
+        const alive = () => gen === fetchGenRef.current && !signal.aborted
+        const project = projectListRef.current
+        const loadedIds = new Set(apiConversations.map(c => c.id))
         setLoadingMore(true)
+        setError('')
         try {
-            const page = await fetchConversationsPage(selectedProjectId, apiConversations.length, EXPORT_OPERATION_BATCH)
-            setApiConversations(prev => [...prev, ...page.items])
-            if (page.total !== null) setTotalAvailable(page.total)
-            const more = page.items.length >= EXPORT_OPERATION_BATCH
-                && (page.total === null || apiConversations.length + page.items.length < page.total)
-            setHasMore(more)
-            if (selectedProjectId === null && listCache) {
-                listCache = {
-                    ...listCache,
-                    items: [...listCache.items, ...page.items],
-                    hasMore: more,
-                    total: page.total ?? listCache.total,
-                }
-            }
+            const page = await fetchConversationListPage(project, loadedIds, EXPORT_OPERATION_BATCH, signal)
+            if (!alive()) return
+            const items = [...apiConversations, ...page.items]
+            setApiConversations(items)
+            setHasMore(page.hasMore)
+            if (page.error) throw page.error
+            if (project === null) listCache = { limit: exportAllLimit, items, hasMore: page.hasMore }
         }
         catch (err) {
-            console.error('loadMore error', err)
+            if (alive()) {
+                console.error('Error loading more conversations:', err)
+                setError(describeListLoadError(err))
+            }
         }
         finally {
-            setLoadingMore(false)
+            if (alive()) setLoadingMore(false)
         }
-    }, [loadingMore, apiConversations.length, selectedProjectId])
+    }, [apiConversations, exportAllLimit, hasMore, loadingMore])
 
     const totalBatches = Math.ceil(selected.length / EXPORT_OPERATION_BATCH) || 1
 
@@ -1077,7 +1158,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                         </button>
                     )}
                     {exportSource === 'API' && (
-                        <button className="ce-icon-button" aria-label={t('Export from official export file')} onClick={() => fileInputRef.current?.click()}>
+                        <button className="ce-icon-button" aria-label={t('Export from official export file')} disabled={processing} onClick={() => fileInputRef.current?.click()}>
                             <IconUpload className="ce-icon" />
                         </button>
                     )}
@@ -1110,7 +1191,6 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 exportType={exportType}
             />
 
-            {/* Load-more button */}
             {exportSource === 'API' && !loading && !processing && hasMore && (
                 <div className="ce-load-more">
                     <button
@@ -1121,15 +1201,8 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                     >
                         {loadingMore
                             ? `${t('Loading')}...`
-                            : totalAvailable !== null
-                                ? t('Load more conversations remaining', { n: EXPORT_OPERATION_BATCH, remaining: totalAvailable - apiConversations.length })
-                                : t('Load more conversations', { n: EXPORT_OPERATION_BATCH })}
+                            : t('Load more conversations', { n: selectedProjectId === null ? EXPORT_OPERATION_BATCH : PROJECT_CONVERSATION_PAGE_SIZE })}
                     </button>
-                    {totalAvailable !== null && !loadingMore && (
-                        <span className="ce-muted-count">
-                            {apiConversations.length} / {totalAvailable}
-                        </span>
-                    )}
                 </div>
             )}
 
@@ -1145,10 +1218,10 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                     ))}
                 </select>
                 <div className="ce-action-buttons">
-                    <button className="ce-button ce-button-red" disabled={disabled || exportSource === 'Local'} onClick={archiveAll}>
+                    <button className="ce-button ce-button-red" disabled={disabled || loading || loadingMore || exportSource === 'Local'} onClick={archiveAll}>
                         {t('Archive')}
                     </button>
-                    <button className="ce-button ce-button-red" disabled={disabled || exportSource === 'Local'} onClick={deleteAll}>
+                    <button className="ce-button ce-button-red" disabled={disabled || loading || loadingMore || exportSource === 'Local'} onClick={deleteAll}>
                         {t('Delete')}
                     </button>
                     <button className="ce-button ce-button-green" disabled={disabled} onClick={exportAll}>
