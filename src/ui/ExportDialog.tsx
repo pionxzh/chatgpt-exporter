@@ -14,7 +14,7 @@ import { canSaveToFolder, createFolderExportSession, formatExportError, pickExpo
 import { collectConversations } from '../utils/importFiles'
 import { RequestQueue } from '../utils/queue'
 import { sleep, timestamp } from '../utils/utils'
-import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo, ConversationListPage, ProjectConversationList } from '../api'
+import type { ApiConversationItem, ApiConversationWithId, ApiProjectInfo, ConversationListPage, HiddenProjectScan, ProjectConversationList } from '../api'
 import type { ExportStatus } from '../utils/exportHistory'
 import type { SkippedFile } from '../utils/conversationFiles'
 import type { BatchExportResult, ExportFailure, ExportTarget } from '../utils/exportTarget'
@@ -486,6 +486,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     const [projects, setProjects] = useState<ApiProjectInfo[]>([])
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
     const [projectsLoading, setProjectsLoading] = useState(false)
+    const projectsRequestRef = useRef<Promise<ApiProjectInfo[]> | null>(null)
     const selectedProject = projects.find(p => p.id === selectedProjectId) ?? null
 
     const [loading, setLoading] = useState(false)
@@ -505,8 +506,11 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
     // "Load more" state
     const [hasMore, setHasMore] = useState(false)
+    const [hasMoreHidden, setHasMoreHidden] = useState(false)
     const [loadingMore, setLoadingMore] = useState(false)
+    const loadMoreRequestRef = useRef<AbortSignal | null>(null)
     const projectListRef = useRef<ProjectConversationList | null>(null)
+    const hiddenProjectScanRef = useRef<HiddenProjectScan | null>(null)
     const listAbortRef = useRef<AbortController | null>(null)
     const [listRevision, setListRevision] = useState(0)
     const pendingRemovalRef = useRef<{ promise: Promise<string | null>, controller: AbortController } | null>(null)
@@ -984,7 +988,9 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
     useEffect(() => {
         const controller = new AbortController()
         setProjectsLoading(true)
-        fetchProjects(controller.signal)
+        const request = fetchProjects(controller.signal)
+        projectsRequestRef.current = request
+        void request
             .then((items) => {
                 if (!controller.signal.aborted) setProjects(items)
             })
@@ -995,6 +1001,28 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 if (!controller.signal.aborted) setProjectsLoading(false)
             })
         return () => controller.abort()
+    }, [])
+
+    const loadHiddenProjects = useCallback(async (mainItems: ApiConversationItem[], limit: number, signal: AbortSignal) => {
+        if (!hiddenProjectScanRef.current) {
+            const projects = await projectsRequestRef.current
+            if (!projects || signal.aborted) return
+            hiddenProjectScanRef.current = {
+                pending: projects.map(({ id }) => ({ id, cursor: null, seenCursors: new Set<string>() })),
+                loadedIds: new Set<string>(),
+            }
+        }
+
+        const scan = hiddenProjectScanRef.current
+        const mainIds = new Set(mainItems.map(({ id }) => id))
+        try {
+            await fetchHiddenProjectConversations(scan, mainIds, limit, (batch) => {
+                if (!signal.aborted) setHiddenConversations(previous => [...previous, ...batch])
+            }, signal)
+        }
+        finally {
+            if (!signal.aborted) setHasMoreHidden(scan.pending.length > 0)
+        }
     }, [])
 
     // Auto-load conversations on dialog open (or when project changes)
@@ -1008,12 +1036,14 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             ? null
             : { id: selectedProjectId, cursor: null, seenCursors: new Set<string>() }
         projectListRef.current = project
+        hiddenProjectScanRef.current = null
         const cache = project === null && listCache?.limit === exportAllLimit ? listCache : null
         setSelected([])
         setHiddenConversations([])
         setLoadingMore(false)
         setApiConversations(cache?.items ?? [])
         setHasMore(cache?.hasMore ?? false)
+        setHasMoreHidden(false)
         setError('')
         setLoading(true)
 
@@ -1055,13 +1085,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
 
             if (project !== null) return
             if (!cache || listCache === cache) listCache = { limit: exportAllLimit, items, hasMore }
-            // Use the refreshed main list to identify conversations in hidden projects.
-            const projects = await fetchProjects(signal)
-            if (!alive()) return
-            const mainIds = new Set(items.map(c => c.id))
-            await fetchHiddenProjectConversations(projects, id => mainIds.has(id), exportAllLimit, (batch) => {
-                if (alive()) setHiddenConversations(previous => [...previous, ...batch])
-            }, signal)
+            await loadHiddenProjects(items, exportAllLimit, signal)
         }
 
         void load()
@@ -1072,25 +1096,34 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             })
             .finally(() => { if (alive()) setLoading(false) })
         return () => controller.abort()
-    }, [exportAllLimit, selectedProjectId, listRevision])
+    }, [exportAllLimit, selectedProjectId, listRevision, loadHiddenProjects])
 
     const loadMore = useCallback(async () => {
         const signal = listAbortRef.current?.signal
-        if (!signal || signal.aborted || loadingMore || !hasMore) return
+        if (!signal || signal.aborted || loadMoreRequestRef.current === signal || (!hasMore && !hasMoreHidden)) return
+        loadMoreRequestRef.current = signal
         const gen = fetchGenRef.current
         const alive = () => gen === fetchGenRef.current && !signal.aborted
         const project = projectListRef.current
-        const loadedIds = new Set(apiConversations.map(c => c.id))
         setLoadingMore(true)
         setError('')
         try {
+            if (!hasMore) {
+                await loadHiddenProjects(apiConversations, EXPORT_OPERATION_BATCH, signal)
+                return
+            }
+
+            const loadedIds = new Set(apiConversations.map(c => c.id))
             const page = await fetchConversationListPage(project, loadedIds, EXPORT_OPERATION_BATCH, signal)
             if (!alive()) return
             const items = [...apiConversations, ...page.items]
             setApiConversations(items)
             setHasMore(page.hasMore)
             if (page.error) throw page.error
-            if (project === null) listCache = { limit: exportAllLimit, items, hasMore: page.hasMore }
+            if (project !== null) return
+            listCache = { limit: exportAllLimit, items, hasMore: page.hasMore }
+            // A failed initial main page may have prevented the first project scan.
+            if (!hiddenProjectScanRef.current) await loadHiddenProjects(items, exportAllLimit, signal)
         }
         catch (err) {
             if (alive()) {
@@ -1099,9 +1132,10 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
             }
         }
         finally {
+            if (loadMoreRequestRef.current === signal) loadMoreRequestRef.current = null
             if (alive()) setLoadingMore(false)
         }
-    }, [apiConversations, exportAllLimit, hasMore, loadingMore])
+    }, [apiConversations, exportAllLimit, hasMore, hasMoreHidden, loadHiddenProjects])
 
     const totalBatches = Math.ceil(selected.length / EXPORT_OPERATION_BATCH) || 1
 
@@ -1191,7 +1225,7 @@ const DialogContent: FC<DialogContentProps> = ({ format, onClose }) => {
                 exportType={exportType}
             />
 
-            {exportSource === 'API' && !loading && !processing && hasMore && (
+            {exportSource === 'API' && !loading && !processing && (hasMore || hasMoreHidden) && (
                 <div className="ce-load-more">
                     <button
                         className="ce-button ce-button-neutral"

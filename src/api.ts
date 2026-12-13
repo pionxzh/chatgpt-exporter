@@ -407,6 +407,11 @@ export interface ProjectConversationList {
     seenCursors: Set<string>
 }
 
+export interface HiddenProjectScan {
+    pending: ProjectConversationList[]
+    loadedIds: Set<string>
+}
+
 export const PROJECT_CONVERSATION_PAGE_SIZE = 50
 
 /// "Gizmos" are what OpenAI calls "projects" or other GPTs in the UI
@@ -909,12 +914,25 @@ async function fetchProjectConversationsPage(project: string, cursor: string | n
     return { items: page.items, cursor: page.items.length > 0 ? page.cursor ?? null : null }
 }
 
-function newConversations(items: ApiConversationItem[], loadedIds: Set<string>): ApiConversationItem[] {
-    return items.filter(({ id }) => {
-        if (loadedIds.has(id)) return false
-        loadedIds.add(id)
-        return true
-    })
+function newConversations(items: ApiConversationItem[], loadedIds: Set<string>, limit = Infinity) {
+    const batch: ApiConversationItem[] = []
+    for (const item of items) {
+        if (loadedIds.has(item.id)) continue
+        if (batch.length === limit) return { items: batch, truncated: true }
+        loadedIds.add(item.id)
+        batch.push(item)
+    }
+    return { items: batch, truncated: false }
+}
+
+function advanceProjectCursor(project: ProjectConversationList, cursor: string | null): Error | undefined {
+    if (cursor !== null && project.seenCursors.has(cursor)) {
+        project.cursor = null
+        return new Error('Repeated project conversation cursor')
+    }
+    project.cursor = cursor
+    if (cursor !== null) project.seenCursors.add(cursor)
+    return undefined
 }
 
 export async function fetchConversationListPage(
@@ -924,64 +942,53 @@ export async function fetchConversationListPage(
     signal?: AbortSignal,
 ): Promise<ConversationListPage & { error?: Error }> {
     if (project === null) {
-        // Use the number of loaded main-list rows as the offset, even when pages overlap.
-        const page = await fetchConversationsPage(loadedIds.size, Math.min(limit, EXPORT_OPERATION_BATCH), signal)
-        const items = newConversations(page.items, loadedIds)
+        // A full page can get past overlapping rows even when the initial budget has one slot left.
+        const page = await fetchConversationsPage(loadedIds.size, EXPORT_OPERATION_BATCH, signal)
+        const { items, truncated } = newConversations(page.items, loadedIds, limit)
         if (page.hasMore && items.length === 0) {
             return { items, hasMore: true, error: new Error('Conversation list did not advance') }
         }
-        return { items, hasMore: page.hasMore }
+        return { items, hasMore: page.hasMore || truncated }
     }
 
     const page = await fetchProjectConversationsPage(project.id, project.cursor, limit, signal)
-    const items = newConversations(page.items, loadedIds)
-    if (page.cursor !== null && project.seenCursors.has(page.cursor)) {
-        project.cursor = null
-        return { items, hasMore: false, error: new Error('Repeated project conversation cursor') }
-    }
-    project.cursor = page.cursor
-    if (page.cursor !== null) project.seenCursors.add(page.cursor)
-    return { items, hasMore: page.cursor !== null }
+    const { items } = newConversations(page.items, loadedIds)
+    const error = advanceProjectCursor(project, page.cursor)
+    return { items, hasMore: project.cursor !== null, error }
 }
 
 /**
- * The main list leaves out the chats of pinned projects, on personal and Team
- * plans alike, and the API does not say which projects are pinned. A
- * project's first page tells: when none of its newest chats are in the main
- * list, the project is hidden from it, and the rest of its pages are fetched.
- *
- * A project whose chats are all older than the loaded part of the main list
- * looks hidden too. It costs a few more requests, the result is the same.
+ * Projects with conversations absent from the loaded main list may be pinned.
+ * Scan their pages in order and keep unfinished project cursors for Load More.
+ * A fetched page stays intact so no rows are skipped when resuming a cursor.
  */
 export async function fetchHiddenProjectConversations(
-    projects: ApiProjectInfo[],
-    inMainList: (id: string) => boolean,
+    scan: HiddenProjectScan,
+    mainIds: ReadonlySet<string>,
     maxConversations: number,
-    onBatch?: (batch: ApiConversationItem[]) => void,
-    signal?: AbortSignal,
-): Promise<ApiConversationItem[]> {
-    const found: ApiConversationItem[] = []
-    const ids = new Set<string>()
-    for (const project of projects) {
-        const seenCursors = new Set<string>()
-        let cursor: string | null = null
-        while (found.length < maxConversations) {
-            const page = await fetchProjectConversationsPage(project.id, cursor, PROJECT_CONVERSATION_PAGE_SIZE, signal)
-            const missing = page.items.filter(c => !inMainList(c.id))
-            // When the first page is already in the main list, skip this project.
-            if (cursor === null && missing.length === 0) break
-            const batch = newConversations(missing, ids)
-            if (batch.length) {
-                found.push(...batch)
-                onBatch?.(batch)
-            }
-            if (page.cursor === null) break
-            if (seenCursors.has(page.cursor)) throw new Error('Repeated project conversation cursor')
-            seenCursors.add(page.cursor)
-            cursor = page.cursor
+    onBatch: (batch: ApiConversationItem[]) => void,
+    signal: AbortSignal,
+): Promise<void> {
+    let loaded = 0
+    while (loaded < maxConversations && scan.pending.length > 0) {
+        const project = scan.pending[0]
+        const page = await fetchProjectConversationsPage(project.id, project.cursor, PROJECT_CONVERSATION_PAGE_SIZE, signal)
+        const missing = page.items.filter(({ id }) => !mainIds.has(id))
+        // A first page already present in the main list is enough to skip this project.
+        if (project.cursor === null && missing.length === 0) {
+            scan.pending.shift()
+            continue
         }
+
+        const { items } = newConversations(missing, scan.loadedIds)
+        if (items.length > 0) {
+            loaded += items.length
+            onBatch(items)
+        }
+        const error = advanceProjectCursor(project, page.cursor)
+        if (project.cursor === null) scan.pending.shift()
+        if (error) throw error
     }
-    return found
 }
 
 export async function archiveConversation(chatId: string, signal?: AbortSignal): Promise<boolean> {

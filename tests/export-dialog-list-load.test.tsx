@@ -51,7 +51,7 @@ function deferred() {
     return { thunk: () => promise, release }
 }
 
-type PageSource = Response | (() => Promise<Response>)
+type PageSource = Response | ((url: URL) => Promise<Response>)
 
 /**
  * Serves the endpoints the dialog walks, so the component drives the real
@@ -68,9 +68,9 @@ function stubApi({ list = [], projectList = [], projects = [], mutationSuccess =
 }) {
     const mainPages = [...list]
     const projectPages = [...projectList]
-    const serve = (queue: PageSource[]) => {
+    const serve = (queue: PageSource[], url: string) => {
         const next = queue.shift() ?? page([], 0)
-        return typeof next === 'function' ? next() : next
+        return typeof next === 'function' ? next(new URL(url, 'https://chatgpt.com')) : next
     }
     const fetchMock = vi.fn(async (input: string | URL, _options?: RequestInit) => {
         const url = String(input)
@@ -79,9 +79,9 @@ function stubApi({ list = [], projectList = [], projects = [], mutationSuccess =
         if (url.includes('/gizmos/snorlax/sidebar')) {
             return json({ cursor: null, items: projects.map(p => ({ gizmo: { gizmo: p } })) })
         }
-        if (url.includes('/conversation/')) return mutation ? serve([mutation]) : json({ success: mutationSuccess })
+        if (url.includes('/conversation/')) return mutation ? serve([mutation], url) : json({ success: mutationSuccess })
         // Must follow the sidebar branch: a project's list path holds both segments
-        if (url.includes('/conversations')) return serve(url.includes('/gizmos/') ? projectPages : mainPages)
+        if (url.includes('/conversations')) return serve(url.includes('/gizmos/') ? projectPages : mainPages, url)
         throw new Error(`unexpected request: ${url}`)
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -217,13 +217,18 @@ describe('export All conversation-list load', () => {
 
     it('keeps the conversations it did load visible and exportable under the error', async () => {
         const first = Array.from({ length: 100 }, (_, i) => item(`c${i}`))
-        stubApi({ list: [page(first, 101), tooManyRequests('30'), page([item('last')], 101)] })
+        const fetchMock = stubApi({
+            list: [page(first, 101), tooManyRequests('30'), page([item('last')], 101)],
+            projects: [project('proj-pinned', 'Pinned')],
+            projectList: [json({ items: [item('hidden')], cursor: null })],
+        })
 
         await openDialog()
 
         expect(conversationTitles()).toHaveLength(100)
         expect(conversationTitles()).toContain('c0')
         expect(listError()).toMatch(/rate limited/i)
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/gizmos/proj-pinned/conversations'))).toBe(false)
 
         await checkFirstConversation()
         expect(button('Export').disabled).toBe(false)
@@ -231,6 +236,7 @@ describe('export All conversation-list load', () => {
         await act(async () => button('Load 100 more').click())
         await flush()
         expect(conversationTitles()).toContain('last')
+        expect(conversationTitles()).toContain('hidden')
         expect(listError()).toBe('')
     })
 
@@ -279,6 +285,8 @@ describe('export All conversation-list load', () => {
         expect(projectPages).toHaveLength(2)
         expect(projectPages[0]).toContain('proj-shown')
         expect(projectPages[1]).toContain('proj-pinned')
+        const projectInventories = fetchMock.mock.calls.filter(([url]) => String(url).includes('/gizmos/snorlax/sidebar'))
+        expect(projectInventories).toHaveLength(1)
     })
 
     it('resumes a project list with the server cursor and correct page size', async () => {
@@ -374,6 +382,65 @@ describe('export All conversation-list load', () => {
         await openDialog()
         expect(conversationTitles()).toHaveLength(207)
         expect(conversationTitles()).toContain('hidden-205')
+    })
+
+    it('continues the current pinned project and then the next project after the initial scan limit', async () => {
+        const hidden = Array.from({ length: 200 }, (_, i) => item(`pinned-${i}`))
+        const fetchMock = stubApi({
+            list: [page([item('main')])],
+            projects: [project('proj-1', 'First pinned'), project('proj-2', 'Second pinned')],
+            projectList: [
+                ...Array.from({ length: 4 }, (_, i) => json({
+                    items: hidden.slice(i * 50, (i + 1) * 50),
+                    cursor: `cursor-${i + 1}`,
+                })),
+                tooManyRequests('30'),
+                json({ items: [hidden[199], item('older')], cursor: null }),
+                json({ items: [item('second-project')], cursor: null }),
+            ],
+        })
+        await openDialog()
+        expect(conversationTitles()).toHaveLength(201)
+
+        await act(async () => button('Load 100 more').click())
+        await flush()
+        expect(conversationTitles()).toHaveLength(201)
+        expect(listError()).toContain('30s')
+
+        await act(async () => button('Load 100 more').click())
+        await flush()
+        expect(conversationTitles()).toEqual(['main', ...hidden.map(c => c.title), 'older', 'second-project'])
+        expect(projectSelect().value).toBe('')
+        expect(listError()).toBe('')
+        expect(document.body.querySelector('.ce-load-more button')).toBeNull()
+
+        const requests = fetchMock.mock.calls.map(([url]) => new URL(String(url), 'https://chatgpt.com'))
+        expect(requests.filter(url => url.pathname.endsWith('/conversations') && !url.pathname.includes('/gizmos/'))).toHaveLength(1)
+        expect(requests.filter(url => url.pathname.endsWith('/proj-1/conversations')).slice(-2)
+            .map(url => url.searchParams.get('cursor'))).toEqual(['cursor-4', 'cursor-4'])
+        expect(requests.filter(url => url.pathname.endsWith('/proj-2/conversations'))).toHaveLength(1)
+    })
+
+    it('discards a pending pinned-project continuation when switching scopes', async () => {
+        const held = deferred()
+        const fetchMock = stubApi({
+            list: [page([item('main')])],
+            projects: [project('proj-1', 'Pinned'), project('proj-2', 'Selected')],
+            projectList: [tooManyRequests('30'), held.thunk, json({ items: [item('selected')], cursor: null })],
+        })
+        await openDialog()
+        await act(async () => button('Load 100 more').click())
+        await flush()
+
+        await chooseProject('proj-2')
+        const requests = fetchMock.mock.calls.filter(([url]) => String(url).includes('/gizmos/proj-1/conversations'))
+        expect(requests.at(-1)?.[1]?.signal?.aborted).toBe(true)
+        held.release(json({ items: [item('stale')], cursor: null }))
+        await flush()
+
+        expect(conversationTitles()).toEqual(['selected'])
+        expect(listError()).toBe('')
+        expect(document.body.querySelector('.ce-load-more button')).toBeNull()
     })
 
     it.each(['Archive', 'Delete'])('resumes at the corrected offset after %s', async (action) => {
@@ -519,6 +586,41 @@ describe('export All conversation-list load', () => {
             .filter(url => url.pathname.endsWith('/conversations'))
             .map(url => url.searchParams.get('offset'))
         expect(offsets).toEqual(['0', '100', '199', '0', '201'])
+        expect(document.body.querySelector('.ce-load-more button')).toBeNull()
+    })
+
+    it('fills the last initial slot through an overlap and leaves the rest for Load More', async () => {
+        const first = Array.from({ length: 100 }, (_, i) => item(`a${i}`))
+        const second = Array.from({ length: 99 }, (_, i) => item(`b${i}`))
+        const last = item('last-initial')
+        const next = item('first-after-limit')
+        const overlapping = [second[98], last, next]
+        const fetchMock = stubApi({
+            list: [
+                page(first, 101),
+                page([first[99], ...second], 201),
+                async (url) => {
+                    const items = overlapping.slice(0, Number(url.searchParams.get('limit')))
+                    const total = 199 + items.length + Number(items.length < overlapping.length)
+                    return page(items, total)
+                },
+                page([last, next], 202),
+            ],
+        })
+        await openDialog()
+        expect(conversationTitles()).toHaveLength(200)
+        expect(conversationTitles().at(-1)).toBe(last.title)
+        expect(listError()).toBe('')
+
+        await act(async () => button('Load 100 more').click())
+        await flush()
+        expect(conversationTitles()).toHaveLength(201)
+        expect(conversationTitles().at(-1)).toBe(next.title)
+
+        const requests = fetchMock.mock.calls.map(([url]) => new URL(String(url), 'https://chatgpt.com'))
+            .filter(url => url.pathname.endsWith('/conversations'))
+        expect(requests.map(url => url.searchParams.get('offset'))).toEqual(['0', '100', '199', '200'])
+        expect(requests[2]?.searchParams.get('limit')).toBe('100')
         expect(document.body.querySelector('.ce-load-more button')).toBeNull()
     })
 
