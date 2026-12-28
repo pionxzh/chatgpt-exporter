@@ -17,6 +17,32 @@ describe('math in markdown export', () => {
             .toBe('$$\na_1 * b_1\n$$\n')
     })
 
+    it('keeps display math inside its list item', () => {
+        expect(format('1. **Mean:**\n   \\[\n   m = \\frac{S}{n}\n   \\]\n2. Next step'))
+            .toBe('1. **Mean:**\n   $$\n   m = \\frac{S}{n}\n   $$\n2. Next step\n')
+        // The list is written with less indentation, and the formula keeps its own
+        expect(format('1. Solve:\n    - Both equations\n\n        \\[\n        \\begin{aligned}\n          a &= 1 \\\\\n          b &= 2\n        \\end{aligned}\n        \\]'))
+            .toBe('1. Solve:\n   - Both equations\n\n     $$\n     \\begin{aligned}\n       a &= 1 \\\\\n       b &= 2\n     \\end{aligned}\n     $$\n')
+        // Not indented in the reply, but part of the list item
+        expect(format('- Area:\n\\[\nA = \\pi r^2\n\\]'))
+            .toBe('- Area:\n  $$\n  A = \\pi r^2\n  $$\n')
+    })
+
+    it('keeps display math inside its quote', () => {
+        expect(format('> Area:\n> \\[\n> A = \\pi r^2\n> \\]\n>\n> Done.'))
+            .toBe('> Area:\n> $$\n> A = \\pi r^2\n> $$\n>\n> Done.\n')
+        // The rule makes the line above a heading
+        expect(format('> \\[ a = 1 \\]\n> ---'))
+            .toBe('> ## $$a = 1$$\n')
+    })
+
+    it('does not join two formulas and the text between them', () => {
+        expect(format('\\[x = 1\\] and \\[x = 2\\]'))
+            .toBe('$$x = 1$$ and $$x = 2$$\n')
+        expect(format('\\[ a = 1 \\] (given)\n\nSo:\n\n\\[ b = 2 \\]'))
+            .toBe('$$a = 1$$ (given)\n\nSo:\n\n$$\nb = 2\n$$\n')
+    })
+
     it('keeps inline math intact', () => {
         expect(format('Here \\(h_1\\) and \\( z * 2 \\) are vectors, and $$x_1$$ too.'))
             .toBe('Here $h_1$ and $z * 2$ are vectors, and $$x_1$$ too.\n')
@@ -51,6 +77,11 @@ describe('math in HTML export', () => {
     it('keeps multi-line display math intact (#264)', () => {
         expect(formatHtml('Sum:\n\n\\[\n\\begin{aligned}\nS\n&= a\\,b \\\\\n=\nc\n\\end{aligned}\n\\]\n\nDone.'))
             .toBe('<p>Sum:</p>\n<p>\\[\n\\begin{aligned}\nS\n&amp;= a\\,b \\\\\n=\nc\n\\end{aligned}\n\\]</p>\n<p>Done.</p>')
+    })
+
+    it('leaves the quote marker out of the formula', () => {
+        expect(formatHtml('> \\[\n> a\n> > b\n> \\]'))
+            .toBe('<blockquote>\n<p>\\[\na\n&gt; b\n\\]</p>\n</blockquote>')
     })
 
     it('keeps math outside code in a message that has code', () => {
