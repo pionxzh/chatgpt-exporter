@@ -36,6 +36,25 @@ describe('math in markdown export', () => {
             .toBe('> ## $$a = 1$$\n')
     })
 
+    it('keeps display math inside a list item that starts with it', () => {
+        expect(format('-\n  \\[\n  a\n  \\]\n- b'))
+            .toBe('- $$\n  a\n  $$\n- b\n')
+        expect(format('> 10.\n>     \\[\n>     a\n>     \\]'))
+            .toBe('> 10. $$\n>     a\n>     $$\n')
+    })
+
+    it('writes math next to text on one line', () => {
+        expect(format('> Area:\n> \\[\n> A\n> = \\pi r^2\n> \\] (given)'))
+            .toBe('> Area:\n> $$A = \\pi r^2$$ (given)\n')
+        expect(format('- > With `r` as \\(a\n  > > b\\).'))
+            .toBe('- > With `r` as $a > b$.\n')
+        // The rule makes the line above a heading, which has to stay on one line
+        expect(format('\\[\na\n=\nb\n\\]\n---'))
+            .toBe('## $$a = b$$\n')
+        expect(format('\\[\na % first\n+ 5\\% \\\\% second\n+ b\n\\].'))
+            .toBe('$$a + 5\\% \\\\ + b$$.\n')
+    })
+
     it('does not join two formulas and the text between them', () => {
         expect(format('\\[x = 1\\] and \\[x = 2\\]'))
             .toBe('$$x = 1$$ and $$x = 2$$\n')
@@ -82,6 +101,8 @@ describe('math in HTML export', () => {
     it('leaves the quote marker out of the formula', () => {
         expect(formatHtml('> \\[\n> a\n> > b\n> \\]'))
             .toBe('<blockquote>\n<p>\\[\na\n&gt; b\n\\]</p>\n</blockquote>')
+        expect(formatHtml('> \\[\n> a\n> \\] (given)'))
+            .toBe('<blockquote>\n<p>\\[a\\] (given)</p>\n</blockquote>')
     })
 
     it('keeps math outside code in a message that has code', () => {
