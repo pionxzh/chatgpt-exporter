@@ -8,7 +8,7 @@ const CodeRegex = /(```[\s\S]*?(?:```|$)|`[^`\n]+`)/
 // With a `---` line right below, markdown reads the line as a heading, where a
 // block would not fit.
 const MathRegex = new RegExp([
-    /(?<blockStart>^|\n)(?<prefix>[ \t>]*)\\\[(?<block>(?:(?!\\\])[\s\S])+)\\\][ \t]*(?=\n(?![ \t>]*(?:-+|=+)[ \t]*(?:\n|$))|$)/.source,
+    /(?<blockStart>^|\n)(?<prefix>[ \t>]*)\\\[(?<block>(?:(?!\\\])[\s\S])+?)\\\][ \t]*(?=\n(?![ \t>]*(?:-+|=+)[ \t]*(?:\n|$))|$)/.source,
     /\\\[(?<display>[\s\S]+?)\\\]/.source,
     /\\\((?<inline>[\s\S]+?)\\\)/.source,
     /(?<dollarBlock>\$\$[\s\S]+?\$\$)/.source,
