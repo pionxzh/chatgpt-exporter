@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.44.1](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.44.0...userscript-v2.44.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep display math inside its list item or quote in exports ([ecdc846](https://github.com/pionxzh/chatgpt-exporter/commit/ecdc8461b829147bcc440e70d4f6f0c50cb19a5b))
+* keep multi-line math intact next to text and at the start of a list item ([0a3fb59](https://github.com/pionxzh/chatgpt-exporter/commit/0a3fb59762ab2bbb35a520d35921518a88046a2e))
+
 ## [2.44.0](https://github.com/pionxzh/chatgpt-exporter/compare/userscript-v2.43.0...userscript-v2.44.0) (2026-12-13)
 
 
