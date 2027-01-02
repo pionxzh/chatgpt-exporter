@@ -3,7 +3,7 @@
 // @name:zh-CN         ChatGPT Exporter
 // @name:zh-TW         ChatGPT Exporter
 // @namespace          pionxzh
-// @version            2.44.0
+// @version            2.44.1
 // @author             pionxzh
 // @description        Export ChatGPT conversations with one click — backup & share effortlessly!
 // @description:zh-CN  一键导出 ChatGPT 对话，轻松备份与分享
@@ -8748,43 +8748,60 @@
 	}
 	var CodeRegex = /(```[\s\S]*?(?:```|$)|`[^`\n]+`)/;
 	var MathRegex = new RegExp([
-		/(?<blockStart>^|\n)(?<indent>[ \t]*)\\\[(?<block>[\s\S]+?)\\\][ \t]*(?=\n|$)/.source,
+		/(?<blockStart>^|\n)(?<prefix>[ \t>]*)\\\[(?<block>(?:(?!\\\])[\s\S])+?)\\\][ \t]*(?=\n(?![ \t>]*(?:-+|=+)[ \t]*(?:\n|$))|$)/.source,
 		/\\\[(?<display>[\s\S]+?)\\\]/.source,
 		/\\\((?<inline>[\s\S]+?)\\\)/.source,
 		/(?<dollarBlock>\$\$[\s\S]+?\$\$)/.source,
 		/(?<=^|\s)(?<dollarInline>\$[^\s$][^$\n]*\$)(?=\s|$)/.source
 	].join("|"), "g");
+	var LinePrefix = /^(?:[ \t>]|[-*+][ \t]|\d+[.)][ \t])*/;
 	function protectMath(input) {
 		const formulas = [];
 		const sources = [];
+		const blocks = new Set();
 		const placeholder = (formula, source) => {
 			sources.push(source);
 			return `╬${formulas.push(formula) - 1}╬`;
 		};
-		const text = input.split(CodeRegex).map((part, index) => {
-			if (index % 2 === 1) return part;
-			return part.replace(MathRegex, (...args) => {
-				const match = args[0];
-				const groups = args.at(-1);
-				if (groups.block != null) {
-					const { blockStart = "", indent = "" } = groups;
-					const prefix = `${blockStart}${indent}`;
-					return `${prefix}${placeholder(`$$\n${groups.block.trim()}\n${indent}$$`, match.slice(prefix.length))}`;
-				}
-				if (groups.display != null) return placeholder(`$$${groups.display.trim()}$$`, match);
-				if (groups.inline != null) return placeholder(`$${groups.inline.trim()}$`, match);
-				return placeholder(groups.dollarBlock ?? groups.dollarInline ?? "", match);
-			});
-		}).join("");
-		const replace = (output, values, escape = (value) => value) => output.replace(/╬(\d+)╬/g, (match, index) => {
-			const value = values[Number(index)];
-			return value == null ? match : escape(value);
-		});
+		let partStart = 0;
 		return {
-			text,
-			restore: (output, escape) => replace(output, formulas, escape),
-			restoreSource: (output) => replace(output, sources)
+			text: input.split(CodeRegex).map((part, index) => {
+				const start = partStart;
+				partStart += part.length;
+				if (index % 2 === 1) return part;
+				return part.replace(MathRegex, (...args) => {
+					const match = args[0];
+					const groups = args.at(-1);
+					if (groups.block != null) {
+						const { blockStart = "", prefix = "" } = groups;
+						const lineStart = `${blockStart}${prefix}`;
+						blocks.add(formulas.length);
+						return `${lineStart}${placeholder(`$$\n${removePrefix(groups.block, prefix).trim()}\n$$`, match.slice(lineStart.length))}`;
+					}
+					const offset = start + args.at(-3);
+					if (groups.display != null) return placeholder(`$$${toOneLine(groups.display, input, offset)}$$`, match);
+					if (groups.inline != null) return placeholder(`$${toOneLine(groups.inline, input, offset)}$`, match);
+					return placeholder(groups.dollarBlock ?? groups.dollarInline ?? "", match);
+				});
+			}).join(""),
+			restore: (output, escape = (value) => value) => output.replace(new RegExp(`(${LinePrefix.source})?╬(\\d+)╬`, "gm"), (match, prefix = "", index) => {
+				const formula = formulas[Number(index)];
+				if (formula == null) return match;
+				const linePrefix = prefix.replace(/[^\s>]/g, " ");
+				return `${prefix}${escape(blocks.has(Number(index)) ? formula.split("\n").join(`\n${linePrefix}`) : formula)}`;
+			}),
+			restoreSource: (output) => output.replace(/╬(\d+)╬/g, (match, index) => sources[Number(index)] ?? match)
 		};
+	}
+	function removePrefix(block, prefix) {
+		const quotes = prefix.split(">").length - 1;
+		const spaces = prefix.length - prefix.lastIndexOf(">") - 1;
+		return block.replace(new RegExp(`\\n(?:[ \\t]*>){0,${quotes}}[ \\t]{0,${spaces}}`, "g"), "\n");
+	}
+	function toOneLine(formula, input, offset) {
+		if (!formula.includes("\n")) return formula.trim();
+		const line = input.slice(input.lastIndexOf("\n", offset - 1) + 1, offset);
+		return removePrefix(formula, LinePrefix.exec(line)?.[0] ?? "").split("\n").map((part) => part.replace(/(?<!\\)((?:\\\\)*)%.*/, "$1").trim()).filter(Boolean).join(" ");
 	}
 	function toBracketDelimiters(formula) {
 		const display = /^\$\$([\s\S]*)\$\$$/.exec(formula);
